@@ -48,6 +48,7 @@ export function DatasetDetail() {
     organizationId,
     datasetId,
     canEdit,
+    isMember,
     canDelete,
     dataset,
     datasetNotFound,
@@ -254,34 +255,45 @@ export function DatasetDetail() {
                   </option>
                 ))}
               </select>
-              <Button
-                type="button"
-                variant="primary"
-                icon="pictogram-link-external"
-                aria-describedby="vistrace-help"
-                onClick={openInVistrace}
-                disabled={openingVistrace || !selectedResourceId}
-              >
-                {openingVistrace ? 'Abriendo…' : 'Crear análisis con vistrace'}
-              </Button>
-              <p id="vistrace-help" className="c-dataset-detail__help">
-                Abre este archivo en vistrace en una pestaña nueva. Desde ahí, “Guardar en Ibero
-                Data” lo publica como análisis de este conjunto de datos con su receta completa.
-              </p>
-              {vistraceError ? <p className="c-dataset-detail__error">{vistraceError}</p> : null}
-              <Button
-                type="button"
-                variant="primary"
-                icon="pictogram-chart"
-                aria-describedby="templates-help"
-                href={`${pathname.replace(/\/$/, '')}/templates?resource=${selectedResourceId}`}
-                disabled={!selectedResourceId}
-              >
-                Nuevo análisis con plantilla
-              </Button>
-              <p id="templates-help" className="c-dataset-detail__help">
-                {templatesHelp(selectedResource)}
-              </p>
+              {isMember ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    icon="pictogram-link-external"
+                    aria-describedby="vistrace-help"
+                    onClick={openInVistrace}
+                    disabled={openingVistrace || !selectedResourceId}
+                  >
+                    {openingVistrace ? 'Abriendo…' : 'Crear análisis con vistrace'}
+                  </Button>
+                  <p id="vistrace-help" className="c-dataset-detail__help">
+                    Abre este archivo en vistrace en una pestaña nueva. Desde ahí, “Guardar en Ibero
+                    Data” lo publica como análisis de este conjunto de datos con su receta completa.
+                  </p>
+                  {vistraceError ? (
+                    <p className="c-dataset-detail__error">{vistraceError}</p>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="primary"
+                    icon="pictogram-chart"
+                    aria-describedby="templates-help"
+                    href={`${pathname.replace(/\/$/, '')}/templates?resource=${selectedResourceId}`}
+                    disabled={!selectedResourceId}
+                  >
+                    Nuevo análisis con plantilla
+                  </Button>
+                  <p id="templates-help" className="c-dataset-detail__help">
+                    {templatesHelp(selectedResource)}
+                  </p>
+                </>
+              ) : (
+                <p className="c-dataset-detail__help">
+                  Solo los miembros de la organización pueden analizar estos archivos o abrirlos en
+                  vistrace.
+                </p>
+              )}
               {selectedResource ? (
                 <SourceMetadataSummary
                   metadata={selectedResource.sourceMetadata}
@@ -308,6 +320,7 @@ export function DatasetDetail() {
               editingAnalysis={editingAnalysis}
               canEdit={canEdit}
               canDelete={canDelete}
+              canAnalyze={isMember}
               onRequestEditResource={onRequestEditResource}
               onEditingConsumed={() => setEditingAnalysis(null)}
             />

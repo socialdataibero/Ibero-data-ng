@@ -39,5 +39,7 @@ export function useOrganizationRole(organizationId: string | undefined) {
     ready,
     canEdit: ready && (isSysadmin || role === 'ADMIN' || role === 'EDITOR'),
     canDelete: ready && (isSysadmin || role === 'ADMIN'),
+    /** Any role in the organization (or sysadmin): the API only lets members query, preview and open in vistrace. */
+    isMember: ready && (isSysadmin || role !== null),
   };
 }

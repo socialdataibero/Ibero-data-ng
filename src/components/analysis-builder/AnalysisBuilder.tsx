@@ -28,6 +28,8 @@ interface Props {
   canEdit?: boolean;
   /** ADMIN of the organization (or sysadmin): may delete analyses. */
   canDelete?: boolean;
+  /** Member of the organization (any role) or sysadmin: may preview steps and open in vistrace. */
+  canAnalyze?: boolean;
 }
 
 export function AnalysisBuilder({
@@ -41,6 +43,7 @@ export function AnalysisBuilder({
   onEditingConsumed,
   canEdit = false,
   canDelete = false,
+  canAnalyze = false,
 }: Props) {
   const b = useAnalysisBuilder({
     organizationId,
@@ -342,256 +345,273 @@ export function AnalysisBuilder({
 
   return (
     <div className="c-analysis-builder">
-      {b.steps.length > 0 ? (
-        <ol className="c-analysis-builder__steps">
-          {b.steps.map((step, index) => (
-            <li className="c-analysis-builder__step" key={`${step.op}-${index}`}>
-              <div className="c-analysis-builder__step-header">
-                <span className="c-analysis-builder__step-num">{index + 1}</span>
-                <strong>{OP_LABELS[step.op]}</strong>
-                <Button
-                  type="button"
-                  variant="bare-secondary"
-                  size="small"
-                  iconOnly
-                  icon="pictogram-close"
-                  className="c-analysis-builder__remove"
-                  onClick={() => b.removeStep(index)}
-                  aria-label="Quitar paso"
-                />
-              </div>
-              {renderFields(step, index)}
-            </li>
-          ))}
-        </ol>
-      ) : null}
-
-      <div className="c-analysis-builder__add">
-        <label className="c-analysis-builder__add-label" htmlFor="analysis-new-op">
-          Tipo de paso
-        </label>
-        <div className="c-analysis-builder__add-row">
-          <select
-            id="analysis-new-op"
-            value={b.newOp}
-            onChange={(e) => b.setNewOp(e.target.value as typeof b.newOp)}
-            name="newOp"
-          >
-            {b.opNames.map((op) => (
-              <option key={op} value={op}>
-                {OP_LABELS[op]}
-              </option>
-            ))}
-          </select>
-          <Button type="button" variant="secondary" icon="pictogram-add" onClick={b.addStep}>
-            Agregar paso
-          </Button>
-        </div>
-      </div>
-      {b.opCatalog && b.newOp ? (
-        <p className="c-analysis-builder__hint">{OP_DESCRIPTIONS[b.newOp]}</p>
-      ) : null}
-
-      {b.editingAnalysisId ? (
-        <p className="c-analysis-builder__note">
-          Editando análisis existente — al confirmar se sobrescribe (no se crea uno nuevo).
-        </p>
-      ) : null}
-
-      {b.steps.length > 0 ? (
+      {canAnalyze ? (
         <>
-          <div className="c-analysis-builder__preview-row">
-            <label className="c-analysis-builder__rounding" htmlFor="analysis-round">
-              Redondear a
-              <input
-                id="analysis-round"
-                type="number"
-                min={0}
-                max={15}
-                placeholder="sin redondeo"
-                value={b.roundDecimals}
-                onChange={(e) => b.setRoundDecimals(e.target.value)}
-              />
-              decimales
-            </label>
-            <Button
-              type="button"
-              variant="primary"
-              icon="pictogram-eye-view"
-              onClick={b.runPreview}
-              disabled={b.previewing}
-            >
-              {b.previewing ? 'Probando…' : 'Probar (preview)'}
-            </Button>
-          </div>
+          {b.steps.length > 0 ? (
+            <ol className="c-analysis-builder__steps">
+              {b.steps.map((step, index) => (
+                <li className="c-analysis-builder__step" key={`${step.op}-${index}`}>
+                  <div className="c-analysis-builder__step-header">
+                    <span className="c-analysis-builder__step-num">{index + 1}</span>
+                    <strong>{OP_LABELS[step.op]}</strong>
+                    <Button
+                      type="button"
+                      variant="bare-secondary"
+                      size="small"
+                      iconOnly
+                      icon="pictogram-close"
+                      className="c-analysis-builder__remove"
+                      onClick={() => b.removeStep(index)}
+                      aria-label="Quitar paso"
+                    />
+                  </div>
+                  {renderFields(step, index)}
+                </li>
+              ))}
+            </ol>
+          ) : null}
 
-          {b.previewError ? (
-            <p className="c-analysis-builder__error" role="alert">
-              {b.previewError}
+          <div className="c-analysis-builder__add">
+            <label className="c-analysis-builder__add-label" htmlFor="analysis-new-op">
+              Tipo de paso
+            </label>
+            <div className="c-analysis-builder__add-row">
+              <select
+                id="analysis-new-op"
+                value={b.newOp}
+                onChange={(e) => b.setNewOp(e.target.value as typeof b.newOp)}
+                name="newOp"
+              >
+                {b.opNames.map((op) => (
+                  <option key={op} value={op}>
+                    {OP_LABELS[op]}
+                  </option>
+                ))}
+              </select>
+              <Button type="button" variant="secondary" icon="pictogram-add" onClick={b.addStep}>
+                Agregar paso
+              </Button>
+            </div>
+          </div>
+          {b.opCatalog && b.newOp ? (
+            <p className="c-analysis-builder__hint">{OP_DESCRIPTIONS[b.newOp]}</p>
+          ) : null}
+
+          {b.editingAnalysisId ? (
+            <p className="c-analysis-builder__note">
+              Editando análisis existente — al confirmar se sobrescribe (no se crea uno nuevo).
             </p>
           ) : null}
 
-          {b.previewResult ? (
+          {b.steps.length > 0 ? (
             <>
-              <div className="c-analysis-builder__table-wrap">
-                <p className="c-analysis-builder__meta">
-                  {b.previewResult.rowCount} filas (muestra)
-                </p>
-                <div className="c-analysis-builder__table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        {b.previewResult.columns.map((col) => (
-                          <th key={col}>{col}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {b.previewResult.rows.map((row, i) => (
-                        <tr key={`preview-${i}`}>
-                          {b.previewResult!.columns.map((col) => (
-                            <td key={col}>{String(row[col] ?? '')}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              <div className="c-analysis-builder__preview-row">
+                <label className="c-analysis-builder__rounding" htmlFor="analysis-round">
+                  Redondear a
+                  <input
+                    id="analysis-round"
+                    type="number"
+                    min={0}
+                    max={15}
+                    placeholder="sin redondeo"
+                    value={b.roundDecimals}
+                    onChange={(e) => b.setRoundDecimals(e.target.value)}
+                  />
+                  decimales
+                </label>
+                <Button
+                  type="button"
+                  variant="primary"
+                  icon="pictogram-eye-view"
+                  onClick={b.runPreview}
+                  disabled={b.previewing}
+                >
+                  {b.previewing ? 'Probando…' : 'Probar (preview)'}
+                </Button>
               </div>
 
-              <div className="c-analysis-builder__save">
-                {!canEdit ? null : !b.showSaveForm ? (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    icon="pictogram-add"
-                    onClick={() => b.setShowSaveForm(true)}
-                  >
-                    {b.editingAnalysisId ? 'Actualizar este análisis' : 'Guardar este análisis'}
-                  </Button>
-                ) : (
-                  <>
-                    <form onSubmit={b.save} noValidate className="c-analysis-builder__save-form">
-                      <div className="c-analysis-builder__field">
-                        <label htmlFor="analysis-title">Título</label>
-                        <input
-                          id="analysis-title"
-                          type="text"
-                          placeholder="Título"
-                          value={f.title}
-                          onChange={(e) => f.setTitle(e.target.value)}
-                          name="title"
-                          aria-invalid={!!b.formErrors.title}
-                          aria-describedby={b.formErrors.title ? 'analysis-title-error' : undefined}
-                        />
-                        {b.formErrors.title ? (
-                          <p
-                            id="analysis-title-error"
-                            className="c-analysis-builder__error"
-                            role="alert"
-                          >
-                            {b.formErrors.title}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="c-analysis-builder__field">
-                        <label htmlFor="analysis-slug">Slug</label>
-                        <input
-                          id="analysis-slug"
-                          type="text"
-                          placeholder="slug-en-minusculas"
-                          value={f.slug}
-                          onChange={(e) => f.setSlug(e.target.value)}
-                          name="slug"
-                          aria-invalid={!!b.formErrors.slug}
-                          aria-describedby={b.formErrors.slug ? 'analysis-slug-error' : undefined}
-                        />
-                        {b.formErrors.slug ? (
-                          <p
-                            id="analysis-slug-error"
-                            className="c-analysis-builder__error"
-                            role="alert"
-                          >
-                            {b.formErrors.slug}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="c-analysis-builder__field">
-                        <label htmlFor="analysis-folder">Carpeta</label>
-                        <input
-                          id="analysis-folder"
-                          type="text"
-                          placeholder="Carpeta (ej: enigh)"
-                          value={f.folder}
-                          onChange={(e) => f.setFolder(e.target.value)}
-                          name="folder"
-                          aria-invalid={!!b.formErrors.folder}
-                          aria-describedby={
-                            b.formErrors.folder ? 'analysis-folder-error' : undefined
-                          }
-                        />
-                        {b.formErrors.folder ? (
-                          <p
-                            id="analysis-folder-error"
-                            className="c-analysis-builder__error"
-                            role="alert"
-                          >
-                            {b.formErrors.folder}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="c-analysis-builder__field c-analysis-builder__field--full">
-                        <label htmlFor="analysis-description">Descripción</label>
-                        <textarea
-                          id="analysis-description"
-                          rows={2}
-                          placeholder="Descripción (opcional)"
-                          value={f.description}
-                          onChange={(e) => f.setDescription(e.target.value)}
-                          name="description"
-                        />
-                      </div>
-                      <div className="c-analysis-builder__field">
-                        <label htmlFor="analysis-visibility">Visibilidad</label>
-                        <select
-                          id="analysis-visibility"
-                          value={f.visibility}
-                          onChange={(e) => f.setVisibility(e.target.value as DatasetVisibility)}
-                          name="visibility"
+              {b.previewError ? (
+                <p className="c-analysis-builder__error" role="alert">
+                  {b.previewError}
+                </p>
+              ) : null}
+
+              {b.previewResult ? (
+                <>
+                  <div className="c-analysis-builder__table-wrap">
+                    <p className="c-analysis-builder__meta">
+                      {b.previewResult.rowCount} filas (muestra)
+                    </p>
+                    <div className="c-analysis-builder__table-scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            {b.previewResult.columns.map((col) => (
+                              <th key={col}>{col}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {b.previewResult.rows.map((row, i) => (
+                            <tr key={`preview-${i}`}>
+                              {b.previewResult!.columns.map((col) => (
+                                <td key={col}>{String(row[col] ?? '')}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="c-analysis-builder__save">
+                    {!canEdit ? null : !b.showSaveForm ? (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        icon="pictogram-add"
+                        onClick={() => b.setShowSaveForm(true)}
+                      >
+                        {b.editingAnalysisId ? 'Actualizar este análisis' : 'Guardar este análisis'}
+                      </Button>
+                    ) : (
+                      <>
+                        <form
+                          onSubmit={b.save}
+                          noValidate
+                          className="c-analysis-builder__save-form"
                         >
-                          <option value="PRIVATE">Privado</option>
-                          <option value="PUBLIC">Público</option>
-                        </select>
-                      </div>
-                      <div className="c-analysis-builder__save-actions">
-                        <Button type="submit" variant="primary" disabled={b.saving}>
-                          {b.saving
-                            ? b.editingAnalysisId
-                              ? 'Actualizando…'
-                              : 'Guardando…'
-                            : b.editingAnalysisId
-                              ? 'Actualizar'
-                              : 'Confirmar'}
-                        </Button>
-                        {b.editingAnalysisId ? (
-                          <Button type="button" variant="secondary" onClick={b.cancelEdit}>
-                            Cancelar edición
-                          </Button>
+                          <div className="c-analysis-builder__field">
+                            <label htmlFor="analysis-title">Título</label>
+                            <input
+                              id="analysis-title"
+                              type="text"
+                              placeholder="Título"
+                              value={f.title}
+                              onChange={(e) => f.setTitle(e.target.value)}
+                              name="title"
+                              aria-invalid={!!b.formErrors.title}
+                              aria-describedby={
+                                b.formErrors.title ? 'analysis-title-error' : undefined
+                              }
+                            />
+                            {b.formErrors.title ? (
+                              <p
+                                id="analysis-title-error"
+                                className="c-analysis-builder__error"
+                                role="alert"
+                              >
+                                {b.formErrors.title}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="c-analysis-builder__field">
+                            <label htmlFor="analysis-slug">Slug</label>
+                            <input
+                              id="analysis-slug"
+                              type="text"
+                              placeholder="slug-en-minusculas"
+                              value={f.slug}
+                              onChange={(e) => f.setSlug(e.target.value)}
+                              name="slug"
+                              aria-invalid={!!b.formErrors.slug}
+                              aria-describedby={
+                                b.formErrors.slug ? 'analysis-slug-error' : undefined
+                              }
+                            />
+                            {b.formErrors.slug ? (
+                              <p
+                                id="analysis-slug-error"
+                                className="c-analysis-builder__error"
+                                role="alert"
+                              >
+                                {b.formErrors.slug}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="c-analysis-builder__field">
+                            <label htmlFor="analysis-folder">Carpeta</label>
+                            <input
+                              id="analysis-folder"
+                              type="text"
+                              placeholder="Carpeta (ej: enigh)"
+                              value={f.folder}
+                              onChange={(e) => f.setFolder(e.target.value)}
+                              name="folder"
+                              aria-invalid={!!b.formErrors.folder}
+                              aria-describedby={
+                                b.formErrors.folder ? 'analysis-folder-error' : undefined
+                              }
+                            />
+                            {b.formErrors.folder ? (
+                              <p
+                                id="analysis-folder-error"
+                                className="c-analysis-builder__error"
+                                role="alert"
+                              >
+                                {b.formErrors.folder}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="c-analysis-builder__field c-analysis-builder__field--full">
+                            <label htmlFor="analysis-description">Descripción</label>
+                            <textarea
+                              id="analysis-description"
+                              rows={2}
+                              placeholder="Descripción (opcional)"
+                              value={f.description}
+                              onChange={(e) => f.setDescription(e.target.value)}
+                              name="description"
+                            />
+                          </div>
+                          <div className="c-analysis-builder__field">
+                            <label htmlFor="analysis-visibility">Visibilidad</label>
+                            <select
+                              id="analysis-visibility"
+                              value={f.visibility}
+                              onChange={(e) => f.setVisibility(e.target.value as DatasetVisibility)}
+                              name="visibility"
+                            >
+                              <option value="PRIVATE">Privado</option>
+                              <option value="PUBLIC">Público</option>
+                            </select>
+                          </div>
+                          <div className="c-analysis-builder__save-actions">
+                            <Button type="submit" variant="primary" disabled={b.saving}>
+                              {b.saving
+                                ? b.editingAnalysisId
+                                  ? 'Actualizando…'
+                                  : 'Guardando…'
+                                : b.editingAnalysisId
+                                  ? 'Actualizar'
+                                  : 'Confirmar'}
+                            </Button>
+                            {b.editingAnalysisId ? (
+                              <Button type="button" variant="secondary" onClick={b.cancelEdit}>
+                                Cancelar edición
+                              </Button>
+                            ) : null}
+                          </div>
+                        </form>
+                        {b.saveError ? (
+                          <p className="c-analysis-builder__error" role="alert">
+                            {b.saveError}
+                          </p>
                         ) : null}
-                      </div>
-                    </form>
-                    {b.saveError ? (
-                      <p className="c-analysis-builder__error" role="alert">
-                        {b.saveError}
-                      </p>
-                    ) : null}
-                  </>
-                )}
-              </div>
+                      </>
+                    )}
+                  </div>
+                </>
+              ) : null}
             </>
           ) : null}
         </>
-      ) : null}
+      ) : (
+        <p className="c-analysis-builder__hint">
+          Solo los miembros de la organización pueden crear análisis con este archivo. Abajo están
+          los análisis que puedes consultar.
+        </p>
+      )}
 
       {/* Outside the steps block: saving clears the steps, and the message must still show. */}
       {b.savedAnalysis ? (
@@ -648,7 +668,8 @@ export function AnalysisBuilder({
                         Editar
                       </Button>
                     ) : null}
-                    {analysis.status === 'DONE' || analysis.origin === 'VISTRACE' ? (
+                    {canAnalyze &&
+                    (analysis.status === 'DONE' || analysis.origin === 'VISTRACE') ? (
                       <Button
                         type="button"
                         variant="secondary"

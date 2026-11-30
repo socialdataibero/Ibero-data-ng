@@ -10,7 +10,7 @@ import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 
 export function useDatasetDetail() {
   const { organizationId = '', datasetId = '' } = useParams();
-  const { canEdit, canDelete } = useOrganizationRole(organizationId);
+  const { canEdit, canDelete, isMember } = useOrganizationRole(organizationId);
 
   const [dataset, setDataset] = useState<Dataset | null>(null);
   // The server answers 404 both for a missing dataset and for a private one the user cannot see.
@@ -110,6 +110,7 @@ export function useDatasetDetail() {
 
   return {
     canEdit,
+    isMember,
     canDelete,
     organizationId,
     datasetId,
