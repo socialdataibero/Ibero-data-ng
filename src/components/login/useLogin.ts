@@ -67,11 +67,12 @@ export function useLogin() {
       const code = error.body?.code ?? null;
 
       switch (code) {
-        case 'user_not_found':
-          setErrorEmail('Usuario no encontrado o inactivo');
+        // The API no longer says which one failed, so nobody can find out which emails exist.
+        case 'invalid_credentials':
+          setErrorGeneral('Correo o contraseña incorrectos.');
           return;
-        case 'wrong_password':
-          setErrorPassword('Contraseña incorrecta');
+        case 'rate_limited':
+          setErrorGeneral('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.');
           return;
         default:
           setErrorGeneral(
