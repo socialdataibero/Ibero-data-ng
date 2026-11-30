@@ -383,7 +383,12 @@ export function useAnalysisBuilder({
     setOpenAnalysisId(analysis.id);
     setOpenAnalysisData(null);
     if (analysis.status === 'DONE') {
-      setOpenAnalysisData(await analysesService.getData(organizationId, datasetId, analysis.id));
+      try {
+        setOpenAnalysisData(await analysesService.getData(organizationId, datasetId, analysis.id));
+      } catch {
+        // Gone or no longer visible to this user (SDI-89): close it instead of loading forever.
+        setOpenAnalysisId(null);
+      }
     }
   };
 
