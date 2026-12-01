@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import { Button } from 'sectei-library';
-import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { SurveyModule } from '../../shared/survey-module/SurveyModule';
@@ -69,13 +68,6 @@ export function HarmonizerHome() {
     <div className="c-harmonizer-home">
       <PageHeader
         title="Armonizador de encuestas"
-        intro={
-          <>
-            Unifica variables que cambian de nombre entre ediciones (<code>age</code> en 2020,{' '}
-            <code>edad1</code> en 2021) bajo un nombre canónico común, para compararlas a lo largo
-            del tiempo.
-          </>
-        }
         crumbs={CRUMBS}
         action={
           canCreate ? (
@@ -245,19 +237,6 @@ export function HarmonizerHome() {
 
         <Paginator page={page} totalPages={totalPages} onChange={goTo} />
 
-        {canCreate ? (
-          <p className="text-color-secondary c-harmonizer-home__footnote">
-            ¿Necesitas otra edición?{' '}
-            <Link to="/harmonizer/upload" className="hyperlink">
-              Sube un archivo
-            </Link>{' '}
-            o{' '}
-            <Link to="/harmonizer/new-survey" className="hyperlink">
-              crea una encuesta
-            </Link>
-            .
-          </p>
-        ) : null}
       </section>
 
       <Filters
