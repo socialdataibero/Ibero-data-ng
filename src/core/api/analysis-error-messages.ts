@@ -34,6 +34,7 @@ const STEP_FIELD_MISSING: Record<string, string> = {
 const CODE_MESSAGES: Record<string, string> = {
   ...STEP_FIELD_MISSING,
   unknown_operation: 'El análisis tiene un paso que no se reconoce.',
+  group_by_multiple: 'Usa un solo paso «Agrupar por» con todas las columnas que necesitas.',
   query_timeout: 'La consulta tardó demasiado y se detuvo. Prueba filtrando los datos o usando menos columnas.',
   server_busy: 'El servidor está atendiendo otras consultas. Inténtalo de nuevo en un momento.',
   operator_not_allowed: 'El operador elegido en «Filtrar filas» no está permitido.',

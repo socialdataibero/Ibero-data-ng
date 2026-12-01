@@ -8,6 +8,7 @@ import {
   AGG_FUNCS,
   JOIN_TYPES,
   OPERATORS,
+  NULL_OPERATOR_LABELS,
   OP_DESCRIPTIONS,
   OP_LABELS,
   useAnalysisBuilder,
@@ -284,17 +285,19 @@ export function AnalysisBuilder({
             >
               {OPERATORS.map((op) => (
                 <option key={op} value={op}>
-                  {op}
+                  {NULL_OPERATOR_LABELS[op] ?? op}
                 </option>
               ))}
             </select>
-            <input
-              type="text"
-              placeholder="valor"
-              value={(step.params['value'] as string) ?? ''}
-              onChange={(e) => b.setParam(index, 'value', e.target.value)}
-              aria-label="Valor"
-            />
+            {!NULL_OPERATOR_LABELS[(step.params['operator'] as string) ?? '='] && (
+              <input
+                type="text"
+                placeholder="valor"
+                value={(step.params['value'] as string) ?? ''}
+                onChange={(e) => b.setParam(index, 'value', e.target.value)}
+                aria-label="Valor"
+              />
+            )}
           </div>
         );
 
@@ -383,8 +386,10 @@ export function AnalysisBuilder({
                 name="newOp"
               >
                 {b.opNames.map((op) => (
-                  <option key={op} value={op}>
-                    {OP_LABELS[op]}
+                  <option key={op} value={op} disabled={op === 'group_by' && b.hasGroupBy}>
+                    {op === 'group_by' && b.hasGroupBy
+                      ? `${OP_LABELS[op]} (ya hay uno: agrega ahí las columnas)`
+                      : OP_LABELS[op]}
                   </option>
                 ))}
               </select>
@@ -705,6 +710,12 @@ export function AnalysisBuilder({
                     </p>
                   ) : b.openAnalysisData ? (
                     <div className="c-analysis-builder__table-wrap">
+                      {b.openAnalysisData.truncated ? (
+                        <p className="c-analysis-builder__note" role="status">
+                          Mostrando las primeras {b.openAnalysisData.rows.length.toLocaleString('es-MX')} de{' '}
+                          {b.openAnalysisData.totalRows.toLocaleString('es-MX')} filas. Descarga el resultado para verlo completo.
+                        </p>
+                      ) : null}
                       <div className="c-analysis-builder__table-scroll">
                         <table>
                           <thead>

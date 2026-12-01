@@ -1,5 +1,5 @@
 import { http } from '../api/http';
-import type { Analysis, OpCatalog, PreviewResult, Step } from '../models/analysis.model';
+import type { Analysis, OpCatalog, PreviewResult, AnalysisDataPage, Step } from '../models/analysis.model';
 import type { DatasetVisibility } from '../models/dataset.model';
 
 export interface CreateAnalysisPayload {
@@ -48,7 +48,7 @@ export const analysesService = {
   ) => http.patch<Analysis>(`${base(organizationId, datasetId)}/${analysisId}`, payload, editVersion),
 
   getData: (organizationId: string, datasetId: string, analysisId: string) =>
-    http.get<PreviewResult>(`${base(organizationId, datasetId)}/${analysisId}/data`),
+    http.get<AnalysisDataPage>(`${base(organizationId, datasetId)}/${analysisId}/data`),
 
   vistraceHandoff: (organizationId: string, datasetId: string, analysisId: string) =>
     http.get<{ url: string }>(`${base(organizationId, datasetId)}/${analysisId}/vistrace-handoff`),

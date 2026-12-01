@@ -21,6 +21,14 @@ export interface PreviewResult {
   rowCount: number;
 }
 
+/** One page of a saved analysis result (SDI-142). */
+export interface AnalysisDataPage extends PreviewResult {
+  totalRows: number;
+  offset: number;
+  limit: number;
+  truncated: boolean;
+}
+
 export type AnalysisStatus = 'PENDING' | 'RUNNING' | 'DONE' | 'FAILED';
 
 /** What the UI shows for each status; the API values stay in English. */

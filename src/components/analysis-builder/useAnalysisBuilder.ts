@@ -15,6 +15,7 @@ import type {
   OpCatalog,
   OpName,
   PreviewResult,
+  AnalysisDataPage,
   Step,
 } from '../../core/models/analysis.model';
 import type { DatasetVisibility } from '../../core/models/dataset.model';
@@ -49,7 +50,12 @@ export const OP_DESCRIPTIONS: Record<OpName, string> = {
 };
 
 export const AGG_FUNCS = ['SUM', 'AVG', 'COUNT', 'MIN', 'MAX', 'MEDIAN'];
-export const OPERATORS = ['=', '!=', '<', '<=', '>', '>='];
+export const OPERATORS = ['=', '!=', '<', '<=', '>', '>=', 'IS NOT NULL', 'IS NULL'];
+/** Operators that take no value (SDI-140), with the label shown in the builder. */
+export const NULL_OPERATOR_LABELS: Record<string, string> = {
+  'IS NOT NULL': 'tiene dato',
+  'IS NULL': 'no tiene dato',
+};
 export const JOIN_TYPES = ['inner', 'left'];
 
 const DEFAULT_PARAMS: Record<OpName, Record<string, unknown>> = {
@@ -112,7 +118,7 @@ export function useAnalysisBuilder({
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [loadingAnalyses, setLoadingAnalyses] = useState(true);
   const [openAnalysisId, setOpenAnalysisId] = useState<string | null>(null);
-  const [openAnalysisData, setOpenAnalysisData] = useState<PreviewResult | null>(null);
+  const [openAnalysisData, setOpenAnalysisData] = useState<AnalysisDataPage | null>(null);
 
   const [openingVistraceId, setOpeningVistraceId] = useState<string | null>(null);
   const [vistraceError, setVistraceError] = useState<string | null>(null);
@@ -239,7 +245,14 @@ export function useAnalysisBuilder({
     );
   };
 
+  // SDI-141: one "Agrupar por" step holds every grouping column; a second one used to be ignored.
+  const hasGroupBy = steps.some((s) => s.op === 'group_by');
+  useEffect(() => {
+    if (hasGroupBy && newOp === 'group_by') setNewOp('aggregate');
+  }, [hasGroupBy, newOp]);
+
   const addStep = () => {
+    if (newOp === 'group_by' && hasGroupBy) return;
     setSteps((previous) => [...previous, { op: newOp, params: { ...DEFAULT_PARAMS[newOp] } }]);
     setPreviewResult(null);
     setSavedAnalysis(null);
@@ -477,6 +490,7 @@ export function useAnalysisBuilder({
     saveError,
     savedAnalysis,
     editingAnalysisId,
+    hasGroupBy,
     cancelEdit,
     save,
     form: {
