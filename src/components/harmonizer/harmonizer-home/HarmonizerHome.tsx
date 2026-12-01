@@ -138,14 +138,14 @@ export function HarmonizerHome() {
                   {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                 </Button>
                 {hasLoaded && surveys.length > 0 ? (
-                  <button
+                  <Button
                     type="button"
-                    className="hyperlink"
-                    aria-pressed={allExpanded}
+                    variant="secondary"
+                    icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
                     onClick={() => setAllExpanded(!allExpanded)}
                   >
                     {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
-                  </button>
+                  </Button>
                 ) : null}
               </div>
 
