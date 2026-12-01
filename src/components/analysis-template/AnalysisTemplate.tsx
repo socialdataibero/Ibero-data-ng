@@ -16,6 +16,7 @@ import { TemplateResultTable } from './TemplateResultTable';
 import { TemplateStepsSkeleton } from './AnalysisTemplateSkeleton';
 import { useAnalysisTemplate } from './useAnalysisTemplate';
 import { TemplatePublish } from './TemplatePublish';
+import { TemplateVariableQuality } from './TemplateVariableQuality';
 import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import './analysis-template.css';
 
@@ -233,6 +234,18 @@ export function AnalysisTemplate() {
             <h2 id="step-inputs" className="c-analysis-template__step-title">
               <span className="c-analysis-template__step-number">3</span> Variables
             </h2>
+            <TemplateVariableQuality
+              key={JSON.stringify([organizationId, datasetId, resourceId, page.edition])}
+              organizationId={organizationId}
+              datasetId={datasetId}
+              resourceId={resourceId}
+              edition={page.edition}
+              template={template}
+              selected={[
+                ...mainColumns,
+                ...[page.choices.group, ...page.choices.breakdowns].map(page.originOf),
+              ]}
+            />
             <div className="c-analysis-template__inputs">
               {template.inputs
                 .filter((input) => input.name !== 'group' && input.name !== 'breakdowns')
@@ -311,17 +324,19 @@ export function AnalysisTemplate() {
 
               {template.missing ? (
                 <fieldset
-                  className="c-analysis-template__fieldset"
+                  className="c-analysis-template__fieldset c-analysis-template__missing"
                   disabled={missingDisabled || !missingAvailable}
+                  aria-describedby="template-missing-help"
                 >
-                  <legend className="c-analysis-template__label">«No especificado»</legend>
+                  <legend className="c-analysis-template__label">Respuestas no especificadas</legend>
                   <Choice
                     type="radio"
                     name="missing"
                     checked={page.missing === 'exclude'}
                     onChange={() => page.setMissing('exclude')}
                   >
-                    Excluir (por defecto)
+                    Excluir no especificados
+                    <small>El porcentaje se calcula con las respuestas válidas.</small>
                   </Choice>
                   <Choice
                     type="radio"
@@ -329,19 +344,19 @@ export function AnalysisTemplate() {
                     checked={page.missing === 'include'}
                     onChange={() => page.setMissing('include')}
                   >
-                    Incluir
+                    Incluir no especificados
+                    <small>
+                      {template.id === 'distribution'
+                        ? 'Se muestran como categoría y cuentan en la base del porcentaje.'
+                        : 'Cuentan en la base, pero no como casos que cumplen la condición.'}
+                    </small>
                   </Choice>
-                  <p className="c-analysis-template__help">
+                  <p id="template-missing-help" className="c-analysis-template__help">
                     {missingDisabled
-                      ? 'Con la base «Población total» todas las personas cuentan en el denominador: esta opción no cambia la cifra.'
+                      ? 'La base «Población total» ya incluye todos los registros.'
                       : !missingAvailable
-                        ? 'Esta variable no tiene códigos de «no especificado».'
-                        : (result?.texts.missing ??
-                          (page.missing === 'exclude'
-                            ? 'Los registros sin respuesta salen del cálculo: el porcentaje es sobre quienes respondieron.'
-                            : template.id === 'distribution'
-                              ? 'Se muestra «No especificado» como una categoría más. El porcentaje se calcula sobre todo el universo de la pregunta.'
-                              : 'Los no especificados se incluyen sólo en el denominador; nunca cuentan como quienes cumplen la condición.'))}
+                        ? 'Las variables elegidas no tienen códigos de «no especificado».'
+                        : 'Los registros donde la pregunta no aplica quedan fuera de la base de la pregunta.'}
                   </p>
                 </fieldset>
               ) : null}

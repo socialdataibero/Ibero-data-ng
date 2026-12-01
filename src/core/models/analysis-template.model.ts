@@ -70,6 +70,13 @@ export interface TemplateCatalog {
   templates: TemplateListing[];
 }
 
+export interface VariableQuality {
+  column: string;
+  valid: number;
+  unspecified: number | null;
+  notApplicable: number | null;
+}
+
 export interface TemplateRequest {
   resourceId: string;
   templateId: TemplateId;

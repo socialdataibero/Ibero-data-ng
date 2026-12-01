@@ -5,6 +5,7 @@ import type {
   TemplateCatalog,
   TemplateRequest,
   TemplateResult,
+  VariableQuality,
 } from '../models/analysis-template.model';
 
 export interface TemplatePublishMeta {
@@ -32,6 +33,18 @@ export const analysisTemplatesService = {
   ) =>
     http.get<TemplateCatalog>(
       `${base(organizationId, datasetId)}/resources/${resourceId}/templates${edition ? `?edition=${encodeURIComponent(edition)}` : ''}`,
+      signal,
+    ),
+
+  quality: (
+    organizationId: string,
+    datasetId: string,
+    resourceId: string,
+    edition: string | null,
+    signal: AbortSignal,
+  ) =>
+    http.get<{ columns: VariableQuality[] }>(
+      `${base(organizationId, datasetId)}/resources/${resourceId}/quality${edition ? `?edition=${encodeURIComponent(edition)}` : ''}`,
       signal,
     ),
 
