@@ -5,7 +5,7 @@ import type { ChartVariable } from '../../../../core/utils/portal-charts';
 
 export const DEFAULT_HEIGHT = 280;
 
-const DEFAULT_MARGINS = { top: 8, bottom: 24, right: 8, left: 36 };
+const DEFAULT_MARGINS = { top: 20, bottom: 24, right: 8, left: 36 };
 
 export interface ChartMargins {
   top: number;

@@ -88,6 +88,11 @@ body[data-theme='dark'] .page-header {
 }
 
 @media (max-width: 40rem) {
+  .page-header__frame .width-read {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .page-header__row {
     align-items: stretch;
   }

@@ -46,6 +46,7 @@ const BASE_COLOR: Record<SingleBase, string> = { own: '#2f6db3', total: '#c46a1b
 const BAR_COLOR = '#2f6db3';
 const GRAY = '#9a9a9a';
 const PALETTE = ['#2f6db3', '#c46a1b', '#3d8f4f', '#8a5cb8', '#b8434b', '#2a8c8c', '#a07b1f'];
+const axisLabel = (label: string) => label.length > 30 ? `${label.slice(0, 29)}…` : label;
 
 interface Point {
   group: string;
@@ -129,19 +130,21 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       const groups = [...new Set(points.map((p) => p.group))];
       const series = [...new Set(points.map((p) => p.series ?? ''))];
       const range = series.map((s, i) => (isMissingLabel(s) ? GRAY : PALETTE[i % PALETTE.length]));
-      const labelWidth = Math.min(260, 12 + 7 * Math.max(...groups.map((g) => g.length)));
+      const labelWidth = Math.min(260, 18 + 8 * Math.max(0, ...groups.map((g) => axisLabel(g).length)));
       return [
         {
           key: 'stacked',
           title: null as string | null,
+          labels: groups,
           options: {
             ariaLabel: result.texts.title,
             width: Math.max(width, labelWidth + 180),
             height: groups.length * 28 + 70,
             marginLeft: labelWidth,
+            marginTop: 24,
             style: { fontSize: '13px', fontFamily: 'inherit', background: 'transparent' },
             x: { domain: [0, 1], tickFormat: tick, label: null, grid: true },
-            y: { domain: groups, label: null },
+            y: { domain: groups, label: null, tickFormat: axisLabel },
             color: { domain: series, range, legend: true },
             marks: [
               Plot.barX(
@@ -268,23 +271,24 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
           }),
         );
       }
-      const labelWidth = Math.min(260, 12 + 7 * Math.max(...groups.map((g) => g.length)));
+      const labelWidth = Math.min(260, 18 + 8 * Math.max(0, ...groups.map((g) => axisLabel(g).length)));
       return {
         key: series ?? 'all',
         title: grouped && series ? series : null,
+        labels: groups,
         options: {
           ariaLabel: result.texts.title,
           width: Math.max(width, labelWidth + 180),
           height: both ? groups.length * 44 + 60 : groups.length * 28 + 56,
           marginLeft: both ? 8 : labelWidth,
-          marginTop: options.showReference && reference !== null && !both ? 30 : 16,
+          marginTop: options.showReference && reference !== null && !both ? 36 : 24,
           marginRight: 24,
           style: { fontSize: '13px', fontFamily: 'inherit', background: 'transparent' },
           x: { domain, tickFormat: tick, label: null, grid: true },
-          y: both ? { axis: null, domain: bases.map((b) => BASE_LABEL[b]) } : { domain: groups, label: null },
+          y: both ? { axis: null, domain: bases.map((b) => BASE_LABEL[b]) } : { domain: groups, label: null, tickFormat: axisLabel },
           ...(both
             ? {
-                fy: { domain: groups, label: null, axis: 'left' as const },
+                fy: { domain: groups, label: null, axis: 'left' as const, tickFormat: axisLabel },
                 marginLeft: labelWidth,
                 color: {
                   domain: bases.map((b) => BASE_LABEL[b]),
@@ -306,7 +310,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       {panels.map((panel) => (
         <figure key={panel.key} className="c-result-chart__panel">
           {panel.title ? <figcaption className="c-result-chart__caption">{panel.title}</figcaption> : null}
-          <PlotFigure options={panel.options} />
+          <PlotFigure options={panel.options} labels={panel.labels} />
         </figure>
       ))}
       {result.source.design === 'sample' &&

@@ -114,6 +114,7 @@
   gap: 0.75rem;
   margin: 0;
   width: 100%;
+  min-width: 0;
 }
 
 .c-dataset-detail__subtitle {
@@ -226,6 +227,9 @@ body[data-theme='dark'] .c-dataset-detail__note--alert {
   padding: 1rem;
   border: 1px solid var(--color-secondary-3, #e6e6e6);
   border-radius: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 
 .c-dataset-detail__source-title {
@@ -284,4 +288,6 @@ body[data-theme='dark'] .c-dataset-detail__source-stale {
 
 .c-dataset-detail__source-table {
   margin-top: 0.75rem;
+  width: 100%;
+  min-width: 0;
 }

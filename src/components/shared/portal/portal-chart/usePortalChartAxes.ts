@@ -18,6 +18,18 @@ function paintAxisX(node: SVGGElement | null, bandScale: ScaleBand<string>, angl
     .attr('dy', `${-Math.abs(angle / 90)}em`)
     .style('dominant-baseline', angle !== 0 ? 'middle' : 'inherit')
     .style('text-anchor', angle < 0 ? 'end' : angle === 0 ? 'middle' : 'start');
+  // Keep each label within its category slot and retain the full value as a tooltip.
+  axis.selectAll<SVGTextElement, string>('g.tick text').each(function (label) {
+    const text = select(this);
+    const available = Math.max(0, bandScale.step() - 8);
+    if (this.getComputedTextLength() <= available) return;
+    let shortened = label;
+    while (shortened.length > 0 && this.getComputedTextLength() > available) {
+      shortened = shortened.slice(0, -1);
+      text.text(`${shortened}…`);
+    }
+    text.append('title').text(label);
+  });
 }
 
 function paintAxisY(

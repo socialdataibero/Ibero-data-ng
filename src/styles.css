@@ -387,3 +387,10 @@ body[data-theme='dark'] .step-num {
   background: #d4d4d4;
   color: #111111;
 }
+/* Closed mobile menus must not extend the document beyond the viewport. */
+@media (max-width: 767px) {
+  .nav .nav-menu-container:not(.open),
+  .nav .nav-submenu:not(.open) {
+    right: 0;
+  }
+}
