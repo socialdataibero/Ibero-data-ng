@@ -48,6 +48,8 @@ export function useDatasetCreate() {
   // The server only lets the sysadmin and the organization's ADMIN/EDITOR create datasets; show the form only to them.
   const [cannotCreate, setCannotCreate] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Version of the dataset this form was loaded from (optimistic concurrency).
+  const [editVersion, setEditVersion] = useState<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [revisionOf, setRevisionOf] = useState<Dataset | null>(null);
   const [editing, setEditing] = useState<Dataset | null>(null);
@@ -117,6 +119,7 @@ export function useDatasetCreate() {
     datasetsService
       .get(organizationId, datasetId)
       .then((dataset) => {
+        setEditVersion(dataset.editVersion);
         if (!active) return;
         setEditing(dataset);
         setTitle(dataset.title);
@@ -184,7 +187,7 @@ export function useDatasetCreate() {
           tags,
           licenseId: licenseId || null,
           changelog: changelog || null,
-        });
+        }, editVersion);
         navigate(`/organizations/${organizationId}/datasets/${datasetId}`);
         return;
       }

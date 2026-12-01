@@ -123,10 +123,16 @@ export const harmonizerService = {
   listVariables: (surveyId: string, signal?: AbortSignal) =>
     http.get<SurveyCanonicalVariables>(`/harmonizer/surveys/${surveyId}/variables`, signal),
 
-  saveVariableAnalysis: (surveyId: string, variableId: string, analysis: VariableAnalysis) =>
-    http.put<{ id: string; name: string; analysis: VariableAnalysis }>(
+  saveVariableAnalysis: (
+    surveyId: string,
+    variableId: string,
+    analysis: VariableAnalysis,
+    editVersion?: number,
+  ) =>
+    http.put<{ id: string; name: string; analysis: VariableAnalysis; editVersion: number }>(
       `/harmonizer/surveys/${surveyId}/variables/${variableId}/analysis`,
       analysis,
+      editVersion,
     ),
 
   renameVariable: (surveyId: string, variableId: string, name: string) =>
@@ -205,10 +211,12 @@ export const harmonizerService = {
   getMapping: (datasetId: string, signal?: AbortSignal) =>
     http.get<MappingInfo>(`/harmonizer/datasets/${datasetId}/mapping`, signal),
 
-  saveMapping: (datasetId: string, columns: MappingChoice[]) =>
-    http.put<{ ok: true; datasetId: string }>(`/harmonizer/datasets/${datasetId}/mapping`, {
-      columns,
-    }),
+  saveMapping: (datasetId: string, columns: MappingChoice[], editVersion?: number) =>
+    http.put<{ ok: true; datasetId: string; editVersion: number }>(
+      `/harmonizer/datasets/${datasetId}/mapping`,
+      { columns },
+      editVersion,
+    ),
 
   getDatasetHarmonized: (datasetId: string, page: ViewPage, signal?: AbortSignal) =>
     http.get<DatasetHarmonizedView>(

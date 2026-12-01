@@ -115,6 +115,7 @@ function typeHint(role: VariableRole | '', dataType: ValueType | null): string |
 export function useVariableAnalysis({
   surveyId,
   variableId,
+  editVersion: loadedVersion,
   saved,
   dataType,
   canEdit,
@@ -122,12 +123,15 @@ export function useVariableAnalysis({
 }: {
   surveyId: string;
   variableId: string;
+  /** Version this page loaded; updated after each save (optimistic concurrency). */
+  editVersion?: number;
   saved: VariableAnalysis;
   dataType: ValueType | null;
   canEdit: boolean;
   onSaved: (analysis: VariableAnalysis) => void;
 }) {
   const [form, setForm] = useState<AnalysisForm>(() => toForm(saved));
+  const [editVersion, setEditVersion] = useState(loadedVersion);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -198,7 +202,13 @@ export function useVariableAnalysis({
     setNotice(null);
     void (async () => {
       try {
-        const result = await harmonizerService.saveVariableAnalysis(surveyId, variableId, toPayload(form));
+        const result = await harmonizerService.saveVariableAnalysis(
+          surveyId,
+          variableId,
+          toPayload(form),
+          editVersion,
+        );
+        setEditVersion(result.editVersion);
         onSaved(result.analysis);
         setNotice('Uso en análisis guardado. Las plantillas lo leerán cuando la variable llegue a un conjunto de datos.');
       } catch (err) {

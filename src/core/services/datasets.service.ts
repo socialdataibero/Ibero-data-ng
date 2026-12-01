@@ -69,8 +69,12 @@ export const datasetsService = {
   create: (organizationId: string, payload: CreateDatasetPayload) =>
     http.post<Dataset>(`/organizations/${organizationId}/datasets`, payload),
 
-  update: (organizationId: string, datasetId: string, payload: UpdateDatasetPayload) =>
-    http.patch<Dataset>(`/organizations/${organizationId}/datasets/${datasetId}`, payload),
+  update: (
+    organizationId: string,
+    datasetId: string,
+    payload: UpdateDatasetPayload,
+    editVersion?: number,
+  ) => http.patch<Dataset>(`/organizations/${organizationId}/datasets/${datasetId}`, payload, editVersion),
 
   remove: (organizationId: string, datasetId: string) =>
     http.delete<void>(`/organizations/${organizationId}/datasets/${datasetId}`),

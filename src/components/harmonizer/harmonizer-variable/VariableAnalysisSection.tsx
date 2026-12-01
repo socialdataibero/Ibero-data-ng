@@ -29,6 +29,7 @@ const ROLE_HELP: Record<VariableRole, string> = {
 interface Props {
   surveyId: string;
   variableId: string;
+  editVersion?: number;
   saved: VariableAnalysis;
   suggestedRole: VariableRole | null;
   dataType: ValueType | null;

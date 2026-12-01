@@ -835,7 +835,7 @@ export function useHarmonizerMapping() {
 
       void (async () => {
         try {
-          await harmonizerService.saveMapping(datasetId, columns);
+          await harmonizerService.saveMapping(datasetId, columns, dataset?.editVersion);
           void navigate(harmonizedHref);
         } catch (err) {
           setSaveError(errorMessage(err, 'No se pudo guardar el mapeo.'));

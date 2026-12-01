@@ -44,7 +44,8 @@ export const analysesService = {
     datasetId: string,
     analysisId: string,
     payload: CreateAnalysisPayload,
-  ) => http.patch<Analysis>(`${base(organizationId, datasetId)}/${analysisId}`, payload),
+    editVersion?: number,
+  ) => http.patch<Analysis>(`${base(organizationId, datasetId)}/${analysisId}`, payload, editVersion),
 
   getData: (organizationId: string, datasetId: string, analysisId: string) =>
     http.get<PreviewResult>(`${base(organizationId, datasetId)}/${analysisId}/data`),

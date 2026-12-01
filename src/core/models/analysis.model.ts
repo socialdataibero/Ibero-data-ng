@@ -35,6 +35,8 @@ export type AnalysisOrigin = 'IBERO' | 'VISTRACE' | 'TEMPLATE';
 
 export interface Analysis {
   id: string;
+  /** Bumped on every save; sent back in If-Match so a stale save gets 409 stale_edit. */
+  editVersion?: number;
   datasetId: string;
   sourceResourceId: string;
   title: string;

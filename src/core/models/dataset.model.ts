@@ -41,6 +41,8 @@ export interface DatasetRef {
 }
 
 export interface Dataset {
+  /** Bumped on every save; sent back in If-Match so a stale save gets 409 stale_edit. */
+  editVersion?: number;
   id: string;
   organizationId: string;
   ownerId: string;

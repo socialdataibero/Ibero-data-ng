@@ -96,6 +96,8 @@ export function useAnalysisBuilder({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAnalysis, setSavedAnalysis] = useState<Analysis | null>(null);
   const [editingAnalysisId, setEditingAnalysisId] = useState<string | null>(null);
+  // Version of the analysis being edited (optimistic concurrency).
+  const [editingVersion, setEditingVersion] = useState<number | undefined>(undefined);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -157,6 +159,7 @@ export function useAnalysisBuilder({
   useEffect(() => {
     if (!editingAnalysis) return;
     setEditingAnalysisId(editingAnalysis.id);
+    setEditingVersion(editingAnalysis.editVersion);
     setSteps(editingAnalysis.recipe);
     setTitle(editingAnalysis.title);
     setSlug(editingAnalysis.slug);
@@ -341,7 +344,7 @@ export function useAnalysisBuilder({
     };
     try {
       const analysis = editingAnalysisId
-        ? await analysesService.update(organizationId, datasetId, editingAnalysisId, payload)
+        ? await analysesService.update(organizationId, datasetId, editingAnalysisId, payload, editingVersion)
         : await analysesService.create(organizationId, datasetId, payload);
       setSavedAnalysis(analysis);
       setShowSaveForm(false);

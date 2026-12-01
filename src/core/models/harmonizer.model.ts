@@ -24,6 +24,8 @@ export interface HarmonizerSurvey extends HarmonizerSurveyDetails {
 
 export interface HarmonizerDataset {
   id: string;
+  /** Sent back in If-Match when saving; the API answers 409 stale_edit if someone saved since. */
+  editVersion?: number;
   name: string;
   year: number;
   surveyId: string;
@@ -449,6 +451,8 @@ export interface ComparisonIssue {
 export interface VariableComparison {
   variable: {
     id: string;
+    /** Sent back in If-Match when saving; the API answers 409 stale_edit if someone saved since. */
+    editVersion?: number;
     name: string;
     description: string | null;
     dataType: ValueType | null;

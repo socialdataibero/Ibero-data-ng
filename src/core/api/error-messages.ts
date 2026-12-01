@@ -5,6 +5,8 @@ import { translateValidationDetail } from './validation-messages';
 
 /** Codes any module can return. */
 const GENERAL_MESSAGES: Record<string, string> = {
+  stale_edit:
+    'Alguien más guardó cambios después de que abriste esta página. Tus cambios no se guardaron: copia lo que necesites, recarga para ver la versión nueva y vuelve a guardar.',
   insufficient_role: 'No tienes el rol necesario en esta organización para hacer esto.',
   internal_error: 'Ocurrió un error inesperado en el servidor. Inténtalo de nuevo; si se repite, avisa al administrador.',
 };

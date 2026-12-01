@@ -61,15 +61,18 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   signal?: AbortSignal;
+  /** The editVersion the page loaded: the API answers 409 stale_edit if someone saved since. */
+  ifMatch?: number;
 }
 
 async function request<T>(
   path: string,
-  { method = 'GET', body, signal }: RequestOptions = {},
+  { method = 'GET', body, signal, ifMatch }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (ifMatch !== undefined) headers['If-Match'] = `"${ifMatch}"`;
 
   const isFormData = body instanceof FormData;
   if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
@@ -164,7 +167,9 @@ export function triggerDownload(blob: Blob, filename: string): void {
 export const http = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>(path, { signal }),
   post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body }),
-  put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
-  patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body }),
+  put: <T>(path: string, body?: unknown, ifMatch?: number) =>
+    request<T>(path, { method: 'PUT', body, ifMatch }),
+  patch: <T>(path: string, body?: unknown, ifMatch?: number) =>
+    request<T>(path, { method: 'PATCH', body, ifMatch }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 };

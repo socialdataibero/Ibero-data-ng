@@ -279,6 +279,7 @@ export function HarmonizerVariable() {
             <VariableAnalysisSection
               surveyId={surveyId}
               variableId={data.variable.id}
+              editVersion={data.variable.editVersion}
               saved={data.variable.analysis}
               suggestedRole={data.variable.suggestedRole}
               dataType={data.variable.dataType}
