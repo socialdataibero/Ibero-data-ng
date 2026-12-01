@@ -13,9 +13,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1.15rem;
-  border-bottom: 1px solid var(--color-secondary-3, #e6e6e6);
+  padding: 0.75rem 1.15rem;
   background-color: var(--bg-accent, var(--color-secondary-2));
+}
+
+.survey-module--expanded .survey-module__heading {
+  border-bottom: 1px solid var(--color-secondary-3, #e6e6e6);
+}
+
+.survey-module__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
 }
 
 .survey-module__heading h2 {
@@ -25,10 +35,54 @@
   color: var(--text-primary, var(--ink));
 }
 
-.survey-module__meta {
+/* The whole name opens and closes the editions (accordion pattern: a button inside the heading). */
+.survey-module__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.survey-module__toggle:hover {
+  text-decoration: underline;
+}
+
+.survey-module__toggle:focus-visible {
+  outline: 2px solid var(--state-focus, #005dff);
+  outline-offset: 2px;
+}
+
+.survey-module__chevron {
+  flex: none;
+  font-size: 1rem;
+}
+
+.survey-module__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
   font-size: 0.85rem;
-  font-weight: 400;
   color: var(--text-secondary, var(--color-secondary-7));
+}
+
+.survey-module__summary > span:not(.status-badge) + span:not(.status-badge)::before {
+  content: '·';
+  margin-right: 0.5rem;
+}
+
+.survey-module__more {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
 }
 
 .survey-module__actions {
@@ -52,9 +106,24 @@
   padding: 1rem 1.15rem;
 }
 
-.survey-module__description {
+.survey-module__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   margin: 0 0 1rem;
+}
+
+.survey-module__description {
+  flex: 1 1 20rem;
+  margin: 0;
   color: var(--text-secondary, var(--color-secondary-7));
+}
+
+/* Without a description the edit links still sit on the right. */
+.survey-module__edit-actions {
+  margin-left: auto;
 }
 
 .survey-module__note {
@@ -82,5 +151,8 @@ body[data-theme='dark'] .survey-module {
 
 body[data-theme='dark'] .survey-module__heading {
   background-color: var(--color-secondary-10, #242424);
+}
+
+body[data-theme='dark'] .survey-module--expanded .survey-module__heading {
   border-bottom-color: var(--color-secondary-8, #555);
 }

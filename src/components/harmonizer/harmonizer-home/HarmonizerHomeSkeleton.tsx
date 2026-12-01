@@ -4,7 +4,7 @@ import { SkeletonStatus } from '../../shared/skeleton/SkeletonStatus';
 import { SurveyModuleSkeleton } from '../../shared/survey-module/SurveyModuleSkeleton';
 import './harmonizer-home.css';
 
-const ITEMS = 2;
+const ITEMS = 5;
 
 export function HarmonizerHomeListSkeleton() {
   return (

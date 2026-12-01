@@ -14,7 +14,15 @@ export const CRUMBS: Crumb[] = [
   { label: 'Encuestas' },
 ];
 
-const PAGE_SIZE = 10;
+// Plegadas, 25 encuestas caben en poco más de una pantalla.
+const PAGE_SIZE = 25;
+
+function toggled(set: Set<string>, id: string, on: boolean): Set<string> {
+  const next = new Set(set);
+  if (on) next.add(id);
+  else next.delete(id);
+  return next;
+}
 
 export function useHarmonizerHome() {
   const access = useHarmonizerAccess();
@@ -34,6 +42,10 @@ export function useHarmonizerHome() {
   const [removingDatasetId, setRemovingDatasetId] = useState<string | null>(null);
   const [downloadingDatasetId, setDownloadingDatasetId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  // Encuestas desplegadas y las que muestran todas sus ediciones. Viven aquí, no en cada
+  // tarjeta, para sobrevivir a la recarga de la lista tras borrar.
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+  const [showAllIds, setShowAllIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     let active = true;
@@ -65,6 +77,16 @@ export function useHarmonizerHome() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const goTo = (target: number) => setPage(Math.min(Math.max(1, target), totalPages));
+
+  const isExpanded = (survey: HarmonizerSurvey) => expandedIds.has(survey.id);
+  const toggleExpanded = (survey: HarmonizerSurvey) =>
+    setExpandedIds((ids) => toggled(ids, survey.id, !ids.has(survey.id)));
+  const allExpanded = surveys.length > 0 && surveys.every((s) => expandedIds.has(s.id));
+  const setAllExpanded = (expand: boolean) =>
+    setExpandedIds((ids) => surveys.reduce((next, s) => toggled(next, s.id, expand), ids));
+  const showsAllEditions = (survey: HarmonizerSurvey) => showAllIds.has(survey.id);
+  const setShowAllEditions = (survey: HarmonizerSurvey, showAll: boolean) =>
+    setShowAllIds((ids) => toggled(ids, survey.id, showAll));
 
   const requestRemoveSurvey = (survey: HarmonizerSurvey) => {
     if (!access.isSurveyEditable(survey)) return;
@@ -142,6 +164,12 @@ export function useHarmonizerHome() {
     page,
     totalPages,
     goTo,
+    isExpanded,
+    toggleExpanded,
+    allExpanded,
+    setAllExpanded,
+    showsAllEditions,
+    setShowAllEditions,
     loading,
     loadError,
     pendingDelete,

@@ -19,6 +19,12 @@ export function HarmonizerHome() {
     page,
     totalPages,
     goTo,
+    isExpanded,
+    toggleExpanded,
+    allExpanded,
+    setAllExpanded,
+    showsAllEditions,
+    setShowAllEditions,
     loading,
     loadError,
     pendingDelete,
@@ -77,15 +83,26 @@ export function HarmonizerHome() {
         className="container width-fixed c-harmonizer-home__body"
         aria-labelledby="surveys-title"
       >
-        <h2 id="surveys-title" className="c-harmonizer-home__subtitle">
-          Encuestas
-          {!loading && !loadError ? (
-            <span className="c-harmonizer-home__count text-color-secondary" aria-live="polite">
-              {' '}
-              · {total}
-            </span>
+        <div className="c-harmonizer-home__list-heading">
+          <h2 id="surveys-title" className="c-harmonizer-home__subtitle">
+            Encuestas
+            {!loading && !loadError ? (
+              <span className="c-harmonizer-home__count text-color-secondary" aria-live="polite">
+                {' '}
+                · {total}
+              </span>
+            ) : null}
+          </h2>
+          {!loading && !loadError && surveys.length > 0 ? (
+            <button
+              type="button"
+              className="hyperlink c-harmonizer-home__expand-all"
+              onClick={() => setAllExpanded(!allExpanded)}
+            >
+              {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
+            </button>
           ) : null}
-        </h2>
+        </div>
 
         {accessError ? <p className="c-harmonizer-home__error" role="alert">{accessError}</p> : null}
 
@@ -136,6 +153,10 @@ export function HarmonizerHome() {
                 survey={survey}
                 canEdit={isSurveyEditable(survey)}
                 organizationName={organizations.find((organization) => organization.id === survey.organizationId)?.name}
+                expanded={isExpanded(survey)}
+                onToggle={() => toggleExpanded(survey)}
+                showAllEditions={showsAllEditions(survey)}
+                onShowAllEditions={(showAll) => setShowAllEditions(survey, showAll)}
                 onDelete={requestRemoveSurvey}
                 deleting={removingId === survey.id}
                 onDeleteDataset={requestRemoveDataset}

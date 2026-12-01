@@ -1,0 +1,81 @@
+import type { HarmonizerDatasetSummary } from '../models/harmonizer.model';
+
+/** Ediciones que se ven al desplegar una encuesta larga, antes de «Ver todas». */
+export const EDITIONS_PREVIEW = 5;
+/** Si al recortar quedarían ocultas esta cantidad o menos, se muestran todas: no vale un clic. */
+const MIN_HIDDEN = 3;
+
+export type EditionMappingStatus = 'unmapped' | 'partial' | 'complete';
+
+/** Mismo criterio que `MappingStatusBadge`: «sin mapeo», parcial o todas las columnas. */
+export function editionMappingStatus(edition: HarmonizerDatasetSummary): EditionMappingStatus {
+  if (edition.mappedColumns === 0) return 'unmapped';
+  return edition.totalColumns > 0 && edition.mappedColumns >= edition.totalColumns
+    ? 'complete'
+    : 'partial';
+}
+
+export interface SurveyEditionsSummary {
+  count: number;
+  firstYear: number | null;
+  lastYear: number | null;
+  unmapped: number;
+  partial: number;
+}
+
+export function summarizeEditions(editions: HarmonizerDatasetSummary[]): SurveyEditionsSummary {
+  const years = editions.map((e) => e.year);
+  return {
+    count: editions.length,
+    firstYear: years.length > 0 ? Math.min(...years) : null,
+    lastYear: years.length > 0 ? Math.max(...years) : null,
+    unmapped: editions.filter((e) => editionMappingStatus(e) === 'unmapped').length,
+    partial: editions.filter((e) => editionMappingStatus(e) === 'partial').length,
+  };
+}
+
+/** «1990–2020», o un solo año si todas las ediciones son del mismo; `null` sin ediciones. */
+export function yearRangeLabel(summary: SurveyEditionsSummary): string | null {
+  if (summary.firstYear === null || summary.lastYear === null) return null;
+  return summary.firstYear === summary.lastYear
+    ? String(summary.firstYear)
+    : `${summary.firstYear}–${summary.lastYear}`;
+}
+
+/**
+ * La más reciente primero: por año y, en el mismo año, la que se subió después. La API las manda
+ * por año y orden de subida ascendentes, así que el índice desempata.
+ */
+export function newestFirst(editions: HarmonizerDatasetSummary[]): HarmonizerDatasetSummary[] {
+  return editions
+    .map((edition, index) => ({ edition, index }))
+    .sort((a, b) => b.edition.year - a.edition.year || b.index - a.index)
+    .map(({ edition }) => edition);
+}
+
+export interface EditionsPreview {
+  shown: HarmonizerDatasetSummary[];
+  hidden: number;
+}
+
+/**
+ * Ediciones a la vista de una encuesta desplegada, de la más reciente a la más antigua. Con
+ * `showAll` o pocas ediciones, todas. Si no, las que no tienen mapeo (son las que hay que
+ * trabajar) más las más recientes hasta llegar a `limit`.
+ */
+export function previewEditions(
+  editions: HarmonizerDatasetSummary[],
+  showAll: boolean,
+  limit = EDITIONS_PREVIEW,
+): EditionsPreview {
+  const ordered = newestFirst(editions);
+  if (showAll || ordered.length - limit < MIN_HIDDEN) return { shown: ordered, hidden: 0 };
+
+  const keep = new Set(ordered.filter((e) => editionMappingStatus(e) === 'unmapped').map((e) => e.id));
+  for (const edition of ordered) {
+    if (keep.size >= limit) break;
+    keep.add(edition.id);
+  }
+  const shown = ordered.filter((e) => keep.has(e.id));
+  return { shown, hidden: ordered.length - shown.length };
+}
