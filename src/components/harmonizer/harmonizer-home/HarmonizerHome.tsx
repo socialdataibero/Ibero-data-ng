@@ -1,24 +1,45 @@
+import { useId } from 'react';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { SurveyModule } from '../../shared/survey-module/SurveyModule';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
+import { Filters } from '../../shared/filters/Filters';
+import { QuerySearch } from '../../shared/query-search/QuerySearch';
+import { SURVEY_SORT_OPTIONS, type SurveySort } from '../../../core/utils/survey-list';
 import { CRUMBS, useHarmonizerHome } from './useHarmonizerHome';
 import { HarmonizerHomeListSkeleton } from './HarmonizerHomeSkeleton';
+import '../../shared/cards-section/cards-section.css';
 import './harmonizer-home.css';
 
 export function HarmonizerHome() {
+  const sortId = useId();
   const {
     surveys,
     isSurveyEditable,
     canCreate,
-    organizations,
     accessError,
     total,
+    unfilteredTotal,
     page,
     totalPages,
     goTo,
+    filters,
+    filtering,
+    onSearch,
+    setSort,
+    clearFilters,
+    filtersOpen,
+    openFilters,
+    closeFilters,
+    filterSections,
+    activeFilterCount,
+    draftFilterIds,
+    setDraftFilterIds,
+    applyFilters,
+    clearPanelFilters,
+    matchedEditionIds,
     isExpanded,
     toggleExpanded,
     allExpanded,
@@ -26,6 +47,7 @@ export function HarmonizerHome() {
     showsAllEditions,
     setShowAllEditions,
     loading,
+    hasLoaded,
     loadError,
     pendingDelete,
     removingId,
@@ -80,29 +102,71 @@ export function HarmonizerHome() {
       />
 
       <section
-        className="container width-fixed c-harmonizer-home__body"
+        className="container width-fixed cards-section__body"
         aria-labelledby="surveys-title"
       >
-        <div className="c-harmonizer-home__list-heading">
-          <h2 id="surveys-title" className="c-harmonizer-home__subtitle">
-            Encuestas
-            {!loading && !loadError ? (
-              <span className="c-harmonizer-home__count text-color-secondary" aria-live="polite">
-                {' '}
-                · {total}
-              </span>
-            ) : null}
-          </h2>
-          {!loading && !loadError && surveys.length > 0 ? (
-            <button
-              type="button"
-              className="hyperlink c-harmonizer-home__expand-all"
-              onClick={() => setAllExpanded(!allExpanded)}
-            >
-              {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
-            </button>
+        <h2 id="surveys-title" className="cards-section__subtitle m-t-0">
+          Encuestas
+          {hasLoaded && !loadError ? (
+            <span className="c-harmonizer-home__count text-color-secondary" aria-live="polite">
+              {' '}
+              · {filtering ? `${total} de ${unfilteredTotal}` : total}
+            </span>
           ) : null}
-        </div>
+        </h2>
+
+        {!hasLoaded || unfilteredTotal > 0 || filtering ? (
+          <div className="cards-section__tools">
+            <div className="cards-section__search">
+              <QuerySearch
+                id="search-surveys"
+                value={filters.q}
+                onSearch={onSearch}
+                placeholder='Busca por encuesta, edición o año, por ejemplo "Censo"…'
+              />
+            </div>
+
+            <div className="cards-section__bar">
+              <div className="cards-section__actions">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon="pictogram-filter"
+                  onClick={openFilters}
+                >
+                  Filtros
+                  {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                </Button>
+                {hasLoaded && surveys.length > 0 ? (
+                  <button
+                    type="button"
+                    className="hyperlink"
+                    aria-pressed={allExpanded}
+                    onClick={() => setAllExpanded(!allExpanded)}
+                  >
+                    {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="cards-section__sort">
+                <label htmlFor={sortId}>Ordenar por</label>
+                <select
+                  id={sortId}
+                  name="sort"
+                  value={filters.sort}
+                  onChange={(e) => setSort(e.target.value as SurveySort)}
+                >
+                  {SURVEY_SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {accessError ? <p className="c-harmonizer-home__error" role="alert">{accessError}</p> : null}
 
@@ -122,8 +186,15 @@ export function HarmonizerHome() {
           <p className="c-harmonizer-home__empty-text" role="alert">
             {loadError}
           </p>
-        ) : loading ? (
+        ) : !hasLoaded ? (
           <HarmonizerHomeListSkeleton />
+        ) : surveys.length === 0 && filtering ? (
+          <p className="text-color-secondary m-0" aria-busy={loading}>
+            No hay encuestas que coincidan con la búsqueda o los filtros.{' '}
+            <button type="button" className="hyperlink" onClick={clearFilters}>
+              Quitar búsqueda y filtros
+            </button>
+          </p>
         ) : surveys.length === 0 ? (
           <div className="c-harmonizer-home__empty">
             <div className="c-harmonizer-home__empty-icon" aria-hidden="true">
@@ -146,13 +217,17 @@ export function HarmonizerHome() {
             ) : null}
           </div>
         ) : (
-          <div className="c-harmonizer-home__list">
+          <div
+            className={`c-harmonizer-home__list${loading ? ' c-harmonizer-home__list--loading' : ''}`}
+            aria-busy={loading}
+          >
             {surveys.map((survey) => (
               <SurveyModule
                 key={survey.id}
                 survey={survey}
                 canEdit={isSurveyEditable(survey)}
-                organizationName={organizations.find((organization) => organization.id === survey.organizationId)?.name}
+                organizationName={survey.organization?.name}
+                matchedEditionIds={matchedEditionIds(survey)}
                 expanded={isExpanded(survey)}
                 onToggle={() => toggleExpanded(survey)}
                 showAllEditions={showsAllEditions(survey)}
@@ -184,6 +259,17 @@ export function HarmonizerHome() {
           </p>
         ) : null}
       </section>
+
+      <Filters
+        open={filtersOpen}
+        onClose={closeFilters}
+        title="Filtros"
+        sections={filterSections}
+        values={draftFilterIds}
+        onChange={setDraftFilterIds}
+        onApply={applyFilters}
+        onClear={clearPanelFilters}
+      />
 
       <ConfirmDialog
         open={pendingDelete !== null}

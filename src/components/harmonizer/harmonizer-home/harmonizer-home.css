@@ -1,3 +1,5 @@
+/* The body, subtitle, search, filters and sort come from cards-section.css, as in Organizations
+   and Datasets. */
 .c-harmonizer-home {
   display: block;
   margin: 0;
@@ -9,41 +11,9 @@
   gap: 0.5rem;
 }
 
-.c-harmonizer-home__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding-block: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .c-harmonizer-home__body {
-    padding-block: 2.5rem;
-  }
-}
-
-.c-harmonizer-home__subtitle {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.c-harmonizer-home__list-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.c-harmonizer-home__expand-all {
-  font-size: 0.875rem;
-}
-
 .c-harmonizer-home__count {
   font-weight: 400;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .c-harmonizer-home__list {
@@ -52,8 +22,14 @@
   gap: 0.75rem;
 }
 
+/* Fresh results are on the way: the previous ones stay, dimmed, instead of a flashing skeleton. */
+.c-harmonizer-home__list--loading {
+  opacity: 0.55;
+  transition: opacity 0.15s ease-in;
+}
+
 .c-harmonizer-home__footnote {
-  margin: 0.5rem 0 0;
+  margin: 1.5rem 0 0;
 }
 
 .c-harmonizer-home__empty {

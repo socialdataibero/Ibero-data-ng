@@ -13,6 +13,8 @@ import { MappingStatusBadge } from '../mapping-status-badge/MappingStatusBadge';
 import { StatusBadge } from '../status-badge/StatusBadge';
 import './survey-module.css';
 
+const NO_MATCHES: ReadonlySet<string> = new Set();
+
 interface Props {
   survey: HarmonizerSurvey;
   canEdit: boolean;
@@ -21,6 +23,8 @@ interface Props {
   onToggle: () => void;
   showAllEditions: boolean;
   onShowAllEditions: (showAll: boolean) => void;
+  /** Ediciones que encontró la búsqueda: se resaltan y no se recortan. */
+  matchedEditionIds?: ReadonlySet<string>;
   onDelete?: (survey: HarmonizerSurvey) => void;
   deleting?: boolean;
   onDeleteDataset?: (survey: HarmonizerSurvey, dataset: HarmonizerDatasetSummary) => void;
@@ -37,6 +41,7 @@ export function SurveyModule({
   onToggle,
   showAllEditions,
   onShowAllEditions,
+  matchedEditionIds = NO_MATCHES,
   onDelete,
   deleting = false,
   onDeleteDataset,
@@ -46,8 +51,8 @@ export function SurveyModule({
 }: Props) {
   const summary = summarizeEditions(survey.datasets);
   const yearRange = yearRangeLabel(summary);
-  const { shown, hidden } = previewEditions(survey.datasets, showAllEditions);
-  const trimmable = previewEditions(survey.datasets, false).hidden > 0;
+  const { shown, hidden } = previewEditions(survey.datasets, showAllEditions, matchedEditionIds);
+  const trimmable = previewEditions(survey.datasets, false, matchedEditionIds).hidden > 0;
   const titleId = `survey-${survey.id}-title`;
   const contentId = `survey-${survey.id}-editions`;
 
@@ -168,8 +173,16 @@ export function SurveyModule({
                     </thead>
                     <tbody>
                       {shown.map((dataset) => (
-                        <tr key={dataset.id}>
-                          <td>{dataset.name}</td>
+                        <tr
+                          key={dataset.id}
+                          className={matchedEditionIds.has(dataset.id) ? 'survey-module__row--match' : undefined}
+                        >
+                          <td>
+                            {dataset.name}
+                            {matchedEditionIds.has(dataset.id) ? (
+                              <span className="a11y-sr-only"> (coincide con la búsqueda)</span>
+                            ) : null}
+                          </td>
                           <td>{dataset.year}</td>
                           <td>{dataset.rowCount}</td>
                           <td>
@@ -249,8 +262,8 @@ export function SurveyModule({
                     {hidden > 0 ? (
                       <>
                         <span className="text-color-secondary">
-                          Se muestran {shown.length} de {summary.count}: las más recientes y las que
-                          no tienen mapeo.
+                          Se muestran {shown.length} de {summary.count}: las más recientes, las que
+                          no tienen mapeo{matchedEditionIds.size > 0 ? ' y las que encontró la búsqueda' : ''}.
                         </span>{' '}
                         <button
                           type="button"

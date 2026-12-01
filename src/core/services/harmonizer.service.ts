@@ -25,7 +25,9 @@ import type {
   AnalysisUnit,
   Coverage,
   VariableAnalysis,
+  HarmonizerSurveyOrganizationOption,
 } from '../models/harmonizer.model';
+import type { SurveySort, SurveyStatus } from '../utils/survey-list';
 
 export interface UploadDatasetPayload {
   name: string;
@@ -49,11 +51,19 @@ export interface UpdateSurveyPayload {
 export interface ListSurveysParams {
   limit?: number;
   offset?: number;
+  q?: string;
+  /** Ids de organización; `none` = las encuestas sin organización. Vacío = todas. */
+  organizationIds?: string[];
+  /** Vacío = todos los estados. */
+  statuses?: SurveyStatus[];
+  sort?: SurveySort;
 }
 
 export interface ListSurveysResult {
   total: number;
   items: HarmonizerSurvey[];
+  /** Todas las dueñas de las encuestas legibles, sin importar los filtros. */
+  organizations: HarmonizerSurveyOrganizationOption[];
 }
 
 function variablesQuery(variables?: string[]): string {
@@ -72,10 +82,17 @@ function pageQuery(variables: string[] | undefined, { limit, offset }: ViewPage)
 }
 
 export const harmonizerService = {
-  listSurveysPaged: ({ limit, offset }: ListSurveysParams = {}, signal?: AbortSignal) => {
+  listSurveysPaged: (
+    { limit, offset, q, organizationIds, statuses, sort }: ListSurveysParams = {},
+    signal?: AbortSignal,
+  ) => {
     const qs = new URLSearchParams();
     if (limit !== undefined) qs.set('limit', String(limit));
     if (offset !== undefined) qs.set('offset', String(offset));
+    if (q?.trim()) qs.set('q', q.trim());
+    if (organizationIds?.length) qs.set('organizationId', organizationIds.join(','));
+    if (statuses?.length) qs.set('status', statuses.join(','));
+    if (sort) qs.set('sort', sort);
     const query = qs.toString();
     return http.get<ListSurveysResult>(`/harmonizer/surveys${query ? `?${query}` : ''}`, signal);
   },

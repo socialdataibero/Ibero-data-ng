@@ -61,17 +61,21 @@ export interface EditionsPreview {
 /**
  * Ediciones a la vista de una encuesta desplegada, de la más reciente a la más antigua. Con
  * `showAll` o pocas ediciones, todas. Si no, las que no tienen mapeo (son las que hay que
- * trabajar) más las más recientes hasta llegar a `limit`.
+ * trabajar) y las de `pinned` (las que encontró la búsqueda), más las más recientes hasta
+ * llegar a `limit`.
  */
 export function previewEditions(
   editions: HarmonizerDatasetSummary[],
   showAll: boolean,
+  pinned: ReadonlySet<string> = new Set(),
   limit = EDITIONS_PREVIEW,
 ): EditionsPreview {
   const ordered = newestFirst(editions);
   if (showAll || ordered.length - limit < MIN_HIDDEN) return { shown: ordered, hidden: 0 };
 
-  const keep = new Set(ordered.filter((e) => editionMappingStatus(e) === 'unmapped').map((e) => e.id));
+  const keep = new Set(
+    ordered.filter((e) => editionMappingStatus(e) === 'unmapped' || pinned.has(e.id)).map((e) => e.id),
+  );
   for (const edition of ordered) {
     if (keep.size >= limit) break;
     keep.add(edition.id);

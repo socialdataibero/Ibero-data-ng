@@ -20,6 +20,15 @@ export interface HarmonizerSurveyDetails {
 
 export interface HarmonizerSurvey extends HarmonizerSurveyDetails {
   datasets: HarmonizerDatasetSummary[];
+  /** Dueña con su nombre; solo la trae el listado (`null` = sin organización). */
+  organization?: { id: string; name: string } | null;
+}
+
+/** Organización con encuestas que el usuario puede leer, para el filtro; `id: null` = sin organización. */
+export interface HarmonizerSurveyOrganizationOption {
+  id: string | null;
+  name: string | null;
+  surveys: number;
 }
 
 export interface HarmonizerDataset {
