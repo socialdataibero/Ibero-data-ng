@@ -99,6 +99,12 @@ body[data-theme='dark'] .c-harmonizer-mapping__notice {
   vertical-align: top;
 }
 
+/* Keeps the cells' .a11y-sr-only labels (position: absolute) inside the table's scroll box;
+   otherwise, when the table scrolls on a narrow window, they widen the page. */
+.c-harmonizer-mapping .container-table {
+  position: relative;
+}
+
 .c-harmonizer-mapping select,
 .c-harmonizer-mapping input[type='text'] {
   width: 100%;
@@ -179,6 +185,7 @@ body[data-theme='dark'] .c-harmonizer-mapping__type-hint--changed {
 
 /* Etiqueta del input de archivo con el aspecto de un botón secundario pequeño. */
 .c-harmonizer-mapping__file-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -188,6 +195,15 @@ body[data-theme='dark'] .c-harmonizer-mapping__type-hint--changed {
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* input[type='file'] outranks Sisdai's file-input width: 100% over .a11y-sr-only, which otherwise widens the page. */
+.c-harmonizer-mapping__file-button input[type='file'] {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
 }
 
 .c-harmonizer-mapping__file-button:focus-within {
