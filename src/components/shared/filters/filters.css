@@ -1,7 +1,8 @@
 .filters__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 45;
+  /* Above the side menu (.menu-side is z-index 999), whose phone toggle otherwise covers the panel. */
+  z-index: 1000;
   margin: 0;
   padding: 0;
   border: 0;
@@ -26,7 +27,7 @@
   top: var(--admin-nav-height, 3.5rem);
   left: 0;
   bottom: 0;
-  z-index: 50;
+  z-index: 1001;
   display: flex;
   flex-direction: column;
   width: min(22rem, 88vw);
