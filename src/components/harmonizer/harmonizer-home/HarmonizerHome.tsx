@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { Filters } from '../../shared/filters/Filters';
 import { QuerySearch } from '../../shared/query-search/QuerySearch';
 import { SURVEY_SORT_OPTIONS, type SurveySort } from '../../../core/utils/survey-list';
+import { COMPACT_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
 import { CRUMBS, useHarmonizerHome } from './useHarmonizerHome';
 import { HarmonizerHomeListSkeleton } from './HarmonizerHomeSkeleton';
 import '../../shared/cards-section/cards-section.css';
@@ -14,6 +15,8 @@ import './harmonizer-home.css';
 
 export function HarmonizerHome() {
   const sortId = useId();
+  const panelSortId = useId();
+  const compact = useMediaQuery(COMPACT_QUERY);
   const {
     surveys,
     isSurveyEditable,
@@ -100,63 +103,80 @@ export function HarmonizerHome() {
         <h2 id="surveys-title" className="cards-section__subtitle m-t-0">
           Encuestas
           {hasLoaded && !loadError ? (
-            <span className="c-harmonizer-home__count text-color-secondary" aria-live="polite">
-              {' '}
-              · {filtering ? `${total} de ${unfilteredTotal}` : total}
+            <span className="c-harmonizer-home__count" aria-live="polite">
+              {filtering ? `${total} de ${unfilteredTotal}` : total}
             </span>
           ) : null}
         </h2>
 
         {!hasLoaded || unfilteredTotal > 0 || filtering ? (
           <div className="cards-section__tools">
-            <div className="cards-section__search">
-              <QuerySearch
-                id="search-surveys"
-                value={filters.q}
-                onSearch={onSearch}
-                placeholder='Busca por encuesta, edición o año, por ejemplo "Censo"…'
-              />
-            </div>
-
-            <div className="cards-section__bar">
-              <div className="cards-section__actions">
+            <div className="c-harmonizer-home__search-row">
+              <div className="cards-section__search">
+                <QuerySearch
+                  id="search-surveys"
+                  value={filters.q}
+                  onSearch={onSearch}
+                  placeholder='Busca por encuesta, edición o año, por ejemplo "Censo"…'
+                />
+              </div>
+              {/* En el celular, filtros, orden y «Desplegar todas» van juntos en el panel. */}
+              {compact ? (
                 <Button
                   type="button"
                   variant="secondary"
                   icon="pictogram-filter"
+                  iconOnly={activeFilterCount === 0}
+                  className="c-harmonizer-home__options"
+                  aria-label={`Filtros y orden${activeFilterCount > 0 ? `: ${activeFilterCount} ${activeFilterCount === 1 ? 'filtro activo' : 'filtros activos'}` : ''}`}
                   onClick={openFilters}
                 >
-                  Filtros
-                  {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                  {activeFilterCount > 0 ? String(activeFilterCount) : null}
                 </Button>
-                {hasLoaded && surveys.length > 0 ? (
+              ) : null}
+            </div>
+
+            {compact ? null : (
+              <div className="cards-section__bar">
+                <div className="cards-section__actions">
                   <Button
                     type="button"
                     variant="secondary"
-                    icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
-                    onClick={() => setAllExpanded(!allExpanded)}
+                    icon="pictogram-filter"
+                    onClick={openFilters}
                   >
-                    {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
+                    Filtros
+                    {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                   </Button>
-                ) : null}
-              </div>
+                  {hasLoaded && surveys.length > 0 ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
+                      onClick={() => setAllExpanded(!allExpanded)}
+                    >
+                      {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
+                    </Button>
+                  ) : null}
+                </div>
 
-              <div className="cards-section__sort">
-                <label htmlFor={sortId}>Ordenar por</label>
-                <select
-                  id={sortId}
-                  name="sort"
-                  value={filters.sort}
-                  onChange={(e) => setSort(e.target.value as SurveySort)}
-                >
-                  {SURVEY_SORT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="cards-section__sort">
+                  <label htmlFor={sortId}>Ordenar por</label>
+                  <select
+                    id={sortId}
+                    name="sort"
+                    value={filters.sort}
+                    onChange={(e) => setSort(e.target.value as SurveySort)}
+                  >
+                    {SURVEY_SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         ) : null}
 
@@ -242,13 +262,53 @@ export function HarmonizerHome() {
       <Filters
         open={filtersOpen}
         onClose={closeFilters}
-        title="Filtros"
+        title={compact ? 'Filtros y orden' : 'Filtros'}
         sections={filterSections}
         values={draftFilterIds}
         onChange={setDraftFilterIds}
         onApply={applyFilters}
         onClear={clearPanelFilters}
-      />
+      >
+        {compact ? (
+          <>
+            <div className="filters__section">
+              <label htmlFor={panelSortId} className="filters__section-title">
+                Ordenar por
+              </label>
+              <select
+                id={panelSortId}
+                name="sort"
+                className="c-harmonizer-home__panel-sort"
+                value={filters.sort}
+                onChange={(e) => setSort(e.target.value as SurveySort)}
+              >
+                {SURVEY_SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {hasLoaded && surveys.length > 0 ? (
+              <div className="filters__section">
+                <p className="filters__section-title">Encuestas</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
+                  className="c-harmonizer-home__panel-expand"
+                  onClick={() => {
+                    setAllExpanded(!allExpanded);
+                    closeFilters();
+                  }}
+                >
+                  {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
+                </Button>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+      </Filters>
 
       <ConfirmDialog
         open={pendingDelete !== null}

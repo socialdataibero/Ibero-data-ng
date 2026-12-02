@@ -1,0 +1,90 @@
+.overflow-menu__dots {
+  width: 1.5rem; /* El tamaño de los pictogramas en .button-pictogram. */
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.overflow-menu {
+  z-index: 1002; /* Encima del panel de filtros (1001). */
+  min-width: 12rem;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 4px 0; /* spacing-min */
+  list-style: none;
+  background-color: var(--bg);
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+}
+
+.overflow-menu > li {
+  margin: 0;
+}
+
+.overflow-menu .overflow-menu__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px; /* spacing-min */
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  margin: 0;
+  padding: 8px 16px; /* spacing-1, spacing-2 */
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem; /* text-size-2 */
+  color: var(--text-primary);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.overflow-menu .overflow-menu__item:hover,
+.overflow-menu .overflow-menu__item:focus {
+  background-color: var(--state-hover);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.overflow-menu .overflow-menu__item:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: -2px;
+}
+
+.overflow-menu .overflow-menu__item[aria-disabled='true'] {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.overflow-menu .overflow-menu__item--danger,
+.overflow-menu .overflow-menu__item--danger:hover,
+.overflow-menu .overflow-menu__item--danger:focus {
+  color: var(--text-error);
+}
+
+.overflow-menu__label {
+  font-weight: 600;
+}
+
+.overflow-menu__help {
+  font-size: 0.75rem; /* text-size-1 */
+  color: var(--text-secondary);
+}
+
+/* Separa la opción de borrar de las demás. */
+.overflow-menu > li:not(:first-child):has(> .overflow-menu__item--danger) {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-secondary);
+}
+
+/* En pantallas táctiles y angostas el botón mide al menos 44×44 px. */
+@media (pointer: coarse), screen and (max-width: 767px) {
+  .overflow-menu__trigger {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+}

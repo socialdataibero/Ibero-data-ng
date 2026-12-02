@@ -11,9 +11,44 @@
   gap: 0.5rem;
 }
 
+/* «Encuestas 14»: el conteo al lado, atenuado y con cifras tabulares, sin separador. */
 .c-harmonizer-home__count {
+  margin-left: 8px; /* spacing-1 */
   font-weight: 400;
-  font-size: 1rem;
+  font-size: 1rem; /* text-size-3 */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* La búsqueda ocupa el ancho; en el celular, el botón de filtros y orden va a su lado. */
+.c-harmonizer-home__search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px; /* spacing-1 */
+}
+
+.c-harmonizer-home__search-row .cards-section__search {
+  flex: 1 1 auto;
+}
+
+.c-harmonizer-home__options {
+  flex: none;
+  gap: 8px;
+  justify-content: center;
+  min-width: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  min-height: 2.75rem;
+}
+
+.c-harmonizer-home__panel-sort {
+  width: 100%;
+  margin: 0;
+}
+
+.c-harmonizer-home__panel-expand {
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 2.75rem;
 }
 
 .c-harmonizer-home__list {
@@ -63,5 +98,5 @@
 /* Error de una acción (borrar, descargar): la lista sigue visible debajo (SDI-100). */
 .c-harmonizer-home__error {
   margin: 0 0 1rem;
-  color: var(--error, #b00020);
+  color: var(--text-error);
 }

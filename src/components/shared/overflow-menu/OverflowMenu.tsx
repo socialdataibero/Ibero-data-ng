@@ -1,0 +1,206 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
+import { useAnchoredPosition } from '../floating/useAnchoredPosition';
+import { Tooltip } from '../tooltip/Tooltip';
+import './overflow-menu.css';
+
+export interface OverflowMenuItem {
+  id: string;
+  label: string;
+  /** Texto de ayuda debajo de la opción, visible también en pantallas táctiles. */
+  help?: string;
+  /** Ruta interna: la opción es un enlace. */
+  to?: string;
+  onSelect?: () => void;
+  /** Acción destructiva (borrar): va en el color de error. */
+  danger?: boolean;
+  disabled?: boolean;
+}
+
+interface Props {
+  /** Nombre accesible del botón, por ejemplo «Más acciones de Censo 2020». */
+  label: string;
+  items: OverflowMenuItem[];
+  className?: string;
+}
+
+function menuItems(menu: HTMLElement | null): HTMLElement[] {
+  return Array.from(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+}
+
+/**
+ * Botón «⋯» que abre un menú de acciones (patrón «menu button» de WAI-ARIA): se abre con clic,
+ * Enter, Espacio o las flechas; las flechas, Inicio y Fin recorren las opciones; Escape lo cierra
+ * y devuelve el foco al botón, igual que Tab o un clic afuera.
+ */
+export function OverflowMenu({ label, items, className }: Props) {
+  const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
+  /** Opción que recibe el foco al abrir: la primera o, con flecha arriba, la última. */
+  const [focusOnOpen, setFocusOnOpen] = useState<'first' | 'last'>('first');
+  const style = useAnchoredPosition(triggerRef, menuRef, open, 'bottom', 'end');
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const list = menuItems(menuRef.current);
+    (focusOnOpen === 'last' ? list[list.length - 1] : list[0])?.focus();
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, focusOnOpen]);
+
+  if (items.length === 0) return null;
+
+  const close = (returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  };
+
+  const openWith = (target: 'first' | 'last') => {
+    setFocusOnOpen(target);
+    setOpen(true);
+  };
+
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openWith('first');
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      openWith('last');
+    }
+  };
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    const list = menuItems(menuRef.current);
+    const index = list.indexOf(document.activeElement as HTMLElement);
+    const focusAt = (next: number) => list[(next + list.length) % list.length]?.focus();
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        focusAt(index + 1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        focusAt(index - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        focusAt(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        focusAt(list.length - 1);
+        break;
+      case 'Escape':
+        event.preventDefault();
+        close(true);
+        break;
+      case 'Tab':
+        // El foco vuelve al botón y Tab sigue desde ahí, como si el menú no estuviera.
+        close(true);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const select = (item: OverflowMenuItem) => {
+    close(true);
+    item.onSelect?.();
+  };
+
+  return (
+    <>
+      <Tooltip content="Más acciones" describe={false}>
+        <button
+          ref={triggerRef}
+          type="button"
+          className={['button button-secondary button-pictogram overflow-menu__trigger', className]
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
+          onClick={() => (open ? close(false) : openWith('first'))}
+          onKeyDown={onTriggerKeyDown}
+        >
+          <svg className="overflow-menu__dots" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
+        </button>
+      </Tooltip>
+
+      {open
+        ? createPortal(
+            <ul
+              ref={menuRef}
+              id={menuId}
+              role="menu"
+              aria-label={label}
+              className="overflow-menu"
+              style={style}
+              onKeyDown={onMenuKeyDown}
+            >
+              {items.map((item) => {
+                const helpId = item.help ? `${menuId}-${item.id}-help` : undefined;
+                const classes = ['overflow-menu__item', item.danger ? 'overflow-menu__item--danger' : '']
+                  .filter(Boolean)
+                  .join(' ');
+                const body = (
+                  <>
+                    <span className="overflow-menu__label">{item.label}</span>
+                    {item.help ? (
+                      <span id={helpId} className="overflow-menu__help">
+                        {item.help}
+                      </span>
+                    ) : null}
+                  </>
+                );
+                return (
+                  <li key={item.id} role="none">
+                    {item.to && !item.disabled ? (
+                      <Link
+                        to={item.to}
+                        role="menuitem"
+                        tabIndex={-1}
+                        className={classes}
+                        aria-describedby={helpId}
+                        onClick={() => close(false)}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        tabIndex={-1}
+                        className={classes}
+                        aria-describedby={helpId}
+                        aria-disabled={item.disabled || undefined}
+                        onClick={() => (item.disabled ? undefined : select(item))}
+                      >
+                        {body}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}

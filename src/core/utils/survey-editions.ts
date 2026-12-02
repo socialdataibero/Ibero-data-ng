@@ -8,11 +8,19 @@ const MIN_HIDDEN = 3;
 export type EditionMappingStatus = 'unmapped' | 'partial' | 'complete';
 
 /** Mismo criterio que `MappingStatusBadge`: «sin mapeo», parcial o todas las columnas. */
-export function editionMappingStatus(edition: HarmonizerDatasetSummary): EditionMappingStatus {
+export function editionMappingStatus(
+  edition: Pick<HarmonizerDatasetSummary, 'mappedColumns' | 'totalColumns'>,
+): EditionMappingStatus {
   if (edition.mappedColumns === 0) return 'unmapped';
   return edition.totalColumns > 0 && edition.mappedColumns >= edition.totalColumns
     ? 'complete'
     : 'partial';
+}
+
+/** Parte de las columnas que ya están mapeadas, de 0 a 1 (0 si la edición no tiene columnas). */
+export function mappedFraction(edition: Pick<HarmonizerDatasetSummary, 'mappedColumns' | 'totalColumns'>): number {
+  if (edition.totalColumns <= 0) return 0;
+  return Math.min(1, Math.max(0, edition.mappedColumns / edition.totalColumns));
 }
 
 export interface SurveyEditionsSummary {
@@ -40,6 +48,28 @@ export function yearRangeLabel(summary: SurveyEditionsSummary): string | null {
   return summary.firstYear === summary.lastYear
     ? String(summary.firstYear)
     : `${summary.firstYear}–${summary.lastYear}`;
+}
+
+export interface SurveyMappingHeadline {
+  status: EditionMappingStatus;
+  label: string;
+}
+
+/**
+ * El estado de mapeo que más importa de una encuesta, para verlo sin desplegarla: primero las
+ * ediciones sin mapeo (son las que hay que trabajar), luego las parciales y, si no queda
+ * ninguna, «Completo». `null` sin ediciones.
+ */
+export function surveyMappingHeadline(summary: SurveyEditionsSummary): SurveyMappingHeadline | null {
+  if (summary.count === 0) return null;
+  if (summary.unmapped > 0) return { status: 'unmapped', label: `${summary.unmapped} sin mapeo` };
+  if (summary.partial > 0) {
+    return {
+      status: 'partial',
+      label: `${summary.partial} ${summary.partial === 1 ? 'parcial' : 'parciales'}`,
+    };
+  }
+  return { status: 'complete', label: 'Completo' };
 }
 
 /**

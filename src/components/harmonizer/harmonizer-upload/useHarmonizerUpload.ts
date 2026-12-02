@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   NEW_OPTION,
   type AnalysisUnit,
@@ -31,7 +31,10 @@ export function useHarmonizerUpload() {
 
   const [datasetName, setDatasetName] = useState('');
   const [datasetYear, setDatasetYear] = useState<number | ''>(new Date().getFullYear());
-  const [selectedSurveyId, setUploadSurveyId] = useState('');
+  // `?survey=<id>`: llega desde «Subir archivo» de una encuesta y la deja elegida. Si no existe o
+  // la persona no puede editarla, se elige la primera editable, como sin el parámetro.
+  const [searchParams] = useSearchParams();
+  const [selectedSurveyId, setUploadSurveyId] = useState(() => searchParams.get('survey') ?? '');
   const surveys = allSurveys.filter(access.isSurveyEditable);
   const uploadSurveyId = selectedSurveyId === NEW_OPTION || surveys.some((survey) => survey.id === selectedSurveyId)
     ? selectedSurveyId : (surveys[0]?.id ?? NEW_OPTION);

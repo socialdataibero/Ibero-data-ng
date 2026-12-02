@@ -1,47 +1,77 @@
+/* Solo tokens de sectei-styles.css. Espaciado de la escala de la plataforma: 4 (spacing-min),
+   8 (spacing-1), 16 (spacing-2), 24 (spacing-3). Tamaños de texto: text-size-1 (0.75rem),
+   text-size-2 (0.875rem), text-size-4 (1.125rem). */
+
 .survey-module {
-  background-color: var(--bg, #fff);
-  border: 1px solid var(--color-secondary-3, #e6e6e6);
+  /* Líneas de la tarjeta (borde, separador del encabezado, filas): el mismo color que ya usaba. */
+  --survey-module-line: var(--color-secondary-3);
+
+  background-color: var(--bg);
+  border: 1px solid var(--survey-module-line);
   border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   margin: 0;
   overflow: hidden;
 }
 
+body[data-theme='dark'] .survey-module {
+  --survey-module-line: var(--color-secondary-8);
+
+  background-color: var(--color-secondary-11);
+}
+
+/* ---- Encabezado ---- */
+
 .survey-module__heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1.15rem;
-  background-color: var(--bg-accent, var(--color-secondary-2));
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background-color: var(--bg-accent);
+}
+
+body[data-theme='dark'] .survey-module__heading {
+  background-color: var(--color-secondary-10);
 }
 
 .survey-module--expanded .survey-module__heading {
-  border-bottom: 1px solid var(--color-secondary-3, #e6e6e6);
+  border-bottom: 1px solid var(--survey-module-line);
 }
 
 .survey-module__title {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 4px;
+  flex: 1 1 20rem;
   min-width: 0;
+}
+
+/* Angosta, solo el «⋯» queda junto al título: arriba a la derecha, sin bajar de línea. */
+.survey-module--compact .survey-module__heading {
+  flex-wrap: nowrap;
+}
+
+.survey-module--compact .survey-module__title {
+  flex-basis: auto;
 }
 
 .survey-module__heading h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.125rem; /* text-size-4 */
   font-weight: 600;
-  color: var(--text-primary, var(--ink));
+  line-height: 1.25;
+  color: var(--text-primary);
 }
 
-/* The whole name opens and closes the editions (accordion pattern: a button inside the heading). */
+/* El nombre entero abre y cierra las ediciones (acordeón: un botón dentro del encabezado). */
 .survey-module__toggle {
   display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 2rem; /* Alto de los botones de ícono de al lado. */
   margin: 0;
-  padding: 0;
+  padding: 4px 0;
   border: 0;
   background: none;
   font: inherit;
@@ -50,129 +80,350 @@
   cursor: pointer;
 }
 
-.survey-module__toggle:hover {
+.survey-module__toggle:hover .survey-module__name {
   text-decoration: underline;
 }
 
 .survey-module__toggle:focus-visible {
-  outline: 2px solid var(--state-focus, #005dff);
+  outline: 2px solid var(--state-focus);
   outline-offset: 2px;
 }
 
+/* Alta como la primera línea del nombre y centrada en ella, aunque el nombre haga wrap. */
 .survey-module__chevron {
+  display: inline-flex;
   flex: none;
-  font-size: 1rem;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1.25em;
 }
 
-.survey-module__summary {
+/* El título hace wrap; nunca se corta. */
+.survey-module__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Datos de la encuesta: solo espacio entre ellos, sin separadores; la jerarquía la da el color. */
+.survey-module__meta,
+.survey-module__stats {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
-  margin: 0;
-  padding-left: 1.4rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary, var(--color-secondary-7));
+  gap: 4px 16px;
 }
 
-.survey-module__summary > span:not(.status-badge) + span:not(.status-badge)::before {
-  content: '·';
-  margin-right: 0.5rem;
+.survey-module__meta {
+  padding-left: 24px; /* Alineado con el nombre, después de la flecha. */
+  font-size: 0.875rem; /* text-size-2 */
+  color: var(--text-secondary);
 }
 
-.survey-module__more {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+.survey-module__years,
+.survey-module__count,
+.survey-module__year,
+.survey-module__num,
+.survey-module__rows {
+  font-variant-numeric: tabular-nums;
 }
 
-.survey-module__actions {
+.survey-module__years,
+.survey-module__year {
+  font-family: var(--typography-code);
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+.survey-module__status {
+  font-weight: 600;
+}
+
+.survey-module__status--unmapped {
+  color: var(--text-alert);
+}
+
+.survey-module__status--partial {
+  color: var(--text-secondary);
+}
+
+.survey-module__status--complete {
+  color: var(--text-confirm);
+}
+
+.survey-module__aside {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+  margin-left: auto; /* Si baja de línea (tarjeta mediana), se queda a la derecha. */
+}
+
+/* Vista armonizada, Variables, Diccionarios: secundarios; el acento solo con hover o foco. */
+.survey-module__links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 4px 16px;
 }
 
-.survey-module__actions .hyperlink [class^='pictogram-'],
-.survey-module__actions .hyperlink [class*=' pictogram-'] {
-  margin-left: 0.25rem;
+.survey-module__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-size: 0.875rem; /* text-size-2 */
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
 }
 
-.survey-module__link-separator {
-  color: var(--text-secondary, var(--color-secondary-7));
-  user-select: none;
+a.survey-module__link:hover,
+a.survey-module__link:focus-visible {
+  color: var(--hyperlink-color);
+  text-decoration: underline;
 }
+
+a.survey-module__link:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: 2px;
+}
+
+.survey-module__link[aria-disabled='true'] {
+  font-weight: 400;
+}
+
+/* ---- Cuerpo ---- */
 
 .survey-module__content {
-  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
 }
 
-.survey-module__intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin: 0 0 1rem;
+.survey-module__content[hidden] {
+  display: none;
 }
 
 .survey-module__description {
-  flex: 1 1 20rem;
   margin: 0;
-  color: var(--text-secondary, var(--color-secondary-7));
-}
-
-/* Without a description the edit links still sit on the right. */
-.survey-module__edit-actions {
-  margin-left: auto;
-}
-
-.survey-module__note {
-  margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .survey-module__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.survey-module__more {
   margin: 0;
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+.survey-module__upload {
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.survey-module__upload--block {
+  justify-content: center;
+  width: 100%;
+}
+
+/* ---- Tabla (escritorio) ---- */
+
+.survey-module__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+/* Sin el cuadriculado, el fondo de encabezado ni las franjas de las tablas globales: solo una
+   línea entre filas. */
+.survey-module .survey-module__table tr {
+  border: 0;
+  background: none;
+}
+
+.survey-module .survey-module__table th,
+.survey-module .survey-module__table td {
+  padding: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--survey-module-line);
+  background: none;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.survey-module__table th:first-child,
+.survey-module__table td:first-child {
+  padding-left: 0;
+}
+
+.survey-module__table th:last-child,
+.survey-module__table td:last-child {
+  padding-right: 0;
+}
+
+.survey-module__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Encabezados más tenues y chicos que el contenido. */
+.survey-module__table th {
+  font-size: 0.75rem; /* text-size-1 */
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.survey-module__table td {
+  color: var(--text-primary);
+}
+
+.survey-module__table .survey-module__year {
+  color: var(--text-secondary);
+}
+
+.survey-module .survey-module__table .survey-module__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.survey-module__edition-name {
+  overflow-wrap: anywhere;
+}
+
+.survey-module .survey-module__table .survey-module__actions-cell {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .survey-module__row-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem;
-  white-space: nowrap;
+  gap: 8px;
 }
 
-body[data-theme='dark'] .survey-module {
-  background-color: var(--color-secondary-11, #1a1a1a);
-  border-color: var(--color-secondary-8, #555);
+/* Un botón de ícono mide lo mismo que «Mapear» y el «⋯» de al lado. */
+.survey-module__icon-button [class^='pictogram-'],
+.survey-module__icon-button [class*=' pictogram-'] {
+  font-size: 1.5rem;
 }
 
-body[data-theme='dark'] .survey-module__heading {
-  background-color: var(--color-secondary-10, #242424);
+/* Una edición que encontró la búsqueda: los colores de alerta del tema. */
+.survey-module__table .survey-module__match td {
+  background-color: var(--bg-alert);
 }
 
-body[data-theme='dark'] .survey-module--expanded .survey-module__heading {
-  border-bottom-color: var(--color-secondary-8, #555);
-}
-
-/* An edition the search found. */
-.survey-module__row--match td {
-  background-color: #fffbeb;
-  box-shadow: inset 0 1px 0 #fde68a, inset 0 -1px 0 #fde68a;
-}
-
-.survey-module__row--match td:first-child {
-  box-shadow: inset 3px 0 0 #d97706, inset 0 1px 0 #fde68a, inset 0 -1px 0 #fde68a;
+.survey-module__table .survey-module__match td:first-child {
+  padding-left: 8px;
+  box-shadow: inset 3px 0 0 var(--border-alert);
   font-weight: 600;
 }
 
-body[data-theme='dark'] .survey-module__row--match td {
-  background-color: #3b2f14;
-  box-shadow: inset 0 1px 0 #92680a, inset 0 -1px 0 #92680a;
+/* ---- Lista (celular) ---- */
+
+.survey-module__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-body[data-theme='dark'] .survey-module__row--match td:first-child {
-  box-shadow: inset 3px 0 0 #fbbf24, inset 0 1px 0 #92680a, inset 0 -1px 0 #92680a;
+.survey-module__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--survey-module-line);
+}
+
+.survey-module__item:first-child {
+  padding-top: 0;
+}
+
+.survey-module__item.survey-module__match {
+  padding-left: 8px;
+  padding-right: 8px;
+  background-color: var(--bg-alert);
+  box-shadow: inset 3px 0 0 var(--border-alert);
+}
+
+.survey-module__item.survey-module__match:first-child {
+  padding-top: 8px;
+}
+
+.survey-module__item.survey-module__match .survey-module__edition-name {
+  font-weight: 600;
+}
+
+.survey-module__item-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.survey-module__item-line .survey-module__edition-name {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.survey-module__item .survey-module__year {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.survey-module__rows {
+  font-size: 0.875rem; /* text-size-2 */
+  color: var(--text-secondary);
+}
+
+/* ---- Celular y pantallas táctiles ---- */
+
+@media screen and (max-width: 767px) {
+  .survey-module__heading {
+    padding: 8px 8px 8px 16px;
+  }
+
+  .survey-module__meta {
+    padding-left: 0;
+  }
+
+  /* Institución en su línea; años, barra, ediciones y estado en la siguiente. */
+  .survey-module__org {
+    flex-basis: 100%;
+  }
+
+  .survey-module__links {
+    gap: 0 16px;
+  }
+
+  .survey-module__link {
+    color: var(--hyperlink-color);
+  }
+}
+
+/* Objetivos táctiles de al menos 44×44 px. */
+@media (pointer: coarse), screen and (max-width: 767px) {
+  .survey-module__toggle,
+  .survey-module__link,
+  .survey-module__row-actions .button,
+  .survey-module__upload {
+    min-height: 2.75rem;
+  }
+
+  .survey-module__row-actions .button-pictogram {
+    min-width: 2.75rem;
+    justify-content: center;
+  }
+
+  .survey-module__row-actions .button,
+  .survey-module__upload {
+    align-items: center;
+  }
 }

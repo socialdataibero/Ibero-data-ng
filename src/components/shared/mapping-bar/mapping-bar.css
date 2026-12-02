@@ -1,0 +1,90 @@
+/* Colores: completo = confirm, parcial = texto secundario, sin mapeo = contorno de alerta,
+   vacío = borde secundario. Todos son tokens de la plataforma y cambian con el tema. */
+
+.mapping-bar {
+  display: inline-flex;
+  gap: 2px;
+  width: min(8.75rem, calc(var(--mapping-bar-count, 1) * 2.25rem)); /* Máximo 140px. */
+  height: 6px;
+  vertical-align: middle;
+}
+
+.mapping-bar .mapping-bar__slot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mapping-bar__segment {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--border-secondary);
+}
+
+.mapping-bar__segment--unmapped {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-alert);
+}
+
+.mapping-bar__fill {
+  display: block;
+  height: 100%;
+}
+
+.mapping-bar__segment--complete .mapping-bar__fill {
+  background-color: var(--text-confirm);
+}
+
+.mapping-bar__segment--partial .mapping-bar__fill {
+  background-color: var(--text-secondary);
+}
+
+.mapping-bar--dense {
+  gap: 1px;
+}
+
+.mapping-bar--dense .mapping-bar__segment {
+  border-radius: 0;
+}
+
+/* Una sola edición, en su fila. */
+.mapping-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; /* spacing-1 */
+  white-space: nowrap;
+}
+
+.mapping-meter__bar {
+  flex: none;
+  width: 2.75rem; /* 44px */
+  height: 4px;
+}
+
+.mapping-meter--block {
+  display: flex;
+  width: 100%;
+}
+
+.mapping-meter--block .mapping-meter__bar {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.mapping-meter__count {
+  font-family: var(--typography-code);
+  font-size: 0.875rem; /* text-size-2 */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.mapping-meter__none {
+  font-size: 0.875rem; /* text-size-2 */
+  font-weight: 600;
+  color: var(--text-alert);
+  white-space: nowrap;
+}

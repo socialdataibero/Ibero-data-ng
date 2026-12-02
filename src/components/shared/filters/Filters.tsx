@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type HTMLAttributes } from 'react';
+import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { Button } from 'sectei-library';
 import './filters.css';
 
@@ -31,6 +31,11 @@ export interface FiltersProps extends Omit<HTMLAttributes<HTMLElement>, 'onChang
   onChange?: (ids: string[]) => void;
   onApply?: (ids: string[]) => void;
   onClear?: () => void;
+  /**
+   * Controles que van antes de los filtros y actúan en cuanto se usan, sin «Aplicar» (en el
+   * celular, el orden y «Desplegar todas» del armonizador).
+   */
+  children?: ReactNode;
 }
 
 export function Filters({
@@ -43,6 +48,7 @@ export function Filters({
   onChange,
   onApply,
   onClear,
+  children,
   className = '',
   ...rest
 }: FiltersProps) {
@@ -118,6 +124,8 @@ export function Filters({
         className={classes}
         aria-labelledby={titleId}
         aria-hidden={!open}
+        // Cerrado, nada de adentro recibe el foco (tampoco lo que llega en `children`).
+        inert={!open}
         {...rest}
       >
         <div className="filters__container">
@@ -137,6 +145,7 @@ export function Filters({
           </div>
 
           <div className="filters__body">
+            {children}
             {sections.length === 0 ? (
               <p className="text-color-secondary m-0">No hay filtros disponibles.</p>
             ) : (
