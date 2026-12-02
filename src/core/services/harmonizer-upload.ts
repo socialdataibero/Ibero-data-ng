@@ -55,7 +55,9 @@ export function uploadEdition(
     endpoint: `${environment.apiUrl}/harmonizer/uploads`,
     chunkSize: CHUNK_SIZE,
     headers: () => ({ Authorization: `Bearer ${getToken() ?? ''}` }),
-    retryDelays: [0, 1000, 3000, 5000, 10000],
+    // ~12 min of retries: each retry continues from the bytes the server already has, so a Wi-Fi
+    // drop or VPN blip during a 3 GB upload resumes instead of starting over (it used to give up at ~19 s).
+    retryDelays: [0, 1000, 3000, 5000, 10000, 20000, 30000, ...Array<number>(10).fill(60000)],
     // A rejected field or file (4xx) is rejected again; only network errors and 5xx are retried.
     onShouldRetry: (err, _attempt, _options, next) => {
       const status = err.originalResponse?.getStatus() ?? 0;

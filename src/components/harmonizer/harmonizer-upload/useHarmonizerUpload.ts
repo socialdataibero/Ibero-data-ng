@@ -43,6 +43,8 @@ export function useHarmonizerUpload() {
     : surveys.some((survey) => survey.id === uploadSurveyId));
   const [newSurveyName, setNewSurveyName] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  // When the server started processing the uploaded file (for the elapsed time on screen).
+  const [processingStartedAt, setProcessingStartedAt] = useState(0);
   const [encoding, setEncoding] = useState<UploadEncoding>('auto');
   // Sin valor inicial: la persona debe elegirlos.
   const [design, setDesign] = useState<SourceDesign | ''>('');
@@ -195,6 +197,7 @@ export function useHarmonizerUpload() {
           const importId = await upload.done;
           uploadRef.current = null;
 
+          setProcessingStartedAt(Date.now());
           setStage('processing');
           const controller = new AbortController();
           pollRef.current = controller;
@@ -300,6 +303,8 @@ export function useHarmonizerUpload() {
   }, []);
 
   return {
+    processingStartedAt,
+    fileSize: file?.size ?? 0,
     surveys,
     organizations: access.editableOrganizations,
     organizationId,

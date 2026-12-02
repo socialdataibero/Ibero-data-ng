@@ -1,3 +1,4 @@
+import { ImportProgress } from './ImportProgress';
 import { useEffect, useRef } from 'react';
 import { Button } from 'sectei-library';
 import {
@@ -5,7 +6,6 @@ import {
   SOURCE_DESIGN_LABEL,
   UPLOAD_ENCODING_LABEL,
   type AnalysisUnit,
-  type HarmonizerImportPhase,
   type SourceDesign,
   type UploadEncoding,
 } from '../../../core/models/harmonizer.model';
@@ -25,14 +25,10 @@ function formatBytes(bytes: number): string {
   return `${value.toLocaleString('es-MX', { maximumFractionDigits: unit === 0 ? 0 : 1 })} ${BYTE_UNITS[unit]}`;
 }
 
-const PHASE_TEXT: Record<HarmonizerImportPhase, string> = {
-  checking: 'Revisando que el archivo esté en UTF-8…',
-  reading: 'Leyendo las filas…',
-  saving: 'Guardando la edición…',
-};
-
 export function HarmonizerUpload() {
   const {
+    processingStartedAt,
+    fileSize,
     surveys,
     organizations,
     organizationId,
@@ -350,17 +346,12 @@ export function HarmonizerUpload() {
 
           {stage === 'processing' ? (
             <div className="c-harmonizer-upload__progress" role="status" ref={progressRef}>
-              <p>
-                Archivo recibido. {processing.phase ? PHASE_TEXT[processing.phase] : 'En espera de procesarse…'}
-                {processing.phase === 'reading' && processing.rowsRead > 0
-                  ? ` ${processing.rowsRead.toLocaleString('es-MX')} filas leídas.`
-                  : ''}
-              </p>
-              <progress aria-label="Procesando el archivo" />
-              <p className="form-help">
-                Un archivo grande puede tardar varios minutos. Si sales de esta página, el proceso
-                sigue en el servidor y la edición aparecerá en la lista de encuestas cuando termine.
-              </p>
+              <ImportProgress
+                phase={processing.phase}
+                rowsRead={processing.rowsRead}
+                fileSize={fileSize}
+                startedAt={processingStartedAt}
+              />
             </div>
           ) : null}
         </form>
