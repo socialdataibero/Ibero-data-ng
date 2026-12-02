@@ -117,8 +117,8 @@ export function SurveyModule({
       to={uploadHref}
       className={`button button-secondary button-small survey-module__upload${compact ? ' survey-module__upload--block' : ''}`}
     >
-      <span className="pictogram-file-upload" aria-hidden="true" />
       Subir archivo
+      <span className="pictogram-file-upload" aria-hidden="true" />
     </Link>
   ) : null;
 
