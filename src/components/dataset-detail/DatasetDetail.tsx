@@ -45,6 +45,7 @@ export function DatasetDetail() {
   const fileInputId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadErrorRef = useRef<HTMLParagraphElement>(null);
+  const vistraceErrorRef = useRef<HTMLParagraphElement>(null);
   const {
     organizationId,
     datasetId,
@@ -74,6 +75,14 @@ export function DatasetDetail() {
       uploadErrorRef.current?.focus();
     }
   }, [uploadError]);
+
+  useEffect(() => {
+    const notice = vistraceErrorRef.current;
+    if (vistraceError && notice && document.activeElement === document.body) {
+      notice.focus({ preventScroll: true });
+      notice.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [vistraceError]);
 
   const title = dataset?.title ?? 'Conjunto de datos';
   // Opened from the datasets catalog (/datasets/...), the page stays in that section (SDI-131).
@@ -285,7 +294,14 @@ export function DatasetDetail() {
                     Data” lo publica como análisis de este conjunto de datos con su receta completa.
                   </p>
                   {vistraceError ? (
-                    <p className="c-dataset-detail__error">{vistraceError}</p>
+                    <p
+                      ref={vistraceErrorRef}
+                      className="c-dataset-detail__error"
+                      role="alert"
+                      tabIndex={-1}
+                    >
+                      {vistraceError}
+                    </p>
                   ) : null}
                   <Button
                     type="button"
