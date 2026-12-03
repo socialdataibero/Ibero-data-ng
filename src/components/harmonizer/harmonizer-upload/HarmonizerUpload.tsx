@@ -36,6 +36,7 @@ export function HarmonizerUpload() {
     setOrganizationId,
     accessLoading,
     accessError,
+    canCreate,
     datasetName,
     setDatasetName,
     datasetYear,
@@ -94,24 +95,49 @@ export function HarmonizerUpload() {
     cancelUpload();
   }
 
+  const header = (
+    <PageHeader
+      title="Subir archivo"
+      intro={canCreate
+        ? 'Sube una edición (CSV o DBF) a una encuesta existente o crea una encuesta nueva al mismo tiempo.'
+        : undefined}
+      crumbs={CRUMBS}
+      action={
+        <Button
+          className="c-harmonizer-upload__back"
+          variant="secondary"
+          icon="pictogram-arrow-left"
+          href="/harmonizer"
+        >
+          Encuestas
+        </Button>
+      }
+    />
+  );
+
+  if (accessLoading || accessError || !canCreate) {
+    return (
+      <div className="c-harmonizer-upload">
+        {header}
+        <div className="container width-fixed c-harmonizer-upload__body">
+          {accessLoading ? (
+            <p role="status">Cargando organizaciones…</p>
+          ) : accessError ? (
+            <p className="c-harmonizer-upload__error" role="alert">{accessError}</p>
+          ) : (
+            <p role="status">Necesitas el rol Administrador o Editor en una organización para subir archivos.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="c-harmonizer-upload">
-      <PageHeader
-        title="Subir archivo"
-        intro="Sube una edición (CSV o DBF) a una encuesta existente o crea una encuesta nueva al mismo tiempo."
-        crumbs={CRUMBS}
-        action={
-          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href="/harmonizer">
-            Encuestas
-          </Button>
-        }
-      />
-
+      {header}
       <div className="container width-fixed c-harmonizer-upload__body">
-        {accessLoading ? <p role="status">Cargando organizaciones…</p> : null}
-        {accessError ? <p className="c-harmonizer-upload__error" role="alert">{accessError}</p> : null}
         <form ref={formRef} className="c-harmonizer-upload__form" onSubmit={submit} noValidate>
-          <fieldset className="c-harmonizer-upload__section" disabled={uploading || accessLoading || !!accessError}>
+          <fieldset className="c-harmonizer-upload__section" disabled={uploading}>
             <legend className="c-harmonizer-upload__legend">Edición a subir</legend>
 
             <div className="c-harmonizer-upload__field">
@@ -199,7 +225,7 @@ export function HarmonizerUpload() {
                     <option key={organization.id} value={organization.id}>{organization.name}</option>
                   ))}
                 </select>
-                {!accessLoading && !accessError && organizations.length === 0 ? (
+                {organizations.length === 0 ? (
                   <p id="upload-organization-help" role="status">
                     Necesitas el rol Administrador o Editor en una organización para crear encuestas.
                   </p>

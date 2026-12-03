@@ -129,6 +129,7 @@
   height: 0.75rem;
 }
 
+.c-harmonizer-upload__back:focus-visible,
 .c-harmonizer-upload__actions button:focus-visible,
 .c-harmonizer-upload__error[tabindex]:focus,
 .c-harmonizer-upload__progress:focus,

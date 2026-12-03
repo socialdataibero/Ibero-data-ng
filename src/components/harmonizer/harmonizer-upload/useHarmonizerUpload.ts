@@ -331,6 +331,7 @@ export function useHarmonizerUpload() {
     setOrganizationId,
     accessLoading: access.loading,
     accessError: access.error,
+    canCreate: access.canCreate,
     datasetName,
     setDatasetName,
     datasetYear,
