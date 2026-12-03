@@ -19,27 +19,28 @@ export function useLogin() {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const validate = (): boolean => {
-    let ok = true;
+  /** Checks the fields and returns the id of the first invalid one, or null when both are valid. */
+  const validate = (): string | null => {
+    const invalid: string[] = [];
 
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       setErrorEmail('El correo es obligatorio.');
-      ok = false;
+      invalid.push('login-email');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorEmail('Ingresa un correo válido.');
-      ok = false;
+      invalid.push('login-email');
     }
 
     if (!password) {
       setErrorPassword('La contraseña es obligatoria.');
-      ok = false;
+      invalid.push('login-password');
     } else if (password.length < 6) {
       setErrorPassword('Mínimo 6 caracteres.');
-      ok = false;
+      invalid.push('login-password');
     }
 
-    return ok;
+    return invalid[0] ?? null;
   };
 
   const submit = async (event: FormEvent) => {
@@ -48,7 +49,11 @@ export function useLogin() {
     setErrorPassword('');
     setErrorGeneral(null);
 
-    if (!validate()) return;
+    const firstInvalid = validate();
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
     setLoading(true);
     try {
@@ -57,6 +62,8 @@ export function useLogin() {
       navigate(dest, { replace: true });
     } catch (error) {
       handleLoginError(error);
+      // "Entrar" is disabled while signing in, which drops focus to the page; retrying starts at the password.
+      requestAnimationFrame(() => document.getElementById('login-password')?.focus());
     } finally {
       setLoading(false);
     }
