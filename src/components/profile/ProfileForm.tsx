@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from 'sectei-library';
 import { ApiError, errorMessage } from '../../core/api/http';
 import './profile-form.css';
@@ -24,9 +24,13 @@ function PasswordField({
   visible,
   onToggle,
   error,
+  hint,
+  autoComplete = 'new-password',
 }: {
   id: string;
   label: string;
+  hint?: string;
+  autoComplete?: 'current-password' | 'new-password';
   value: string;
   onChange: (value: string) => void;
   visible: boolean;
@@ -34,6 +38,8 @@ function PasswordField({
   error?: string;
 }) {
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ');
   return (
     <div className="profile-form__field">
       <label htmlFor={id}>{label}</label>
@@ -42,11 +48,11 @@ function PasswordField({
           id={id}
           name={id}
           type={visible ? 'text' : 'password'}
-          autoComplete="new-password"
+          autoComplete={autoComplete}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={!!error}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={describedBy || undefined}
         />
         <Button
           type="button"
@@ -62,6 +68,11 @@ function PasswordField({
           {visible ? 'Ocultar' : 'Mostrar'}
         </Button>
       </div>
+      {hint ? (
+        <p id={hintId} className="form-help">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} className="profile-form__error" role="alert">
           {error}
@@ -73,6 +84,7 @@ function PasswordField({
 
 export function ProfileForm({ fullName: savedFullName, email, onUpdate, className = '' }: ProfileFormProps) {
   const baseId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [fullName, setFullName] = useState(savedFullName);
   const [previousPassword, setPreviousPassword] = useState('');
@@ -113,43 +125,52 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
     setPasswordConfirm('');
   }
 
-  function validate(): boolean {
-    let ok = true;
+  /** Checks the fields and returns the id of the first invalid one, or null when all are valid. */
+  function validate(): string | null {
+    const invalid: string[] = [];
 
     if (fullName.trim().length < 2) {
       setErrorFullName('El nombre debe tener al menos 2 caracteres.');
-      ok = false;
+      invalid.push(ids.fullName);
     }
 
     const changingPassword = !!(previousPassword || password || passwordConfirm);
     if (changingPassword) {
       if (!previousPassword) {
-        setErrorPreviousPassword('Ingresa tu contraseña anterior.');
-        ok = false;
+        setErrorPreviousPassword('Ingresa tu contraseña actual.');
+        invalid.push(ids.previousPassword);
       }
       if (!password) {
         setErrorPassword('Ingresa la nueva contraseña.');
-        ok = false;
+        invalid.push(ids.password);
       } else if (password.length < 8) {
         setErrorPassword('La contraseña debe tener al menos 8 caracteres.');
-        ok = false;
+        invalid.push(ids.password);
       }
       if (!passwordConfirm) {
         setErrorPasswordConfirm('Confirma la nueva contraseña.');
-        ok = false;
+        invalid.push(ids.passwordConfirm);
       } else if (password && passwordConfirm !== password) {
         setErrorPasswordConfirm('Las contraseñas no coinciden.');
-        ok = false;
+        invalid.push(ids.passwordConfirm);
       }
     }
 
-    return ok;
+    return invalid[0] ?? null;
+  }
+
+  function focusField(id: string) {
+    document.getElementById(id)?.focus();
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     clearMessages();
-    if (!validate()) return;
+    const firstInvalid = validate();
+    if (firstInvalid) {
+      focusField(firstInvalid);
+      return;
+    }
 
     const nameChanged = fullName.trim() !== savedFullName;
     if (!nameChanged && !password) {
@@ -157,6 +178,7 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
       return;
     }
 
+    let focusTarget: string | null = null;
     setSaving(true);
     try {
       await onUpdate({ fullName: fullName.trim(), previousPassword, password });
@@ -171,24 +193,31 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
       );
     } catch (err) {
       if (err instanceof ApiError && err.body?.code === 'wrong_current_password') {
-        setErrorPreviousPassword('La contraseña anterior no es correcta.');
+        setErrorPreviousPassword('La contraseña actual no es correcta.');
+        focusTarget = ids.previousPassword;
       } else {
         setSaveError(errorMessage(err, 'No se pudo actualizar el perfil. Intenta de nuevo.'));
       }
     } finally {
       setSaving(false);
+      // The submit button is disabled while saving, which drops keyboard focus to the page: put it back.
+      requestAnimationFrame(() => {
+        if (focusTarget) focusField(focusTarget);
+        else formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+      });
     }
   }
 
   return (
     <form
+      ref={formRef}
       className={['profile-form', className].filter(Boolean).join(' ')}
       onSubmit={handleSubmit}
       noValidate
     >
       <div className="profile-form__columns">
         <fieldset className="profile-form__section">
-          <legend className="profile-form__title">Cambie sus detalles</legend>
+          <legend className="profile-form__title">Tus datos</legend>
 
           <div className="profile-form__field">
             <label htmlFor={ids.fullName}>
@@ -202,7 +231,7 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
               required
               aria-required="true"
               autoComplete="name"
-              placeholder="ej. Joe Bloggs"
+              placeholder="ej. María López Hernández"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               aria-invalid={!!errorFullName}
@@ -227,7 +256,9 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
 
           <PasswordField
             id={ids.previousPassword}
-            label="Contraseña anterior"
+            label="Contraseña actual"
+            autoComplete="current-password"
+            hint="Déjala vacía si no quieres cambiar tu contraseña."
             value={previousPassword}
             onChange={setPreviousPassword}
             visible={showPrevious}
@@ -236,7 +267,8 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
           />
           <PasswordField
             id={ids.password}
-            label="Contraseña"
+            label="Contraseña nueva"
+            hint="Al menos 8 caracteres."
             value={password}
             onChange={setPassword}
             visible={showNew}
@@ -245,7 +277,7 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
           />
           <PasswordField
             id={ids.passwordConfirm}
-            label="Confirmar contraseña"
+            label="Confirma la contraseña nueva"
             value={passwordConfirm}
             onChange={setPasswordConfirm}
             visible={showConfirm}
