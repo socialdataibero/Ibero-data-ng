@@ -23,6 +23,7 @@ export interface PortalCatalogSectionProps<T extends PortalCatalogItem> extends 
   onSortChange?: (sort: string) => void;
   disabled?: boolean;
   loading?: boolean;
+  errorMessage?: string;
   className?: string;
 }
 
@@ -38,6 +39,7 @@ export function PortalCatalogSection<T extends PortalCatalogItem>({
   onSortChange,
   disabled = false,
   loading = false,
+  errorMessage,
   className = '',
   ...rest
 }: PortalCatalogSectionProps<T>) {
@@ -67,42 +69,50 @@ export function PortalCatalogSection<T extends PortalCatalogItem>({
         </div>
       </div>
 
-      {loading ? (
-        <Skeleton width="8rem" height="1rem" className="m-b-4" />
-      ) : (
-        <p className="text-color-secondary m-b-4" aria-live="polite">
-          {countLabel}: {total ?? items.length}
+      {errorMessage ? (
+        <p role="alert" className="text-color-secondary">
+          {errorMessage} Vuelve a enviar la búsqueda para reintentar.
         </p>
-      )}
-
-      {loading ? (
-        <SkeletonStatus label="Cargando resultados…" className="catalog-section__grid">
-          {Array.from({ length: SKELETON_ITEMS }, (_, index) => (
-            <CardSkeleton
-              key={index}
-              className="catalog-section__card"
-              imageHeight="10rem"
-              lines={3}
-            />
-          ))}
-        </SkeletonStatus>
-      ) : items.length > 0 ? (
-        <div className="catalog-section__grid">
-          {items.map((item, index) => {
-            const { id, key, name: _name, className: cardClassName, ...cardProps } = item as PortalCatalogItem & { name?: unknown };
-            void _name;
-
-            return (
-              <Card
-                key={key ?? id ?? `card-${index}`}
-                className={['catalog-section__card', cardClassName].filter(Boolean).join(' ')}
-                {...cardProps}
-              />
-            );
-          })}
-        </div>
       ) : (
-        <p className="text-color-secondary">No se encontraron resultados que coincidan con la búsqueda.</p>
+        <>
+          {loading ? (
+            <Skeleton width="8rem" height="1rem" className="m-b-4" />
+          ) : (
+            <p className="text-color-secondary m-b-4" aria-live="polite">
+              {countLabel}: {total ?? items.length}
+            </p>
+          )}
+
+          {loading ? (
+            <SkeletonStatus label="Cargando resultados…" className="catalog-section__grid">
+              {Array.from({ length: SKELETON_ITEMS }, (_, index) => (
+                <CardSkeleton
+                  key={index}
+                  className="catalog-section__card"
+                  imageHeight="10rem"
+                  lines={3}
+                />
+              ))}
+            </SkeletonStatus>
+          ) : items.length > 0 ? (
+            <div className="catalog-section__grid">
+              {items.map((item, index) => {
+                const { id, key, name: _name, className: cardClassName, ...cardProps } = item as PortalCatalogItem & { name?: unknown };
+                void _name;
+
+                return (
+                  <Card
+                    key={key ?? id ?? `card-${index}`}
+                    className={['catalog-section__card', cardClassName].filter(Boolean).join(' ')}
+                    {...cardProps}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-color-secondary">No se encontraron resultados que coincidan con la búsqueda.</p>
+          )}
+        </>
       )}
     </section>
   );

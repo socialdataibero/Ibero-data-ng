@@ -37,6 +37,7 @@ function organizationToTopic(
 
 export function usePortalTopics() {
   const [query, setQuery] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [sort, setSort] = useState(SORT_AZ);
   const [page, setPage] = useState(1);
 
@@ -56,13 +57,20 @@ export function usePortalTopics() {
         total,
         catalog: organizations.map((organization, index) => organizationToTopic(organization, index, counts)),
       })),
-    [query, sort, page],
+    [query, sort, page, retryCount],
   );
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
   const goTo = (target: number) => setPage(Math.min(Math.max(1, target), totalPages));
+
+  function searchTopics(nextQuery: string) {
+    if (error && nextQuery === query) {
+      setRetryCount((count) => count + 1);
+    }
+    setQuery(nextQuery);
+  }
 
   return {
     catalog: data?.catalog ?? [],
@@ -71,7 +79,7 @@ export function usePortalTopics() {
     error,
     sort,
     setSort,
-    setQuery,
+    searchTopics,
     page,
     totalPages,
     pageNumbers,

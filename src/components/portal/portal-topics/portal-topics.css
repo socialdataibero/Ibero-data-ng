@@ -1,3 +1,8 @@
+.c-portal-topics input.search-field-input:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
 .c-portal-topics .paginator {
   display: flex;
   flex-wrap: wrap;
