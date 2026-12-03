@@ -529,6 +529,18 @@
     justify-content: center;
   }
 
+  .c-analysis-builder__item-main {
+    flex-wrap: wrap;
+    gap: 0.375rem 0.75rem;
+  }
+
+  .c-analysis-builder__item-title {
+    order: -1;
+    flex: 0 0 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .c-analysis-builder__item-actions {
     width: 100%;
   }
