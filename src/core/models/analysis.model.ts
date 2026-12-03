@@ -41,6 +41,13 @@ export const ANALYSIS_STATUS_LABEL: Record<AnalysisStatus, string> = {
 
 export type AnalysisOrigin = 'IBERO' | 'VISTRACE' | 'TEMPLATE';
 
+/** Chip shown next to analyses that were not built step by step in Ibero Data (which needs no chip). */
+export const ANALYSIS_ORIGIN_LABEL: Record<AnalysisOrigin, string | null> = {
+  IBERO: null,
+  VISTRACE: 'vistrace',
+  TEMPLATE: 'plantilla',
+};
+
 export interface Analysis {
   id: string;
   /** Bumped on every save; sent back in If-Match so a stale save gets 409 stale_edit. */

@@ -1,6 +1,11 @@
 import { Button } from 'sectei-library';
 import type { MouseEvent } from 'react';
-import { ANALYSIS_STATUS_LABEL, type Analysis, type Step } from '../../core/models/analysis.model';
+import {
+  ANALYSIS_ORIGIN_LABEL,
+  ANALYSIS_STATUS_LABEL,
+  type Analysis,
+  type Step,
+} from '../../core/models/analysis.model';
 import type { Resource, ResourceColumn } from '../../core/models/resource.model';
 import type { DatasetVisibility } from '../../core/models/dataset.model';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
@@ -648,13 +653,18 @@ export function AnalysisBuilder({
                     className="c-analysis-builder__item-main"
                     onClick={() => void b.openAnalysis(analysis)}
                   >
-                    <span className="c-analysis-builder__folder">{analysis.folder}</span>
-                    <span className="c-analysis-builder__item-title">{analysis.title}</span>
-                    {analysis.origin === 'VISTRACE' ? (
-                      <span className="c-analysis-builder__origin">vistrace</span>
+                    {/* vistrace saves into a folder called "vistrace": skip it when it repeats the origin chip. */}
+                    {analysis.folder && analysis.folder.toLowerCase() !== ANALYSIS_ORIGIN_LABEL[analysis.origin] ? (
+                      <span className="c-analysis-builder__folder">
+                        <span className="a11y-sr-only">Carpeta </span>
+                        {analysis.folder}
+                      </span>
                     ) : null}
-                    {analysis.origin === 'TEMPLATE' ? (
-                      <span className="c-analysis-builder__origin">plantilla</span>
+                    <span className="c-analysis-builder__item-title">{analysis.title}</span>
+                    {ANALYSIS_ORIGIN_LABEL[analysis.origin] ? (
+                      <span className="c-analysis-builder__origin">
+                        {ANALYSIS_ORIGIN_LABEL[analysis.origin]}
+                      </span>
                     ) : null}
                     <span
                       className={`c-analysis-builder__status c-analysis-builder__status--${analysis.status.toLowerCase()}`}
@@ -687,7 +697,7 @@ export function AnalysisBuilder({
                           ? 'Abriendo…'
                           : analysis.origin === 'VISTRACE' && canEdit
                             ? 'Editar en vistrace'
-                            : 'vistrace'}
+                            : 'Ver en vistrace'}
                       </Button>
                     ) : null}
                     {canDelete ? (
