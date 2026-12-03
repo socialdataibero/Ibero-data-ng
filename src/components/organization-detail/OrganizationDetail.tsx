@@ -5,6 +5,7 @@ import { Paginator } from '../shared/paginator/Paginator';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import { OrganizationNotFound } from '../shared/organization-not-found/OrganizationNotFound';
 import { Filters } from '../shared/filters/Filters';
+import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import { DATASET_FILTERS } from '../../data/dataset-filters';
 import { SORT_OPTIONS, type SortOrder } from '../datasets-list/useDatasetsList';
 import { useOrganizationDetail } from './useOrganizationDetail';
@@ -45,6 +46,7 @@ export function OrganizationDetail() {
     confirmRemoveDataset,
     crumbs,
   } = useOrganizationDetail();
+  const { canEdit, canDelete } = useOrganizationRole(organizationId);
 
   if (organizationNotFound) return <OrganizationNotFound />;
 
@@ -58,7 +60,7 @@ export function OrganizationDetail() {
             : 'Conjuntos de datos de esta organización.'
         }
         crumbs={crumbs}
-        action={
+        action={canEdit ? (
           <Button
             type="button"
             variant="primary"
@@ -67,7 +69,7 @@ export function OrganizationDetail() {
           >
             Nuevo conjunto de datos
           </Button>
-        }
+        ) : null}
       />
 
       <section className="container width-fixed c-organization-detail__body" aria-label="Listado">
@@ -158,17 +160,19 @@ export function OrganizationDetail() {
                     >
                       Ver
                     </Button>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="small"
-                      icon="pictogram-delete"
-                      aria-label={`Eliminar conjunto de datos ${dataset.title}`}
-                      disabled={removingId === dataset.id}
-                      onClick={(event) => requestRemoveDataset(dataset, event as MouseEvent)}
-                    >
-                      Eliminar
-                    </Button>
+                    {canDelete ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="small"
+                        icon="pictogram-delete"
+                        aria-label={`Eliminar conjunto de datos ${dataset.title}`}
+                        disabled={removingId === dataset.id}
+                        onClick={(event) => requestRemoveDataset(dataset, event as MouseEvent)}
+                      >
+                        Eliminar
+                      </Button>
+                    ) : null}
                   </div>
                 </article>
               </li>
