@@ -96,19 +96,23 @@
   width: 100%;
 }
 
-/* Ejemplo: botones de acción 24×24 */
 .charts-header__action.button-pictogram {
   box-sizing: border-box;
-  width: 1.5rem;
-  height: 1.5rem;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  max-width: 1.5rem;
-  max-height: 1.5rem;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 44px;
+  max-height: 44px;
   padding: 0.25rem;
-  border-radius: 0.25rem;
+  border-radius: 0;
   justify-content: center;
   color: var(--button-secondary-color, var(--button-secondary-border));
+}
+
+.charts-header__action.button-pictogram:focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
 }
 
 .charts-header__pictogram {
