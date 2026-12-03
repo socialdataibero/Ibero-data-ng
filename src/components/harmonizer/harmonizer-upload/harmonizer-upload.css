@@ -6,8 +6,7 @@
   --field-hover-bg: var(--color-secondary-2, #f5f5f5);
   --field-hover-border: var(--color-secondary-8, #444);
   --field-focus-bg: var(--bg, #fff);
-  --field-focus-border: var(--state-focus, #005dff);
-  --field-focus-shadow: var(--state-focus, #005dff);
+  --field-focus-border: var(--ink, #191c1d);
 
   display: block;
   margin: 0;
@@ -92,12 +91,12 @@
   border-color: var(--field-hover-border);
 }
 
-.c-harmonizer-upload__field > input:not(:disabled):not([type='file']):focus,
+.c-harmonizer-upload__field > input:not(:disabled):focus,
 .c-harmonizer-upload__field > select:not(:disabled):focus {
-  outline: none;
+  outline: 3px solid var(--field-focus-border);
+  outline-offset: 2px;
   background-color: var(--field-focus-bg);
   border-color: var(--field-focus-border);
-  box-shadow: 0 0 8px var(--field-focus-shadow);
 }
 
 .c-harmonizer-upload__field > .form-help {

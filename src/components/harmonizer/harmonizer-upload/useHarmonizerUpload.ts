@@ -91,6 +91,18 @@ export function useHarmonizerUpload() {
   const [errorFile, setErrorFile] = useState('');
   const [errorDesign, setErrorDesign] = useState('');
   const [errorUnit, setErrorUnit] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  const [validationAttempts, setValidationAttempts] = useState(0);
+
+  useEffect(() => {
+    if (uploading) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:enabled');
+    invalid?.focus({ preventScroll: true });
+    invalid?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [
+    uploading, validationAttempts, errorDatasetName, errorDatasetYear,
+    errorNewSurveyName, errorFile, errorDesign, errorUnit,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -170,8 +182,12 @@ export function useHarmonizerUpload() {
       setErrorUnit('');
       setError(null);
 
-      if (!canUploadToSurvey || uploading || !validate() || !file || datasetYear === '' || !design || !unit)
+      if (!canUploadToSurvey || uploading) return;
+      if (!validate()) {
+        setValidationAttempts((attempts) => attempts + 1);
         return;
+      }
+      if (!file || datasetYear === '' || !design || !unit) return;
 
       setStage('uploading');
       setProgress({ sent: 0, total: file.size });
@@ -303,6 +319,7 @@ export function useHarmonizerUpload() {
   }, []);
 
   return {
+    formRef,
     processingStartedAt,
     fileSize: file?.size ?? 0,
     surveys,

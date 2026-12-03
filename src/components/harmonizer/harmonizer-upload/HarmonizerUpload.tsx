@@ -27,6 +27,7 @@ function formatBytes(bytes: number): string {
 
 export function HarmonizerUpload() {
   const {
+    formRef,
     processingStartedAt,
     fileSize,
     surveys,
@@ -86,7 +87,7 @@ export function HarmonizerUpload() {
       <div className="container width-fixed c-harmonizer-upload__body">
         {accessLoading ? <p role="status">Cargando organizaciones…</p> : null}
         {accessError ? <p className="c-harmonizer-upload__error" role="alert">{accessError}</p> : null}
-        <form className="c-harmonizer-upload__form" onSubmit={submit} noValidate>
+        <form ref={formRef} className="c-harmonizer-upload__form" onSubmit={submit} noValidate>
           <fieldset className="c-harmonizer-upload__section" disabled={uploading || accessLoading || !!accessError}>
             <legend className="c-harmonizer-upload__legend">Edición a subir</legend>
 
