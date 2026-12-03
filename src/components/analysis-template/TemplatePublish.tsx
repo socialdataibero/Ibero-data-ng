@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from 'sectei-library';
 import { analysisTemplatesService } from '../../core/services/analysis-templates.service';
@@ -38,6 +38,11 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [published, setPublished] = useState<Analysis | null>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (published) confirmation.current?.focus();
+  }, [published]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -71,7 +76,9 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
   if (published) {
     return (
       <div className="c-analysis-template__publish" role="status">
-        <h3 className="c-analysis-template__subtitle">Resultados publicados</h3>
+        <h3 className="c-analysis-template__subtitle" ref={confirmation} tabIndex={-1}>
+          Resultados publicados
+        </h3>
         <p>
           «{published.title}» ya está en los análisis del conjunto de datos
           {published.visibility === 'PUBLIC' ? ' y es público.' : ' como privado.'}{' '}

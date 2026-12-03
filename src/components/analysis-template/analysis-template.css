@@ -485,6 +485,11 @@
   border: 0;
 }
 
+.c-analysis-template__publish > [tabindex='-1']:focus {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
 .c-analysis-template__publish-field {
   display: grid;
   gap: 0.25rem;
