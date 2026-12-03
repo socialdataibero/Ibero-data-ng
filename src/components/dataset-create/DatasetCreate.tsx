@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Button } from 'sectei-library';
 import {
   PERIOD_TYPE_OPTIONS,
@@ -34,6 +35,14 @@ export function DatasetCreate() {
     fieldErrors,
     submit,
   } = useDatasetCreate();
+  const saveError = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    if (error && !saving && document.activeElement === document.body) {
+      saveError.current?.focus({ preventScroll: true });
+      saveError.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [error, saving]);
 
   if (organizationNotFound) return <OrganizationNotFound />;
   if (datasetNotFound || revisionSourceMissing) return <DatasetNotFound />;
@@ -118,7 +127,13 @@ export function DatasetCreate() {
       />
 
       <div className="container width-fixed c-dataset-create__body">
-        <form ref={formRef} className="c-dataset-create__form" onSubmit={submit} noValidate>
+        <form
+          ref={formRef}
+          className="c-dataset-create__form"
+          onSubmit={submit}
+          aria-busy={saving}
+          noValidate
+        >
           <div className="c-dataset-create__columns">
             <div className="c-dataset-create__column">
               <fieldset className="c-dataset-create__section">
@@ -350,7 +365,12 @@ export function DatasetCreate() {
           </div>
 
           {error ? (
-            <p className="c-dataset-create__error" role="alert">
+            <p
+              ref={saveError}
+              className="c-dataset-create__error c-dataset-create__save-error"
+              role="alert"
+              tabIndex={-1}
+            >
               {error}
             </p>
           ) : null}

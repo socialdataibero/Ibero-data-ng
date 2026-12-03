@@ -182,7 +182,7 @@ export function useDatasetCreate() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (revisionOfId && !revisionOf) return;
+    if (saving || (revisionOfId && !revisionOf)) return;
     setErrorTitle('');
     setErrorSlug('');
     setErrorYear('');
