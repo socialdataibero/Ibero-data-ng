@@ -91,7 +91,11 @@ body[data-theme='dark'] .page-header {
   .page-header__frame .width-read {
     width: 100%;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  .page-header__frame h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
   }
   .page-header__row {
     align-items: stretch;
