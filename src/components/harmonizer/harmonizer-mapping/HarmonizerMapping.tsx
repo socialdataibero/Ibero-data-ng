@@ -38,6 +38,7 @@ export function HarmonizerMapping() {
     saving,
     saveError,
     rowErrors,
+    formRef,
     mappedCount,
     pendingHref,
     leavingToHarmonized,
@@ -559,7 +560,7 @@ export function HarmonizerMapping() {
               </p>
             </div>
 
-            <form onSubmit={save} noValidate>
+            <form ref={formRef} onSubmit={save} noValidate>
               <div className="container-table">
                 <table className="table-condensed">
                   <thead>

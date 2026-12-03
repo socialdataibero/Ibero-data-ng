@@ -110,6 +110,11 @@ body[data-theme='dark'] .c-harmonizer-mapping__notice {
   width: 100%;
 }
 
+.c-harmonizer-mapping input[aria-invalid='true']:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
 .c-harmonizer-mapping__field--type {
   min-width: 9rem;
 }

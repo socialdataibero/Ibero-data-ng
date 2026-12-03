@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Crumb } from '../../shared/page-header/PageHeader';
 import {
@@ -218,6 +218,16 @@ export function useHarmonizerMapping() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Map<number, string>>(new Map());
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusInvalidName = useRef(false);
+
+  useEffect(() => {
+    if (!focusInvalidName.current) return;
+    focusInvalidName.current = false;
+    const input = formRef.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  }, [rowErrors]);
   // Destino pendiente mientras se pide confirmación por cambios sin guardar (H-17).
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
@@ -777,6 +787,11 @@ export function useHarmonizerMapping() {
         newNames.push(name);
       });
       if (invalidRows.size > 0) {
+        if (visibleRows.filter(({ index }) => invalidRows.has(index)).length !== invalidRows.size) {
+          setFilter('');
+          setOnlyUnmapped(false);
+        }
+        focusInvalidName.current = true;
         setRowErrors(invalidRows);
         setSaveError('Revisa los nombres canónicos nuevos marcados en la tabla.');
         return;
@@ -844,7 +859,7 @@ export function useHarmonizerMapping() {
         }
       })();
     },
-    [canEdit, saving, datasetId, rows, canonicalVariables, isSample, navigate, harmonizedHref],
+    [canEdit, saving, datasetId, rows, canonicalVariables, isSample, navigate, harmonizedHref, visibleRows, dataset?.editVersion],
   );
 
   const crumbs: Crumb[] = [
@@ -868,6 +883,7 @@ export function useHarmonizerMapping() {
     saving,
     saveError,
     rowErrors,
+    formRef,
     mappedCount,
     hasUnsavedChanges,
     pendingHref,
