@@ -28,6 +28,13 @@ const ROLE_LABEL: Record<string, string> = {
   measure: 'medida',
 };
 
+/** The reason every template is blocked, when it is the same one, so it is said once instead of on each card. */
+function sharedBlockReason(templates: TemplateListing[]): string {
+  if (templates.length === 0 || templates.some((t) => t.compatible)) return '';
+  const reasons = new Set(templates.map(reasonText));
+  return reasons.size === 1 ? [...reasons][0] : '';
+}
+
 function reasonText(template: TemplateListing): string {
   if (!template.reason) return '';
   return (
@@ -57,6 +64,7 @@ export function AnalysisTemplate() {
     chart,
   } = page;
   const breakdowns = useTemplateBreakdowns(result);
+  const sharedReason = sharedBlockReason(catalog?.templates ?? []);
   const { canEdit } = useOrganizationRole(organizationId);
 
   if (page.notFound) return <DatasetNotFound />;
@@ -204,8 +212,8 @@ export function AnalysisTemplate() {
               </p>
             ) : catalog.templates.every((t) => !t.compatible) ? (
               <p className="c-analysis-template__notice">
-                Ninguna plantilla se puede usar con este recurso: {reasonText(catalog.templates[0])} Hace
-                falta describir sus variables (rol, etiquetas, universo y «no especificados»).
+                Ninguna plantilla se puede usar con este recurso.{' '}
+                {sharedReason || 'Cada opción indica qué le falta.'}
               </p>
             ) : null}
             <div className="c-analysis-template__cards" role="group" aria-label="Tipo de análisis">
@@ -220,7 +228,7 @@ export function AnalysisTemplate() {
                 >
                   <span className="c-analysis-template__card-title">{t.name}</span>
                   <span className="c-analysis-template__card-text">{t.description}</span>
-                  {!t.compatible ? (
+                  {!t.compatible && !sharedReason ? (
                     <span className="c-analysis-template__card-reason">{reasonText(t)}</span>
                   ) : null}
                 </button>
