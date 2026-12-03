@@ -67,6 +67,7 @@ export function HarmonizerUpload() {
   // Keep focus in the workflow when the submit or cancel button disappears.
   const progressRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const restoreSubmitFocus = useRef(false);
   useEffect(() => {
     if (stage === 'idle' && restoreSubmitFocus.current) {
@@ -80,6 +81,13 @@ export function HarmonizerUpload() {
       progressRef.current?.scrollIntoView({ behavior: 'instant', block: 'center' });
     }
   }, [stage]);
+
+  useEffect(() => {
+    if (stage === 'idle' && error && document.activeElement === document.body) {
+      errorRef.current?.focus({ preventScroll: true });
+      errorRef.current?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    }
+  }, [error, stage]);
 
   function handleCancelUpload() {
     restoreSubmitFocus.current = true;
@@ -329,7 +337,11 @@ export function HarmonizerUpload() {
               ) : null}
             </div>
 
-            {error ? <p className="c-harmonizer-upload__error">{error}</p> : null}
+            {error ? (
+              <p className="c-harmonizer-upload__error" ref={errorRef} role="alert" tabIndex={-1}>
+                {error}
+              </p>
+            ) : null}
 
             <div className="c-harmonizer-upload__actions">
               <Button

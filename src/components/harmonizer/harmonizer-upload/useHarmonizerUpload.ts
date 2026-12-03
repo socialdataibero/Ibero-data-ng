@@ -286,7 +286,10 @@ export function useHarmonizerUpload() {
           if (matched.unit) setErrorUnit(matched.unit);
 
           if (Object.keys(matched).length === 0) {
-            setError(errorMessage(err, 'No se pudo subir el archivo.'));
+            const fallback = pollRef.current
+              ? 'Se recibió el archivo. No se pudo consultar el estado de la importación. Revisa la encuesta en el Armonizador.'
+              : 'No se pudo subir el archivo.';
+            setError(errorMessage(err, fallback));
           }
         } finally {
           uploadRef.current = null;
