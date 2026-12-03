@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { AccessWidget } from '../shared/access-widget/AccessWidget';
@@ -5,6 +6,7 @@ import { HorizontalCard } from '../shared/horizontal-card/HorizontalCard';
 import { OrganizationCard } from '../shared/organization-card/OrganizationCard';
 import { datasetToCardProps } from '../datasets-list/useDatasetsList';
 import { useHome } from './useHome';
+import { RECENT_ITEMS } from './home.constants';
 import { HomeRecentSkeleton } from './HomeSkeleton';
 import './home.css';
 
@@ -14,15 +16,11 @@ export function Home() {
   const { loading, recentDatasets, recentOrganizations, totalDatasets, totalOrganizations } =
     useHome();
 
-  const recentRows = Array.from(
-    {
-      length: Math.max(recentDatasets.length, recentOrganizations.length),
-    },
-    (_, index) => ({
-      dataset: recentDatasets[index] ?? null,
-      organization: recentOrganizations[index] ?? null,
-    }),
-  );
+  // Both columns share the same row tracks on desktop, so cards side by side line up.
+  const recentRowCount = loading
+    ? RECENT_ITEMS
+    : Math.max(recentDatasets.length, recentOrganizations.length, 1);
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   return (
     <div className="c-home">
@@ -53,10 +51,7 @@ export function Home() {
         </div>
       </section>
 
-      <section
-        className="container width-fixed c-home__section"
-        aria-labelledby="inicio-accesos"
-      >
+      <section className="container width-fixed c-home__section" aria-labelledby="inicio-accesos">
         <h2 id="inicio-accesos" className="c-home__subtitle m-t-0">
           Accesos rápidos
         </h2>
@@ -66,7 +61,7 @@ export function Home() {
             <AccessWidget
               title="Conjuntos de datos"
               description="Explora, filtra y agrega conjuntos de datos del catálogo."
-              meta={`${totalDatasets} conjuntos`}
+              meta={count(totalDatasets, 'conjunto', 'conjuntos')}
               href="/datasets"
               pictogram="pictogram-layers"
             />
@@ -75,7 +70,7 @@ export function Home() {
             <AccessWidget
               title="Organizaciones"
               description="Consulta organizaciones, conjuntos y miembros."
-              meta={`${totalOrganizations} organizaciones`}
+              meta={count(totalOrganizations, 'organización', 'organizaciones')}
               href="/organizations"
               pictogram="pictogram-group"
             />
@@ -92,87 +87,84 @@ export function Home() {
         </ul>
       </section>
 
-      <section className="container width-fixed c-home__section" aria-label="Contenido reciente">
-        {loading ? (
-          <HomeRecentSkeleton />
-        ) : (
-          <div className="c-home__recent">
-            <div className="c-home__recent-header">
-              <div className="c-home__recent-header-side">
-                <h2 id="inicio-conjuntos-recientes" className="c-home__subtitle m-t-0 m-b-0">
-                  Conjuntos de datos recientes
-                </h2>
-                <Link to="/datasets" className="c-home__see-all">
-                  Ver todos
-                </Link>
-              </div>
-
-              <div className="c-home__recent-header-side">
-                <h2 id="inicio-orgs-recientes" className="c-home__subtitle m-t-0 m-b-0">
-                  Organizaciones recientes
-                </h2>
-                <Link to="/organizations" className="c-home__see-all">
-                  Ver todas
-                </Link>
-              </div>
-            </div>
-
-            {recentRows.length === 0 ? (
-              <p className="c-home__empty">Todavía no hay contenido reciente.</p>
-            ) : (
-              <ul className="c-home__recent-rows">
-                {recentRows.map((row, index) => {
-                  const dataset = row.dataset;
-                  const organization = row.organization;
-                  let datasetCard = null;
-                  if (dataset) {
-                    const mapped = datasetToCardProps(dataset);
-                    const {
-                      id: _id,
-                      organizationId: _organizationId,
-                      createdAt: _createdAt,
-                      updatedAt: _updatedAt,
-                      ...props
-                    } = mapped;
-                    datasetCard = props;
-                  }
-
-                  return (
-                    <li
-                      key={dataset?.id ?? organization?.id ?? `row-${index}`}
-                      className="c-home__recent-row"
-                    >
-                      <div className="c-home__recent-cell">
-                        {dataset && datasetCard ? (
-                          <HorizontalCard
-                            compact
-                            {...datasetCard}
-                            href={`/organizations/${dataset.organizationId}/datasets/${dataset.id}`}
-                          />
-                        ) : null}
-                      </div>
-
-                      <div className="c-home__recent-cell">
-                        {organization ? (
-                          <OrganizationCard
-                            layout="horizontal"
-                            compact
-                            name={organization.name}
-                            description={organization.description ?? ''}
-                            datasets={organization._count?.datasets ?? 0}
-                            members={organization._count?.members ?? 0}
-                            href={`/organizations/${organization.id}`}
-                          />
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+      <div
+        className="container width-fixed c-home__section c-home__recent"
+        style={
+          {
+            '--recent-rows': recentRowCount,
+            '--recent-tracks': recentRowCount + 1,
+          } as CSSProperties
+        }
+      >
+        <section className="c-home__recent-column" aria-labelledby="inicio-conjuntos-recientes">
+          <div className="c-home__recent-header-side">
+            <h2 id="inicio-conjuntos-recientes" className="c-home__subtitle m-t-0 m-b-0">
+              Conjuntos de datos recientes
+            </h2>
+            <Link to="/datasets" className="c-home__see-all">
+              Ver todos
+            </Link>
           </div>
-        )}
-      </section>
+          {loading ? (
+            <HomeRecentSkeleton kind="dataset" />
+          ) : recentDatasets.length === 0 ? (
+            <p className="c-home__empty">Todavía no hay conjuntos de datos que puedas ver.</p>
+          ) : (
+            <ul className="c-home__recent-list">
+              {recentDatasets.map((dataset) => {
+                const {
+                  id: _id,
+                  organizationId: _organizationId,
+                  createdAt: _createdAt,
+                  updatedAt: _updatedAt,
+                  ...props
+                } = datasetToCardProps(dataset);
+                return (
+                  <li key={dataset.id} className="c-home__recent-cell">
+                    <HorizontalCard
+                      compact
+                      {...props}
+                      href={`/organizations/${dataset.organizationId}/datasets/${dataset.id}`}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="c-home__recent-column" aria-labelledby="inicio-orgs-recientes">
+          <div className="c-home__recent-header-side">
+            <h2 id="inicio-orgs-recientes" className="c-home__subtitle m-t-0 m-b-0">
+              Organizaciones recientes
+            </h2>
+            <Link to="/organizations" className="c-home__see-all">
+              Ver todas
+            </Link>
+          </div>
+          {loading ? (
+            <HomeRecentSkeleton kind="organization" />
+          ) : recentOrganizations.length === 0 ? (
+            <p className="c-home__empty">Todavía no perteneces a ninguna organización.</p>
+          ) : (
+            <ul className="c-home__recent-list">
+              {recentOrganizations.map((organization) => (
+                <li key={organization.id} className="c-home__recent-cell">
+                  <OrganizationCard
+                    layout="horizontal"
+                    compact
+                    name={organization.name}
+                    description={organization.description ?? ''}
+                    datasets={organization._count?.datasets ?? 0}
+                    members={organization._count?.members ?? 0}
+                    href={`/organizations/${organization.id}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

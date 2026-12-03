@@ -57,11 +57,6 @@ export const datasetsService = {
   listAllPaged: (params: ListDatasetsParams = {}) =>
     http.get<ListDatasetsResult>(`/datasets${buildQuery(params)}`),
 
-  /** Bare list for the dashboard's "recent datasets" widget. */
-  listAll: async (limit?: number): Promise<Dataset[]> => {
-    const { items } = await datasetsService.listAllPaged({ limit, sort: 'recent' });
-    return items;
-  },
 
   get: (organizationId: string, datasetId: string) =>
     http.get<Dataset>(`/organizations/${organizationId}/datasets/${datasetId}`),

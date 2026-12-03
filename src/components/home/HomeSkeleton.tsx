@@ -4,35 +4,25 @@ import { PageHeaderSkeleton } from '../shared/page-header/PageHeaderSkeleton';
 import { CardSkeleton } from '../shared/skeleton/CardSkeleton';
 import { Skeleton } from '../shared/skeleton/Skeleton';
 import { SkeletonStatus } from '../shared/skeleton/SkeletonStatus';
+import { RECENT_ITEMS } from './home.constants';
 import './home.css';
 
-const RECENT_ROWS = 3;
+const RECENT_ROWS = RECENT_ITEMS;
 const ACCESS_ITEMS = 3;
 
-export function HomeRecentSkeleton() {
+/** Placeholder cards for one "recent" column while the dashboard loads. */
+export function HomeRecentSkeleton({ kind }: { kind: 'dataset' | 'organization' }) {
   return (
-    <SkeletonStatus label="Cargando contenido reciente…" className="c-home__recent">
-      <div className="c-home__recent-header" aria-hidden="true">
-        <div className="c-home__recent-header-side">
-          <Skeleton width="16rem" height="1.5rem" />
+    <SkeletonStatus label="Cargando contenido reciente…" className="c-home__recent-list">
+      {Array.from({ length: RECENT_ROWS }, (_, index) => (
+        <div key={index} className="c-home__recent-cell" aria-hidden="true">
+          {kind === 'dataset' ? (
+            <HorizontalCardSkeleton compact />
+          ) : (
+            <OrganizationCardSkeleton layout="horizontal" compact />
+          )}
         </div>
-        <div className="c-home__recent-header-side">
-          <Skeleton width="14rem" height="1.5rem" />
-        </div>
-      </div>
-
-      <ul className="c-home__recent-rows">
-        {Array.from({ length: RECENT_ROWS }, (_, index) => (
-          <li key={index} className="c-home__recent-row">
-            <div className="c-home__recent-cell">
-              <HorizontalCardSkeleton compact />
-            </div>
-            <div className="c-home__recent-cell">
-              <OrganizationCardSkeleton layout="horizontal" compact />
-            </div>
-          </li>
-        ))}
-      </ul>
+      ))}
     </SkeletonStatus>
   );
 }
@@ -61,9 +51,14 @@ export function HomeSkeleton() {
         </ul>
       </section>
 
-      <section className="container width-fixed c-home__section">
-        <HomeRecentSkeleton />
-      </section>
+      <div className="container width-fixed c-home__section c-home__recent" aria-hidden="true">
+        {(['dataset', 'organization'] as const).map((kind) => (
+          <div key={kind} className="c-home__recent-column">
+            <Skeleton width="16rem" height="1.5rem" />
+            <HomeRecentSkeleton kind={kind} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

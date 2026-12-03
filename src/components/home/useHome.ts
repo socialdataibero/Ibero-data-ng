@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { organizationsService } from '../../core/services/organizations.service';
 import { datasetsService } from '../../core/services/datasets.service';
 import type { Dataset, Organization } from '../../core/models/dataset.model';
+import { RECENT_ITEMS } from './home.constants';
 
 export function useHome() {
   const [loading, setLoading] = useState(true);
@@ -16,14 +17,15 @@ export function useHome() {
       try {
         const [allOrgs, datasets, orgs] = await Promise.all([
           organizationsService.list(),
-          datasetsService.listAll(4),
+          datasetsService.listAllPaged({ limit: RECENT_ITEMS, sort: 'recent' }),
           organizationsService.recent(),
         ]);
         if (!active) return;
         setTotalOrganizations(allOrgs.length);
-        setTotalDatasets(allOrgs.reduce((sum, org) => sum + (org._count?.datasets ?? 0), 0));
-        setRecentDatasets(datasets);
-        setRecentOrganizations(orgs.slice(0, 2));
+        // Only what this account can open: the per-organization counts include private datasets.
+        setTotalDatasets(datasets.total);
+        setRecentDatasets(datasets.items);
+        setRecentOrganizations(orgs.slice(0, RECENT_ITEMS));
       } finally {
         if (active) setLoading(false);
       }
