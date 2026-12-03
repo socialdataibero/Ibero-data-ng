@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Button } from 'sectei-library';
 import { PortalDatasetHeader } from '../portal-dataset-header/PortalDatasetHeader';
 import { PortalChartsHeader } from '../../shared/portal/portal-charts-header/PortalChartsHeader';
@@ -5,6 +6,7 @@ import { PortalModal } from '../../shared/portal/portal-modal/PortalModal';
 import { PortalChartsViewSkeleton } from './PortalChartsViewSkeleton';
 import { usePortalChartsView } from './usePortalChartsView';
 import { publicErrorMessage } from '../../../core/api/http';
+import './portal-charts-view.css';
 
 export default function PortalChartsView() {
   const {
@@ -30,6 +32,15 @@ export default function PortalChartsView() {
     vistraceError,
     goToVistrace,
   } = usePortalChartsView();
+  const vistraceErrorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const notice = vistraceErrorRef.current;
+    if (vistraceError && notice && document.activeElement === document.body) {
+      notice.focus({ preventScroll: true });
+      notice.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [vistraceError]);
 
   if (loading) {
     return <PortalChartsViewSkeleton />;
@@ -93,7 +104,7 @@ export default function PortalChartsView() {
           </Button>
         </div>
         {vistraceError ? (
-          <p role="alert" className="text-color-secondary" style={{ marginTop: '0.5rem' }}>
+          <p ref={vistraceErrorRef} role="alert" tabIndex={-1} className="portal-charts-view__handoff-error">
             {vistraceError}
           </p>
         ) : null}
