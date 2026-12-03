@@ -36,6 +36,10 @@ function validateSourceUrl(value: string): string {
     : 'Ingresa una URL válida (ej: https://…).';
 }
 
+type RevisionSource =
+  | { key: string; status: 'ready'; dataset: Dataset }
+  | { key: string; status: 'missing' | 'error' };
+
 export function useDatasetCreate() {
   // With :datasetId the same form edits that dataset (SDI-132) instead of creating one.
   const { organizationId = '', datasetId } = useParams();
@@ -51,9 +55,13 @@ export function useDatasetCreate() {
   // Version of the dataset this form was loaded from (optimistic concurrency).
   const [editVersion, setEditVersion] = useState<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
-  const [revisionOf, setRevisionOf] = useState<Dataset | null>(null);
+  const [revisionSource, setRevisionSource] = useState<RevisionSource | null>(null);
   const [editing, setEditing] = useState<Dataset | null>(null);
   const [datasetNotFound, setDatasetNotFound] = useState(false);
+  const revisionOfId = datasetId ? null : searchParams.get('revisionOf');
+  const revisionKey = revisionOfId ? `${organizationId}/${revisionOfId}` : null;
+  const currentSource = revisionSource?.key === revisionKey ? revisionSource : null;
+  const revisionOf = currentSource?.status === 'ready' ? currentSource.dataset : null;
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -106,19 +114,25 @@ export function useDatasetCreate() {
   }, [organizationId, currentUser]);
 
   useEffect(() => {
-    const revisionOfId = searchParams.get('revisionOf');
-    if (!revisionOfId) return;
+    if (!revisionOfId || !revisionKey || checkingOrganization || organizationNotFound || cannotCreate) {
+      return;
+    }
     let active = true;
-    (async () => {
-      const original = await datasetsService.get(organizationId, revisionOfId);
-      if (!active) return;
-      setRevisionOf(original);
-      setTitle(`${original.title} (revisión)`);
-    })();
+    datasetsService
+      .get(organizationId, revisionOfId)
+      .then((original) => {
+        if (!active) return;
+        setTitle(`${original.title} (revisión)`);
+        setRevisionSource({ key: revisionKey, status: 'ready', dataset: original });
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setRevisionSource({ key: revisionKey, status: isNotFound(err) ? 'missing' : 'error' });
+      });
     return () => {
       active = false;
     };
-  }, [organizationId, searchParams]);
+  }, [organizationId, revisionOfId, revisionKey, checkingOrganization, organizationNotFound, cannotCreate]);
 
   useEffect(() => {
     setEditing(null);
@@ -168,6 +182,7 @@ export function useDatasetCreate() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (revisionOfId && !revisionOf) return;
     setErrorTitle('');
     setErrorSlug('');
     setErrorYear('');
@@ -263,6 +278,10 @@ export function useDatasetCreate() {
     saving,
     error,
     revisionOf,
+    isRevision: Boolean(revisionOfId),
+    loadingRevisionSource: Boolean(revisionOfId && !cannotCreate && !currentSource),
+    revisionSourceMissing: currentSource?.status === 'missing',
+    revisionSourceError: currentSource?.status === 'error',
     fields: {
       title,
       setTitle: (value: string) => {

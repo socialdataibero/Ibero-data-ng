@@ -23,6 +23,10 @@ export function DatasetCreate() {
     error,
     cannotCreate,
     revisionOf,
+    isRevision,
+    loadingRevisionSource,
+    revisionSourceMissing,
+    revisionSourceError,
     editing,
     isEditing,
     datasetNotFound,
@@ -32,7 +36,7 @@ export function DatasetCreate() {
   } = useDatasetCreate();
 
   if (organizationNotFound) return <OrganizationNotFound />;
-  if (datasetNotFound) return <DatasetNotFound />;
+  if (datasetNotFound || revisionSourceMissing) return <DatasetNotFound />;
   // Never show an empty edit form: saving it would clear the dataset's fields.
   if (isEditing && !editing && error) {
     return (
@@ -43,16 +47,28 @@ export function DatasetCreate() {
       </div>
     );
   }
-  if (checkingOrganization || (isEditing && !editing)) return <DatasetCreateSkeleton />;
+  if (checkingOrganization || loadingRevisionSource || (isEditing && !editing)) {
+    return <DatasetCreateSkeleton />;
+  }
 
+  const organizationHref = `/organizations/${organizationId}`;
   const pageTitle = editing
     ? 'Editar conjunto de datos'
-    : revisionOf
+    : isRevision
       ? 'Nueva revisión'
       : 'Nuevo conjunto de datos';
-  const backHref = editing
-    ? `/organizations/${organizationId}/datasets/${editing.id}`
-    : `/organizations/${organizationId}`;
+  const source = editing ?? revisionOf;
+  const backHref = source ? `${organizationHref}/datasets/${source.id}` : organizationHref;
+
+  if (revisionSourceError) {
+    return (
+      <PageHeader
+        title={pageTitle}
+        intro={<p role="alert">No se pudo cargar el conjunto original. Vuelve a abrirlo e inténtalo de nuevo.</p>}
+        action={<Button variant="secondary" href={organizationHref}>Conjuntos de datos</Button>}
+      />
+    );
+  }
 
   if (cannotCreate) {
     return (
@@ -77,8 +93,8 @@ export function DatasetCreate() {
   const crumbs = [
     { label: 'Inicio', href: '/dashboard' },
     { label: 'Organizaciones', href: '/organizations' },
-    { label: 'Conjuntos de datos', href: `/organizations/${organizationId}` },
-    ...(editing ? [{ label: editing.title, href: backHref }] : []),
+    { label: 'Conjuntos de datos', href: organizationHref },
+    ...(source ? [{ label: source.title, href: backHref }] : []),
     { label: editing ? 'Editar' : pageTitle },
   ];
 
