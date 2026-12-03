@@ -1,51 +1,41 @@
-.filters__backdrop {
-  position: fixed;
-  inset: 0;
-  /* Above the side menu (.menu-side is z-index 999), whose phone toggle otherwise covers the panel. */
-  z-index: 1000;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: rgba(0, 0, 0, 0.28);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    visibility 0.2s ease;
-}
-
-.filters__backdrop--visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
 .filters {
   position: fixed;
   top: var(--admin-nav-height, 3.5rem);
   left: 0;
-  bottom: 0;
+  right: auto;
+  bottom: auto;
   z-index: 1001;
-  display: flex;
+  display: none;
   flex-direction: column;
   width: min(22rem, 88vw);
+  height: calc(100dvh - var(--admin-nav-height, 3.5rem));
+  max-width: none;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-right: 1px solid var(--nav-secondary-border, transparent);
   background: var(--nav-secondary-bg, var(--color-secondary-3, #e6e6e6));
   color: var(--nav-secondary-color, var(--text-primary, var(--ink)));
-  box-shadow: 4px 0 16px -4px var(--opacity-light, rgba(0, 0, 0, 0.2));
-  transform: translateX(-105%);
-  transition: transform 0.25s ease;
-  pointer-events: none;
 }
 
-.filters--open {
-  transform: translateX(0);
-  pointer-events: auto;
+.filters[open] {
+  display: flex;
+}
+
+.filters::backdrop {
+  background: rgb(0 0 0 / 28%);
+}
+
+.filters[open] :focus-visible,
+.filters[open] input:focus-visible + label {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
+}
+
+.filters__header button {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .filters__container {
@@ -119,6 +109,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.filters__options label {
+  min-height: 44px;
 }
 
 .filters__footer {
