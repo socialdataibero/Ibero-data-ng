@@ -84,6 +84,23 @@ export interface UsePortalChartOptions {
   groupPadding: number;
   domainY?: [number, number];
   idProp?: string;
+  labelAngleAxisX?: number;
+}
+
+/** Approximate width of one 12 px axis label character, to decide before painting whether labels fit. */
+const LABEL_CHAR_WIDTH = 6.5;
+/** Longest rotated label kept whole; longer ones are shortened by the axis with the full text as a tooltip. */
+export const MAX_ROTATED_LABEL = 120;
+
+/**
+ * Horizontal category labels that do not fit their slot (typically municipalities on a phone) become vertical, and the
+ * chart grows by the room they need, so readers see the names instead of a row of "…".
+ */
+function xLabelLayout(labels: string[], plotWidth: number, angle: number) {
+  if (angle !== 0 || labels.length === 0 || plotWidth <= 0) return { angle, extraBottom: 0 };
+  const longest = Math.max(...labels.map((label) => label.length)) * LABEL_CHAR_WIDTH;
+  if (longest <= plotWidth / labels.length - 8) return { angle, extraBottom: 0 };
+  return { angle: -90, extraBottom: Math.min(longest, MAX_ROTATED_LABEL) };
 }
 
 export function usePortalChart({
@@ -100,6 +117,7 @@ export function usePortalChart({
   groupPadding,
   domainY,
   idProp,
+  labelAngleAxisX = 0,
 }: UsePortalChartOptions) {
   const autoId = useId().replace(/:/g, '');
   const id = idProp || `chart-${autoId}`;
@@ -125,7 +143,17 @@ export function usePortalChart({
   }, []);
 
   const svgWidth = fixedWidth ?? Math.max(0, containerWidth);
-  const svgHeight = height;
+  const xLabels = useMemo(
+    () =>
+      xLabelLayout(
+        data.map((row) => String(row[indexName] ?? '')),
+        svgWidth - margins.left - margins.right,
+        labelAngleAxisX,
+      ),
+    [data, indexName, svgWidth, margins.left, margins.right, labelAngleAxisX],
+  );
+  margins.bottom += xLabels.extraBottom;
+  const svgHeight = height + xLabels.extraBottom;
   const visWidth = Math.max(0, svgWidth - margins.left - margins.right);
   const visHeight = Math.max(0, svgHeight - margins.top - margins.bottom);
 
@@ -148,5 +176,17 @@ export function usePortalChart({
   const cx = margins.left + visWidth / 2;
   const cy = margins.top + visHeight / 2;
 
-  return { id, margins, containerRef, svgWidth, svgHeight, visWidth, visHeight, scales, cx, cy };
+  return {
+    id,
+    margins,
+    containerRef,
+    svgWidth,
+    svgHeight,
+    visWidth,
+    visHeight,
+    scales,
+    cx,
+    cy,
+    labelAngleAxisX: xLabels.angle,
+  };
 }

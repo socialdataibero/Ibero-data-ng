@@ -48,7 +48,8 @@ export function PortalChart({
   className = '',
   ...rest
 }: PortalChartProps) {
-  const { id, margins, containerRef, svgWidth, svgHeight, visWidth, visHeight, scales, cx, cy } = usePortalChart({
+  const { id, margins, containerRef, svgWidth, svgHeight, visWidth, visHeight, scales, cx, cy, labelAngleAxisX: angleX } =
+    usePortalChart({
     data,
     variables,
     indexName,
@@ -62,6 +63,7 @@ export function PortalChart({
     groupPadding,
     domainY,
     idProp,
+    labelAngleAxisX,
   });
 
   const classes = ['chart', className].filter(Boolean).join(' ');
@@ -96,7 +98,7 @@ export function PortalChart({
             svgWidth={svgWidth}
             visWidth={visWidth}
             axisYAlign={axisYAlign}
-            labelAngleAxisX={labelAngleAxisX}
+            labelAngleAxisX={angleX}
             labelAngleAxisY={labelAngleAxisY}
             tickCountY={tickCountY}
           />
