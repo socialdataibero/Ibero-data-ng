@@ -679,6 +679,7 @@ export function AnalysisBuilder({
                         type="button"
                         variant="secondary"
                         icon="pictogram-link-external"
+                        className="c-dataset-detail__vistrace-action"
                         onClick={(e) => void b.openInVistrace(analysis, e as MouseEvent)}
                         disabled={b.openingVistraceId === analysis.id}
                       >

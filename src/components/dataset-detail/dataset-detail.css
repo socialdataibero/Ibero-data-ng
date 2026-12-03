@@ -142,6 +142,11 @@
   margin: 0;
 }
 
+.c-dataset-detail button.c-dataset-detail__vistrace-action:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .c-dataset-detail__help {
   margin: 0;
   font-size: 0.875rem;

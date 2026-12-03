@@ -261,6 +261,7 @@ export function DatasetDetail() {
                     type="button"
                     variant="primary"
                     icon="pictogram-link-external"
+                    className="c-dataset-detail__vistrace-action"
                     aria-describedby="vistrace-help"
                     onClick={openInVistrace}
                     disabled={openingVistrace || !selectedResourceId}
