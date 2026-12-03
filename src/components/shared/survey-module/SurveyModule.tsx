@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type {
   HarmonizerDatasetSummary,
   HarmonizerSurvey,
@@ -64,6 +64,8 @@ export function SurveyModule({
   downloadingDatasetId = null,
 }: Props) {
   // Lista en vez de tabla cuando la tarjeta es angosta (celular, o tableta con el menú lateral).
+  const { search } = useLocation();
+  const listState = { harmonizerListSearch: search };
   const compact = useMediaQuery(NARROW_QUERY);
   const summary = summarizeEditions(survey.datasets);
   const yearRange = yearRangeLabel(summary);
@@ -99,14 +101,14 @@ export function SurveyModule({
           Vista armonizada
         </span>
       ) : (
-        <Link to={`/harmonizer/surveys/${survey.id}/harmonized`} className="survey-module__link">
+        <Link to={`/harmonizer/surveys/${survey.id}/harmonized`} state={listState} className="survey-module__link">
           Vista armonizada
         </Link>
       )}
-      <Link to={`/harmonizer/surveys/${survey.id}/variables`} className="survey-module__link">
+      <Link to={`/harmonizer/surveys/${survey.id}/variables`} state={listState} className="survey-module__link">
         Variables
       </Link>
-      <Link to={`/harmonizer/surveys/${survey.id}/codebooks`} className="survey-module__link">
+      <Link to={`/harmonizer/surveys/${survey.id}/codebooks`} state={listState} className="survey-module__link">
         Diccionarios
       </Link>
     </nav>

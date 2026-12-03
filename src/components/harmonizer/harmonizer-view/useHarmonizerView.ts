@@ -1,3 +1,4 @@
+import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import type {
@@ -46,6 +47,7 @@ function pageSizeFrom(value: string | null): number {
 
 export function useHarmonizerView() {
   const { datasetId, surveyId } = useParams<{ datasetId?: string; surveyId?: string }>();
+  const listHref = useHarmonizerListHref();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [datasetView, setDatasetView] = useState<DatasetHarmonizedView | null>(null);
@@ -296,7 +298,7 @@ export function useHarmonizerView() {
 
   const crumbs: Crumb[] = [
     { label: 'Inicio', href: '/dashboard' },
-    { label: 'Armonizador', href: '/harmonizer' },
+    { label: 'Armonizador', href: listHref },
     { label: 'Vista armonizada' },
   ];
 
@@ -341,5 +343,6 @@ export function useHarmonizerView() {
     selectAttachTarget: setAttachTarget,
     confirmAttach,
     crumbs,
+    listHref,
   };
 }

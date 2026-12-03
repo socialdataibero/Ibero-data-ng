@@ -41,6 +41,7 @@ export function HarmonizerCodebooks() {
     loading,
     loadError,
     crumbs,
+    listHref,
     name,
     setName,
     chooseFile,
@@ -80,7 +81,7 @@ export function HarmonizerCodebooks() {
         }
         crumbs={crumbs}
         action={
-          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href="/harmonizer">
+          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href={listHref}>
             Encuestas
           </Button>
         }

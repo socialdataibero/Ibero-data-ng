@@ -16,6 +16,7 @@ export function HarmonizerVariables() {
     loading,
     loadError,
     crumbs,
+    listHref,
     editingId,
     editName,
     setEditName,
@@ -61,7 +62,7 @@ export function HarmonizerVariables() {
         }
         crumbs={crumbs}
         action={
-          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href="/harmonizer">
+          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href={listHref}>
             Encuestas
           </Button>
         }

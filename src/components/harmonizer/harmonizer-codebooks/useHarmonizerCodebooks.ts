@@ -1,3 +1,4 @@
+import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
@@ -25,6 +26,7 @@ const TEMPLATE: string[][] = [
 
 export function useHarmonizerCodebooks() {
   const { surveyId = '' } = useParams();
+  const listHref = useHarmonizerListHref();
   const { canEdit, readOnlyMessage } = useHarmonizerAccess({ surveyId });
   const [data, setData] = useState<CodebookList | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,10 +75,10 @@ export function useHarmonizerCodebooks() {
   const crumbs = useMemo<Crumb[]>(
     () => [
       { label: 'Inicio', href: '/dashboard' },
-      { label: 'Armonizador', href: '/harmonizer' },
+      { label: 'Armonizador', href: listHref },
       { label: data ? `Diccionarios de ${data.survey.name}` : 'Diccionarios' },
     ],
-    [data],
+    [data, listHref],
   );
 
   const chooseFile = (chosen: File | null) => {
@@ -161,6 +163,7 @@ export function useHarmonizerCodebooks() {
     loading,
     loadError,
     crumbs,
+    listHref,
     name,
     setName: (value: string) => {
       setName(value);

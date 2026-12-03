@@ -1,3 +1,4 @@
+import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
@@ -15,6 +16,7 @@ import type { Crumb } from '../../shared/page-header/PageHeader';
 
 export function useHarmonizerVariables() {
   const { surveyId = '' } = useParams();
+  const listHref = useHarmonizerListHref();
   const { canEdit, readOnlyMessage } = useHarmonizerAccess({ surveyId });
   const [data, setData] = useState<SurveyCanonicalVariables | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,10 +60,10 @@ export function useHarmonizerVariables() {
   const crumbs = useMemo<Crumb[]>(
     () => [
       { label: 'Inicio', href: '/dashboard' },
-      { label: 'Armonizador', href: '/harmonizer' },
+      { label: 'Armonizador', href: listHref },
       { label: data ? `Variables de ${data.survey.name}` : 'Variables' },
     ],
-    [data],
+    [data, listHref],
   );
 
   const startRename = (variable: SurveyCanonicalVariable) => {
@@ -183,6 +185,7 @@ export function useHarmonizerVariables() {
     loading,
     loadError,
     crumbs,
+    listHref,
     editingId,
     editName,
     setEditName,

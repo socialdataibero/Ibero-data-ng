@@ -58,6 +58,7 @@ export function HarmonizerView() {
     selectAttachTarget,
     confirmAttach,
     crumbs,
+    listHref,
   } = useHarmonizerView();
 
   const selectedCount = surveyView?.selectedCount ?? datasetView?.selectedCount ?? 0;
@@ -126,7 +127,7 @@ export function HarmonizerView() {
               type="button"
               variant="bare-secondary"
               icon="pictogram-arrow-left"
-              href="/harmonizer"
+              href={listHref}
             >
               Armonizador
             </Button>
