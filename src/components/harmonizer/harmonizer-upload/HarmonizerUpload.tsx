@@ -64,8 +64,7 @@ export function HarmonizerUpload() {
     newOption,
   } = useHarmonizerUpload();
 
-  // Submitting disables the focused button. Move focus to the upload status so Tab
-  // reaches the cancel button without waiting for a scroll animation.
+  // Keep focus in the workflow when the submit or cancel button disappears.
   const progressRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
   const restoreSubmitFocus = useRef(false);
@@ -74,7 +73,7 @@ export function HarmonizerUpload() {
       restoreSubmitFocus.current = false;
       submitRef.current?.focus();
     }
-    if (stage === 'uploading') {
+    if (stage === 'uploading' || (stage === 'processing' && document.activeElement === document.body)) {
       progressRef.current?.focus({ preventScroll: true });
     }
     if (stage !== 'idle') {
@@ -363,7 +362,7 @@ export function HarmonizerUpload() {
           ) : null}
 
           {stage === 'processing' ? (
-            <div className="c-harmonizer-upload__progress" role="status" ref={progressRef}>
+            <div className="c-harmonizer-upload__progress" role="status" tabIndex={-1} ref={progressRef}>
               <ImportProgress
                 phase={processing.phase}
                 rowsRead={processing.rowsRead}
