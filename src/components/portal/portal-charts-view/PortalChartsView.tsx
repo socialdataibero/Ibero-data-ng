@@ -67,8 +67,9 @@ export default function PortalChartsView() {
       <section className="container width-fixed" style={{ paddingBlock: '2rem' }}>
         {tabs.length > 0 ? (
           <PortalChartsHeader
-            title={title}
-            titleHighlight={`${title.split(' ')[0]} `}
+            /* The page title is already the h1 right above: this heading names the section instead. */
+            title={isAnalysis ? 'Resultados del análisis' : 'Gráficas de los datos'}
+            titleHighlight={isAnalysis ? 'Resultados ' : 'Gráficas '}
             tabs={mapTabs(tabs)}
             onAction={() => {
               openModal('table');
