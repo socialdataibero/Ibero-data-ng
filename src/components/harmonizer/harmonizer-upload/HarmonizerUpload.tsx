@@ -67,7 +67,13 @@ export function HarmonizerUpload() {
   // Submitting disables the focused button. Move focus to the upload status so Tab
   // reaches the cancel button without waiting for a scroll animation.
   const progressRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const restoreSubmitFocus = useRef(false);
   useEffect(() => {
+    if (stage === 'idle' && restoreSubmitFocus.current) {
+      restoreSubmitFocus.current = false;
+      submitRef.current?.focus();
+    }
     if (stage === 'uploading') {
       progressRef.current?.focus({ preventScroll: true });
     }
@@ -75,6 +81,11 @@ export function HarmonizerUpload() {
       progressRef.current?.scrollIntoView({ behavior: 'instant', block: 'center' });
     }
   }, [stage]);
+
+  function handleCancelUpload() {
+    restoreSubmitFocus.current = true;
+    cancelUpload();
+  }
 
   return (
     <div className="c-harmonizer-upload">
@@ -323,6 +334,7 @@ export function HarmonizerUpload() {
 
             <div className="c-harmonizer-upload__actions">
               <Button
+                ref={submitRef}
                 type="submit"
                 variant="primary"
                 icon="pictogram-file-upload"
@@ -344,7 +356,7 @@ export function HarmonizerUpload() {
                 Si se corta la conexión, la subida se reintenta sola. No cierres esta página hasta
                 que termine.
               </p>
-              <Button type="button" variant="secondary" onClick={cancelUpload}>
+              <Button type="button" variant="secondary" onClick={handleCancelUpload}>
                 Cancelar subida
               </Button>
             </div>

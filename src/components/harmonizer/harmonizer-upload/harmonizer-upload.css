@@ -129,6 +129,7 @@
   height: 0.75rem;
 }
 
+.c-harmonizer-upload__actions button:focus-visible,
 .c-harmonizer-upload__progress:focus,
 .c-harmonizer-upload__progress button:focus-visible {
   outline: 3px solid var(--field-focus-border);
