@@ -7,6 +7,13 @@
   padding-block: 1.5rem; /* espaciado-3 */
 }
 
+.c-organization-detail__list-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
 @media (min-width: 768px) {
   .c-organization-detail__body {
     padding-block: 2.5rem; /* espaciado-5 */

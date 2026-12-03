@@ -53,12 +53,8 @@ export function OrganizationDetail() {
   return (
     <div className="c-organization-detail">
       <PageHeader
-        title="Conjuntos de datos"
-        intro={
-          organization
-            ? `Conjuntos de datos publicados por ${organization.name}.`
-            : 'Conjuntos de datos de esta organización.'
-        }
+        title={organization?.name ?? ''}
+        intro={organization?.description || 'Conjuntos de datos publicados por esta organización.'}
         crumbs={crumbs}
         action={canEdit ? (
           <Button
@@ -72,7 +68,13 @@ export function OrganizationDetail() {
         ) : null}
       />
 
-      <section className="container width-fixed c-organization-detail__body" aria-label="Listado">
+      <section
+        className="container width-fixed c-organization-detail__body"
+        aria-labelledby="organization-datasets-title"
+      >
+        <h2 id="organization-datasets-title" className="c-organization-detail__list-title">
+          Conjuntos de datos
+        </h2>
         {error ? <p className="c-organization-detail__error">{error}</p> : null}
 
         <div className="cards-section__tools">
