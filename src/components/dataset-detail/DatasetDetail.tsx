@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from 'sectei-library';
 import { AnalysisBuilder } from '../analysis-builder/AnalysisBuilder';
@@ -44,6 +44,7 @@ export function DatasetDetail() {
   const { pathname } = useLocation();
   const fileInputId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
+  const uploadErrorRef = useRef<HTMLParagraphElement>(null);
   const {
     organizationId,
     datasetId,
@@ -67,6 +68,12 @@ export function DatasetDetail() {
     onRequestEditResource,
     openInVistrace,
   } = useDatasetDetail();
+
+  useEffect(() => {
+    if (uploadError && document.activeElement === document.body) {
+      uploadErrorRef.current?.focus();
+    }
+  }, [uploadError]);
 
   const title = dataset?.title ?? 'Conjunto de datos';
   // Opened from the datasets catalog (/datasets/...), the page stays in that section (SDI-131).
@@ -198,6 +205,11 @@ export function DatasetDetail() {
             <h2 id="upload-title" className="c-dataset-detail__subtitle">
               Subir archivo Parquet
             </h2>
+            {uploadError ? (
+              <p ref={uploadErrorRef} role="alert" tabIndex={-1} className="c-dataset-detail__error">
+                {uploadError}
+              </p>
+            ) : null}
             <input
               ref={fileRef}
               id={fileInputId}
@@ -205,6 +217,7 @@ export function DatasetDetail() {
               accept=".parquet"
               className="c-dataset-detail__file-input"
               aria-label="Archivo Parquet"
+              tabIndex={-1}
               disabled={uploading}
               onChange={onFileSelected}
             />
@@ -226,7 +239,6 @@ export function DatasetDetail() {
               y desde ahí podrás adjuntar el resultado directamente a este o cualquier otro conjunto
               de datos.
             </p>
-            {uploadError ? <p className="c-dataset-detail__error">{uploadError}</p> : null}
           </section>
         ) : null}
 

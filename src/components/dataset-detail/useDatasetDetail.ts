@@ -67,7 +67,7 @@ export function useDatasetDetail() {
       await reloadResources();
     } catch {
       setUploadError(
-        'No se pudo subir el archivo (¿necesitas rol ADMIN/EDITOR? ¿es un .parquet válido?).',
+        'No se pudo subir el archivo. Comprueba que sea un Parquet válido e intenta de nuevo.',
       );
     } finally {
       setUploading(false);
