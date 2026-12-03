@@ -565,3 +565,8 @@ body[data-theme='dark'] .c-analysis-builder__folder {
   background: var(--color-secondary-9, #333);
   color: var(--color-secondary-2, #eee);
 }
+
+.c-analysis-builder__table-scroll:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}

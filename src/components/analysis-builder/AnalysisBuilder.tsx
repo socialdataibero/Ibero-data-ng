@@ -717,12 +717,17 @@ export function AnalysisBuilder({
                           {b.openAnalysisData.totalRows.toLocaleString('es-MX')} filas. Descarga el resultado para verlo completo.
                         </p>
                       ) : null}
-                      <div className="c-analysis-builder__table-scroll">
+                      <div
+                        className="c-analysis-builder__table-scroll"
+                        tabIndex={0}
+                        role="region"
+                        aria-label={`Vista previa de ${analysis.title}`}
+                      >
                         <table>
                           <thead>
                             <tr>
                               {b.openAnalysisData.columns.map((col) => (
-                                <th key={col}>{col}</th>
+                                <th key={col} scope="col">{col}</th>
                               ))}
                             </tr>
                           </thead>
