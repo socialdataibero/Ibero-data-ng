@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
@@ -194,7 +195,7 @@ export function HarmonizerCodebooks() {
             {data.items.length === 0 ? (
               <p className="text-color-secondary">Esta encuesta todavía no tiene diccionarios.</p>
             ) : (
-              <div className="container-table">
+              <TableScroll label="Diccionarios de la encuesta">
                 <table className="table-condensed c-harmonizer-codebooks__table">
                   <thead>
                     <tr>
@@ -271,7 +272,7 @@ export function HarmonizerCodebooks() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             )}
 
             {openId ? (
@@ -297,7 +298,7 @@ export function HarmonizerCodebooks() {
                       <h3 className="c-harmonizer-codebooks__subtitle">
                         {table.name || 'Sin tabla'} · {table.variableCount} variables
                       </h3>
-                      <div className="container-table">
+                      <TableScroll label={`Diccionario de ${table.name || 'Sin tabla'}`}>
                         <table className="table-condensed c-harmonizer-codebooks__table">
                           <thead>
                             <tr>
@@ -341,7 +342,7 @@ export function HarmonizerCodebooks() {
                             ))}
                           </tbody>
                         </table>
-                      </div>
+                      </TableScroll>
                     </div>
                   ))
                 )}

@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Link } from 'react-router-dom';
 import { Button } from 'sectei-library';
 import { PageHeader } from '../../shared/page-header/PageHeader';
@@ -194,7 +195,7 @@ export function HarmonizerVariable() {
                   ? ''
                   : ' Esta variable tiene muchos valores distintos: no se trata como categórica.'}
               </p>
-              <div className="container-table">
+              <TableScroll label="Valores de la variable">
                 <table className="table-condensed c-harmonizer-variable__table">
                   <thead>
                     <tr>
@@ -267,7 +268,7 @@ export function HarmonizerVariable() {
                     </tr>
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
               {data.editions.some((e) => e.distinctCapped) ? (
                 <p className="form-help">
                   Alguna edición tiene más de 200 valores distintos: solo se muestran los 200 más
@@ -324,7 +325,7 @@ export function HarmonizerVariable() {
                   categorías para elegirlas de una lista.
                 </p>
               ) : (
-                <div className="container-table">
+                <TableScroll label="Catálogo de categorías">
                   <table className="table-condensed c-harmonizer-variable__catalog">
                     <thead>
                       <tr>
@@ -377,7 +378,7 @@ export function HarmonizerVariable() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroll>
               )}
               <div className="c-harmonizer-variable__actions">
                 <Button type="button" variant="secondary" size="small" onClick={addCategory} disabled={!canEdit}>
@@ -397,7 +398,7 @@ export function HarmonizerVariable() {
                         {keepsCodes ? 'Sin valores.' : 'Sin valores fuera de «No especificado».'}
                       </p>
                     ) : (
-                      <div className="container-table">
+                      <TableScroll label="Valores agrupados en la categoría">
                         <table className="table-condensed">
                           <thead>
                             <tr>
@@ -461,7 +462,7 @@ export function HarmonizerVariable() {
                             })}
                           </tbody>
                         </table>
-                      </div>
+                      </TableScroll>
                     )}
                   </div>
                 );

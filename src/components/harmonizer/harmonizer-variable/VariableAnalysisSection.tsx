@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import {
   GEO_LEVELS,
@@ -296,7 +297,7 @@ export function VariableAnalysisSection(props: Props) {
                     «hasta» del último para que quede abierto («65 años y más»).
                   </p>
                   {form.cuts.length > 0 ? (
-                    <div className="container-table">
+                    <TableScroll label="Cortes para partir resultados">
                       <table className="table-condensed c-harmonizer-variable__cuts">
                         <thead>
                           <tr>
@@ -364,7 +365,7 @@ export function VariableAnalysisSection(props: Props) {
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </TableScroll>
                   ) : null}
                   <div className="c-harmonizer-variable__actions">
                     <Button type="button" variant="secondary" size="small" onClick={addCut} disabled={disabled}>

@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
@@ -151,7 +152,7 @@ export function HarmonizerVariables() {
                 Esta encuesta todavía no tiene variables canónicas. Se crean al mapear una edición.
               </p>
             ) : (
-              <div className="container-table">
+              <TableScroll label="Variables canónicas">
                 <table className="table-condensed c-harmonizer-variables__table">
                   <thead>
                     <tr>
@@ -336,7 +337,7 @@ export function HarmonizerVariables() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             )}
 
             {data.items.length > 0 ? (

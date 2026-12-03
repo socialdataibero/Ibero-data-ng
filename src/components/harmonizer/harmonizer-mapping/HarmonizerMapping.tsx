@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from 'sectei-library';
@@ -561,7 +562,7 @@ export function HarmonizerMapping() {
             </div>
 
             <form ref={formRef} onSubmit={save} noValidate>
-              <div className="container-table">
+              <TableScroll label="Mapeo de columnas">
                 <table className="table-condensed">
                   <thead>
                     <tr>
@@ -780,7 +781,7 @@ export function HarmonizerMapping() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
 
               {saveError ? <p className="c-harmonizer-mapping__error">{saveError}</p> : null}
 

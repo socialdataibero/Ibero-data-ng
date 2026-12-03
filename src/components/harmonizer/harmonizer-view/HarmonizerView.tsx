@@ -1,3 +1,4 @@
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
@@ -375,8 +376,9 @@ export function HarmonizerView() {
                     </select>
                   </div>
                 </div>
-                <div
-                  className={`container-table${refreshing ? ' c-harmonizer-view__table--refreshing' : ''}`}
+                <TableScroll
+                  label="Vista armonizada"
+                  className={refreshing ? 'c-harmonizer-view__table--refreshing' : ''}
                   aria-busy={refreshing}
                 >
                   <table className="table-condensed">
@@ -434,7 +436,7 @@ export function HarmonizerView() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroll>
                 <Paginator page={page} totalPages={totalPages} onChange={goToPage} />
               </>
             )}
