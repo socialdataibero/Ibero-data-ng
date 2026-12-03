@@ -4,6 +4,7 @@ import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
 import { ApiError, errorMessage, fieldErrors } from '../../../core/api/http';
 import type { Crumb } from '../../shared/page-header/PageHeader';
+import type { SurveySavedState } from '../harmonizer-home/SurveySavedNotice';
 
 const BASE_CRUMBS: Crumb[] = [
   { label: 'Inicio', href: '/dashboard' },
@@ -27,6 +28,7 @@ export function useHarmonizerNewSurvey() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorName, setErrorName] = useState('');
+  const [errorOrganization, setErrorOrganization] = useState('');
 
   const crumbs = useMemo<Crumb[]>(
     () => [...BASE_CRUMBS, { label: isEdit ? 'Editar encuesta' : 'Nueva encuesta' }],
@@ -43,32 +45,45 @@ export function useHarmonizerNewSurvey() {
   const submit = useCallback(
     (event: FormEvent) => {
       event.preventDefault();
-      if (!canSubmit || saving) return;
+      if (saving || (isEdit && !canSubmit)) return;
       setErrorName('');
+      setErrorOrganization('');
       setError(null);
 
+      // Validate on submit (the button stays enabled) and send focus to the first field to fix.
+      const invalid: string[] = [];
+      if (!isEdit && !organizationId) {
+        setErrorOrganization('Elige la organización de la encuesta.');
+        invalid.push('survey-organization');
+      }
       const name = surveyName.trim();
       if (!name) {
         setErrorName('El nombre de la encuesta es obligatorio.');
-        return;
-      }
-      if (name.length < 2) {
+        invalid.push('survey-name');
+      } else if (name.length < 2) {
         setErrorName('El nombre debe tener al menos 2 caracteres.');
+        invalid.push('survey-name');
+      }
+      if (invalid.length > 0) {
+        document.getElementById(invalid[0])?.focus();
         return;
       }
+      if (!canSubmit) return;
 
       setSaving(true);
 
       void (async () => {
         try {
+          let saved: SurveySavedState['surveySaved'];
           if (surveyId) {
             await harmonizerService.updateSurvey(surveyId, {
               name,
               description: surveyDescription.trim(),
               shortName: surveyShortName.trim(),
             });
+            saved = { id: surveyId, name, created: false };
           } else {
-            await harmonizerService.createSurvey(
+            const created = await harmonizerService.createSurvey(
               name,
               organizationId,
               surveyDescription.trim() || undefined,
@@ -77,8 +92,10 @@ export function useHarmonizerNewSurvey() {
             setSurveyName('');
             setSurveyDescription('');
             setSurveyShortName('');
+            saved = { id: created.id, name: created.name, created: true };
           }
-          void navigate('/harmonizer');
+          const state: SurveySavedState = { surveySaved: saved };
+          void navigate('/harmonizer', { state });
         } catch (err) {
           if (err instanceof ApiError && err.body?.code === 'survey_name_taken') {
             setErrorName('Ya existe una encuesta con ese nombre.');
@@ -100,7 +117,7 @@ export function useHarmonizerNewSurvey() {
         }
       })();
     },
-    [surveyId, surveyName, surveyDescription, surveyShortName, organizationId, canSubmit, saving, navigate],
+    [surveyId, isEdit, surveyName, surveyDescription, surveyShortName, organizationId, canSubmit, saving, navigate],
   );
 
   return {
@@ -121,6 +138,7 @@ export function useHarmonizerNewSurvey() {
     saving,
     error,
     errorName,
+    errorOrganization,
     submit,
   };
 }

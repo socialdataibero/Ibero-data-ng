@@ -23,6 +23,7 @@ export function HarmonizerNewSurvey() {
     saving,
     error,
     errorName,
+    errorOrganization,
     submit,
   } = useHarmonizerNewSurvey();
 
@@ -59,6 +60,14 @@ export function HarmonizerNewSurvey() {
             {loadError}
           </p>
         </div>
+      ) : !isEdit && organizations.length === 0 ? (
+        // Say it before the form, not after someone has filled it in.
+        <div className="container width-fixed c-harmonizer-new-survey__body">
+          <p role="status">
+            Para crear encuestas necesitas el rol de Administrador o Editor en alguna organización.
+            Pídeselo a quien la administra.
+          </p>
+        </div>
       ) : (
         <div className="container width-fixed c-harmonizer-new-survey__body">
           <form className="c-harmonizer-new-survey__form" onSubmit={submit} noValidate>
@@ -77,17 +86,17 @@ export function HarmonizerNewSurvey() {
                     value={organizationId}
                     onChange={(event) => setOrganizationId(event.target.value)}
                     required
-                    disabled={organizations.length === 0}
-                    aria-describedby={organizations.length === 0 ? 'survey-organization-help' : undefined}
+                    aria-invalid={!!errorOrganization}
+                    aria-describedby={errorOrganization ? 'survey-organization-error' : undefined}
                   >
                     <option value="">Selecciona una organización</option>
                     {organizations.map((organization) => (
                       <option key={organization.id} value={organization.id}>{organization.name}</option>
                     ))}
                   </select>
-                  {organizations.length === 0 ? (
-                    <p id="survey-organization-help" role="status">
-                      Necesitas el rol Administrador o Editor en una organización para crear encuestas.
+                  {errorOrganization ? (
+                    <p id="survey-organization-error" className="c-harmonizer-new-survey__error" role="alert">
+                      {errorOrganization}
                     </p>
                   ) : null}
                 </div>
@@ -141,14 +150,18 @@ export function HarmonizerNewSurvey() {
                 </p>
               </div>
 
-              {error ? <p className="c-harmonizer-new-survey__error">{error}</p> : null}
+              {error ? (
+                <p className="c-harmonizer-new-survey__error" role="alert">
+                  {error}
+                </p>
+              ) : null}
 
               <div className="c-harmonizer-new-survey__actions">
                 <Button
                   type="submit"
                   variant="primary"
                   icon={isEdit ? 'pictogram-edit' : 'pictogram-add'}
-                  disabled={saving || !canSubmit || !surveyName.trim()}
+                  disabled={saving || (isEdit && !canSubmit)}
                 >
                   {submitLabel}
                 </Button>

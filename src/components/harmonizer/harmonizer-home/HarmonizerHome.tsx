@@ -10,6 +10,7 @@ import { SURVEY_SORT_OPTIONS, type SurveySort } from '../../../core/utils/survey
 import { COMPACT_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
 import { CRUMBS, useHarmonizerHome } from './useHarmonizerHome';
 import { HarmonizerHomeListSkeleton } from './HarmonizerHomeSkeleton';
+import { SurveySavedNotice } from './SurveySavedNotice';
 import '../../shared/cards-section/cards-section.css';
 import './harmonizer-home.css';
 
@@ -100,6 +101,7 @@ export function HarmonizerHome() {
         className="container width-fixed cards-section__body"
         aria-labelledby="surveys-title"
       >
+        <SurveySavedNotice />
         <h2 id="surveys-title" className="cards-section__subtitle m-t-0">
           Encuestas
           {hasLoaded && !loadError ? (
@@ -214,8 +216,9 @@ export function HarmonizerHome() {
             </div>
             <p className="c-harmonizer-home__empty-title">Todavía no hay encuestas</p>
             <p className="c-harmonizer-home__empty-text">
-              Crea una encuesta o sube un archivo CSV o DBF para empezar a armonizar variables entre
-              ediciones.
+              {canCreate
+                ? 'Crea una encuesta o sube un archivo CSV o DBF para empezar a armonizar variables entre ediciones.'
+                : 'Aquí verás las encuestas de tus organizaciones. Para crear una necesitas el rol de Administrador o Editor en alguna; pídeselo a quien la administra.'}
             </p>
             {canCreate ? (
               <div className="c-harmonizer-home__header-actions">

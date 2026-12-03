@@ -100,3 +100,19 @@
   margin: 0 0 1rem;
   color: var(--text-error);
 }
+
+.c-harmonizer-home__notice {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #15803d;
+  background: #f0fdf4;
+  color: #14532d;
+  font-weight: 500;
+}
+
+.c-harmonizer-home__notice a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
