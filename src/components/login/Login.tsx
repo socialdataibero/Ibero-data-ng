@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from 'sectei-library';
 import { useLogin } from './useLogin';
+import { useDocumentTitle } from '../../core/hooks/useDocumentTitle';
 import './login.css';
 
 export function Login() {
@@ -16,6 +17,7 @@ export function Login() {
     submit,
   } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
+  useDocumentTitle('Inicia sesión');
 
   return (
     <div className="c-login">

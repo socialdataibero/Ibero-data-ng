@@ -2,6 +2,7 @@ import type { HTMLAttributes } from 'react';
 import { SearchField } from 'sectei-library';
 import { PortalBreadcrumbs, type PortalBreadcrumbItem } from '../../shared/portal/portal-breadcrumbs/PortalBreadcrumbs';
 import { usePortalSearchHeader, type PortalSortOption } from './usePortalSearchHeader';
+import { useDocumentTitle } from '../../../core/hooks/useDocumentTitle';
 import './portal-search-header.css';
 
 export interface PortalSearchHeaderProps extends HTMLAttributes<HTMLElement> {
@@ -38,6 +39,7 @@ export function PortalSearchHeader({
   className = '',
   ...rest
 }: PortalSearchHeaderProps) {
+  useDocumentTitle(title);
   const { titleId, sortId, sort, handleSortChange, classes } = usePortalSearchHeader({
     sortOptions,
     controlledSort,

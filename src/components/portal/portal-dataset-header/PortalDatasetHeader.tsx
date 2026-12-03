@@ -1,6 +1,7 @@
 import type { HTMLAttributes } from 'react';
 import { PortalBreadcrumbs, type PortalBreadcrumbItem } from '../../shared/portal/portal-breadcrumbs/PortalBreadcrumbs';
 import { usePortalDatasetHeader } from './usePortalDatasetHeader';
+import { useDocumentTitle } from '../../../core/hooks/useDocumentTitle';
 import './portal-dataset-header.css';
 
 export interface PortalDatasetHeaderProps extends HTMLAttributes<HTMLElement> {
@@ -25,6 +26,7 @@ export function PortalDatasetHeader({
   className = '',
   ...rest
 }: PortalDatasetHeaderProps) {
+  useDocumentTitle(title);
   const { titleId, classes, hasMeta } = usePortalDatasetHeader({ className, source, institution, dataset, lastUpdated });
 
   return (

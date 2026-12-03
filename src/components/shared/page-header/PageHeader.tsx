@@ -1,5 +1,6 @@
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../../../core/hooks/useDocumentTitle';
 import './page-header.css';
 
 export interface Crumb {
@@ -22,6 +23,7 @@ export function PageHeader({
   className = '',
   ...rest
 }: PageHeaderProps) {
+  useDocumentTitle(title);
   const autoId = useId();
   const titleId = `page-header-title-${autoId}`;
   const classes = ['page-header', action ? 'page-header--with-action' : '', className]
