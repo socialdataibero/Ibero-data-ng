@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Button, SearchField } from 'sectei-library';
+import { useDatasetCreateOrganization } from '../dataset-create-organization/useDatasetCreateOrganization';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
 import { Filters } from '../shared/filters/Filters';
@@ -12,6 +13,7 @@ import './datasets-list.css';
 
 export function DatasetsList() {
   const sortId = useId();
+  const { options: creationOrganizations } = useDatasetCreateOrganization();
   const {
     loading,
     sortOrder,
@@ -33,11 +35,11 @@ export function DatasetsList() {
         title="Conjuntos de datos"
         intro="Catálogo de conjuntos de datos abiertos y privados. Explora, filtra y abre fichas para consultar recursos."
         crumbs={CRUMBS}
-        action={
+        action={creationOrganizations && creationOrganizations.length > 0 ? (
           <Button type="button" variant="primary" icon="pictogram-add" href="/datasets/new">
             Agregar conjunto de datos
           </Button>
-        }
+        ) : null}
       />
 
       <section
