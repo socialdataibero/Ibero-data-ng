@@ -29,13 +29,23 @@ dialog.modal.modal-popup.modal-large {
 
 .modal.modal-popup .modal-popup__close {
   position: absolute;
-  top: 0.5rem;
+  top: 0;
   right: 0;
   z-index: 1;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  justify-content: center;
+  border-radius: 0;
+}
+
+.modal.modal-popup .modal-popup__close:focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
 }
 
 .modal.modal-popup .modal-popup__tabs [role='tablist'] {
-  padding-right: 2.5rem;
+  padding-right: 3.25rem;
   width: 100%;
   box-sizing: border-box;
   border-bottom: 2px solid var(--border-secondary);
