@@ -394,3 +394,17 @@ body[data-theme='dark'] .step-num {
     right: 0;
   }
 }
+
+/*
+ * SECTEI paints every empty `required` field red, with "Este campo no puede quedar vacío", as soon as the page opens.
+ * Errors here are shown after validation through aria-invalid, so untouched fields keep their normal look.
+ */
+:root body :is(input, select, textarea):invalid:not([aria-invalid='true']) {
+  border-color: var(--field-border);
+}
+:root body :is(input, select, textarea):invalid:not([aria-invalid='true']) + p.form-help {
+  color: inherit;
+}
+:root body :is(input, select, textarea):invalid:not([aria-invalid='true']) + p.form-help::before {
+  content: none;
+}
