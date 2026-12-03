@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { datasetsService } from '../../core/services/datasets.service';
 import { organizationsService } from '../../core/services/organizations.service';
@@ -72,6 +72,15 @@ export function useDatasetCreate() {
   const [errorSlug, setErrorSlug] = useState('');
   const [errorYear, setErrorYear] = useState('');
   const [errorSourceUrl, setErrorSourceUrl] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  const [failedSubmissions, setFailedSubmissions] = useState(0);
+
+  useEffect(() => {
+    if (!failedSubmissions) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:enabled');
+    invalid?.focus({ preventScroll: true });
+    invalid?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [failedSubmissions]);
 
   useEffect(() => {
     let active = true;
@@ -165,7 +174,10 @@ export function useDatasetCreate() {
     setErrorSourceUrl('');
     setError(null);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setFailedSubmissions((count) => count + 1);
+      return;
+    }
 
     setSaving(true);
     try {
@@ -219,19 +231,20 @@ export function useDatasetCreate() {
       if (matched.year) setErrorYear(matched.year);
       if (matched.sourceUrl) setErrorSourceUrl(matched.sourceUrl);
 
-      if (Object.keys(matched).length === 0) {
-        if (errorMessage(err, '').toLowerCase().includes('slug')) {
-          setErrorSlug('Ese identificador ya está en uso; prueba con otro.');
-        } else {
-          setError(
-            errorMessage(
-              err,
-              datasetId
-                ? 'No se pudieron guardar los cambios.'
-                : 'No se pudo crear el conjunto de datos.',
-            ),
-          );
-        }
+      if (Object.keys(matched).length > 0) {
+        setFailedSubmissions((count) => count + 1);
+      } else if (errorMessage(err, '').toLowerCase().includes('slug')) {
+        setErrorSlug('Ese identificador ya está en uso; prueba con otro.');
+        setFailedSubmissions((count) => count + 1);
+      } else {
+        setError(
+          errorMessage(
+            err,
+            datasetId
+              ? 'No se pudieron guardar los cambios.'
+              : 'No se pudo crear el conjunto de datos.',
+          ),
+        );
       }
     } finally {
       setSaving(false);
@@ -239,6 +252,7 @@ export function useDatasetCreate() {
   };
 
   return {
+    formRef,
     organizationId,
     checkingOrganization,
     organizationNotFound,

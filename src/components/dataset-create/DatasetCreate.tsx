@@ -15,6 +15,7 @@ import './dataset-create.css';
 
 export function DatasetCreate() {
   const {
+    formRef,
     organizationId,
     checkingOrganization,
     organizationNotFound,
@@ -101,7 +102,7 @@ export function DatasetCreate() {
       />
 
       <div className="container width-fixed c-dataset-create__body">
-        <form className="c-dataset-create__form" onSubmit={submit} noValidate>
+        <form ref={formRef} className="c-dataset-create__form" onSubmit={submit} noValidate>
           <div className="c-dataset-create__columns">
             <div className="c-dataset-create__column">
               <fieldset className="c-dataset-create__section">
