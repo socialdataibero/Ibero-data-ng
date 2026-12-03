@@ -475,9 +475,7 @@
   line-height: 1.3;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .c-analysis-builder__status {
@@ -537,8 +535,6 @@
   .c-analysis-builder__item-title {
     order: -1;
     flex: 0 0 100%;
-    overflow-wrap: anywhere;
-    white-space: normal;
   }
 
   .c-analysis-builder__item-actions {
