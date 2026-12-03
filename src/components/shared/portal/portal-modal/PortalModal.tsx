@@ -89,7 +89,7 @@ export function PortalModal({
           {tab.description ? <p className="modal-popup__description">{tab.description}</p> : null}
 
           {tab.table ? (
-            <div className="modal-popup__body">
+            <div className="modal-popup__body modal-popup__body--table" tabIndex={0} role="region" aria-label={tab.label}>
               <PortalTable
                 columns={tab.table.columns}
                 rows={tab.table.rows}

@@ -13,7 +13,9 @@ dialog.modal.modal-popup.modal-large {
   max-width: 54.1875rem; /* 867px */
   width: calc(100% - 2.5rem);
   gap: 0;
-  overflow: visible;
+  max-height: calc(100dvh - 2.5rem);
+  margin: 1.25rem auto;
+  overflow: auto;
   background-color: var(--modal-bg, var(--bg));
   color: var(--modal-color, var(--text-primary));
 }
@@ -85,6 +87,21 @@ dialog.modal.modal-popup.modal-large {
 .modal.modal-popup .modal-popup__body {
   width: 100%;
   min-width: 0;
+}
+
+.modal.modal-popup .modal-popup__body--table {
+  max-height: 45dvh;
+  overflow: auto;
+}
+
+.modal.modal-popup .modal-popup__body--table > .container-table {
+  overflow: visible;
+}
+
+.modal.modal-popup .modal-popup__body--table:focus-visible,
+.modal.modal-popup .modal-popup__footer :focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
 }
 
 .modal.modal-popup .modal-popup__footer {
