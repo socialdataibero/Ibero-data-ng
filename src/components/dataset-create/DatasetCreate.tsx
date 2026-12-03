@@ -98,11 +98,6 @@ export function DatasetCreate() {
           )
         }
         crumbs={crumbs}
-        action={
-          <Button type="button" variant="secondary" href={backHref}>
-            Cancelar
-          </Button>
-        }
       />
 
       <div className="container width-fixed c-dataset-create__body">
