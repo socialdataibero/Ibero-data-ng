@@ -2,8 +2,8 @@ import { PortalAlternativeCover } from '../portal-alternative-cover/PortalAltern
 import { PortalSearchSection } from '../portal-search-section/PortalSearchSection';
 import { PortalButtonSection } from '../portal-button-section/PortalButtonSection';
 import { PortalTopicsSection } from '../portal-topics-section/PortalTopicsSection';
-import desktopCover from '../../../assets/desktop-cover.png';
-import mobileCover from '../../../assets/mobile-cover.png';
+import desktopCover from '../../../assets/desktop-cover.webp';
+import mobileCover from '../../../assets/mobile-cover.webp';
 import colorMotifs from '../../../assets/color-motifs.png';
 import { usePortalHome } from './usePortalHome';
 import './portal-home.css';
