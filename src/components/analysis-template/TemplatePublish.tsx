@@ -39,10 +39,19 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
   const [saving, setSaving] = useState(false);
   const [published, setPublished] = useState<Analysis | null>(null);
   const confirmation = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (published) confirmation.current?.focus();
   }, [published]);
+
+  useEffect(() => {
+    if (!saving && Object.keys(errors).length > 0) {
+      const invalid = form.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+      invalid?.focus({ preventScroll: true });
+      invalid?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [errors, saving]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -101,7 +110,7 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
   );
 
   return (
-    <form className="c-analysis-template__publish" onSubmit={submit} noValidate>
+    <form ref={form} className="c-analysis-template__publish" onSubmit={submit} noValidate>
       <h3 className="c-analysis-template__subtitle">Publicar resultados</h3>
       <p className="c-analysis-template__help">
         Guarda esta tabla como un análisis del conjunto de datos. Se vuelve a calcular en el servidor con las mismas
@@ -115,6 +124,7 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
             id="publish-title"
             value={title}
             aria-invalid={!!errors.title}
+            aria-describedby={errors.title ? 'publish-title-error' : undefined}
             onChange={(e) => {
               setTitle(e.target.value);
               if (!slugTouched) setSlug(toSlug(e.target.value));
@@ -129,6 +139,7 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
             id="publish-slug"
             value={slug}
             aria-invalid={!!errors.slug}
+            aria-describedby={errors.slug ? 'publish-slug-error' : undefined}
             onChange={(e) => {
               setSlugTouched(true);
               setSlug(e.target.value);
@@ -139,7 +150,13 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
         {field(
           'publish-folder',
           'Carpeta *',
-          <input id="publish-folder" value={folder} aria-invalid={!!errors.folder} onChange={(e) => setFolder(e.target.value)} />,
+          <input
+            id="publish-folder"
+            value={folder}
+            aria-invalid={!!errors.folder}
+            aria-describedby={errors.folder ? 'publish-folder-error' : undefined}
+            onChange={(e) => setFolder(e.target.value)}
+          />,
           'folder',
         )}
         {field(

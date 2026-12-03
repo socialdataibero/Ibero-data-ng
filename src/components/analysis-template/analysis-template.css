@@ -506,6 +506,11 @@
   color: inherit;
 }
 
+.c-analysis-template__publish-field input[aria-invalid='true']:focus {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: 2px;
+}
+
 .c-analysis-template__publish > button {
   justify-self: start;
 }
