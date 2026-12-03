@@ -1,5 +1,5 @@
 import { Button } from 'sectei-library';
-import type { MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import {
   ANALYSIS_ORIGIN_LABEL,
   ANALYSIS_STATUS_LABEL,
@@ -62,6 +62,13 @@ export function AnalysisBuilder({
   });
 
   const { form: f } = b;
+  const savedActionErrorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (b.vistraceError && document.activeElement === document.body) {
+      savedActionErrorRef.current?.focus();
+    }
+  }, [b.vistraceError]);
 
   const renderFields = (step: Step, index: number) => {
     switch (step.op) {
@@ -633,7 +640,12 @@ export function AnalysisBuilder({
       <div className="c-analysis-builder__saved">
         <h3 className="c-analysis-builder__subtitle">Análisis guardados</h3>
         {b.vistraceError ? (
-          <p className="c-analysis-builder__error" role="alert">
+          <p
+            ref={savedActionErrorRef}
+            className="c-analysis-builder__error"
+            role="alert"
+            tabIndex={-1}
+          >
             {b.vistraceError}
           </p>
         ) : null}

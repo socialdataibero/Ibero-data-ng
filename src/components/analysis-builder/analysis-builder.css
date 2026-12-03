@@ -389,6 +389,12 @@
   color: var(--error, #b00020);
 }
 
+.c-analysis-builder__error:focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: 2px;
+  scroll-margin-block: 5rem;
+}
+
 .c-analysis-builder__saved {
   border-top: 1px solid var(--color-secondary-3, #e6e6e6);
   padding-top: 1.5rem;
