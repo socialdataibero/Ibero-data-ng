@@ -14,6 +14,8 @@ import { SurveySavedNotice } from './SurveySavedNotice';
 import '../../shared/cards-section/cards-section.css';
 import './harmonizer-home.css';
 
+const SEARCH_ID = 'search-surveys';
+
 export function HarmonizerHome() {
   const sortId = useId();
   const panelSortId = useId();
@@ -116,7 +118,7 @@ export function HarmonizerHome() {
             <div className="c-harmonizer-home__search-row">
               <div className="cards-section__search">
                 <QuerySearch
-                  id="search-surveys"
+                  id={SEARCH_ID}
                   value={filters.q}
                   onSearch={onSearch}
                   placeholder='Busca por encuesta, edición o año, por ejemplo "Censo"…'
@@ -205,7 +207,14 @@ export function HarmonizerHome() {
         ) : surveys.length === 0 && filtering ? (
           <p className="text-color-secondary m-0" aria-busy={loading}>
             No hay encuestas que coincidan con la búsqueda o los filtros.{' '}
-            <button type="button" className="hyperlink" onClick={clearFilters}>
+            <button
+              type="button"
+              className="hyperlink"
+              onClick={() => {
+                document.getElementById(SEARCH_ID)?.focus();
+                clearFilters();
+              }}
+            >
               Quitar búsqueda y filtros
             </button>
           </p>

@@ -31,6 +31,12 @@
   flex: 1 1 auto;
 }
 
+.c-harmonizer-home__search-row input.search-field-input:focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
 .c-harmonizer-home__options {
   flex: none;
   gap: 8px;
