@@ -95,7 +95,11 @@ export default function PortalChartsView() {
 
         <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', alignItems: 'center', marginTop: '1rem' }}>
           {steps.length > 0 ? (
-            <button type="button" className="hyperlink" onClick={() => openModal('recipe')}>
+            <button
+              type="button"
+              className="hyperlink portal-charts-view__recipe-action"
+              onClick={() => openModal('recipe')}
+            >
               Ver cómo se hizo este análisis
             </button>
           ) : null}
