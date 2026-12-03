@@ -19,6 +19,7 @@ export function useDatasetDetail() {
   const [loadingResources, setLoadingResources] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadedResourceId, setUploadedResourceId] = useState<string | null>(null);
 
   const [selectedResourceId, setSelectedResourceId] = useState('');
   const selectedResource = useMemo(
@@ -63,8 +64,10 @@ export function useDatasetDetail() {
     setUploading(true);
     setUploadError(null);
     try {
-      await resourcesService.upload(organizationId, datasetId, file);
+      const resource = await resourcesService.upload(organizationId, datasetId, file);
       await reloadResources();
+      setSelectedResourceId(resource.id);
+      setUploadedResourceId(resource.id);
     } catch {
       setUploadError(
         'No se pudo subir el archivo. Comprueba que sea un Parquet válido e intenta de nuevo.',
@@ -120,6 +123,7 @@ export function useDatasetDetail() {
     loadingResources,
     uploading,
     uploadError,
+    uploadedResourceId,
     selectedResourceId,
     setSelectedResourceId,
     selectedResource,

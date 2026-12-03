@@ -44,6 +44,7 @@ export function DatasetDetail() {
   const { pathname } = useLocation();
   const fileInputId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
+  const resourceSelectRef = useRef<HTMLSelectElement>(null);
   const uploadErrorRef = useRef<HTMLParagraphElement>(null);
   const vistraceErrorRef = useRef<HTMLParagraphElement>(null);
   const {
@@ -58,6 +59,7 @@ export function DatasetDetail() {
     loadingResources,
     uploading,
     uploadError,
+    uploadedResourceId,
     selectedResourceId,
     setSelectedResourceId,
     selectedResource,
@@ -75,6 +77,14 @@ export function DatasetDetail() {
       uploadErrorRef.current?.focus();
     }
   }, [uploadError]);
+
+  useEffect(() => {
+    const select = resourceSelectRef.current;
+    if (uploadedResourceId && select && document.activeElement === document.body) {
+      select.focus({ preventScroll: true });
+      select.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [uploadedResourceId]);
 
   useEffect(() => {
     const notice = vistraceErrorRef.current;
@@ -265,6 +275,7 @@ export function DatasetDetail() {
                 Archivo
               </label>
               <select
+                ref={resourceSelectRef}
                 id="dataset-resource"
                 name="resource"
                 value={selectedResourceId}
