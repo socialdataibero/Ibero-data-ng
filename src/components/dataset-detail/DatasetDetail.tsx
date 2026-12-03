@@ -251,13 +251,12 @@ export function DatasetDetail() {
             </Button>
             <p className="c-dataset-detail__help">
               Sube un archivo <code>.parquet</code> como recurso de este conjunto de datos.{' '}
-              ¿Necesitas unificar columnas de varias ediciones de una encuesta primero?{' '}
-              <Link to="/harmonizer" className="hyperlink">
-                Usa el Armonizador
-              </Link>{' '}
-              y desde ahí podrás adjuntar el resultado directamente a este o cualquier otro conjunto
-              de datos.
+              En el Armonizador puedes unificar columnas de varias ediciones de una encuesta y
+              adjuntar el resultado a un conjunto de datos.
             </p>
+            <Link to="/harmonizer" className="hyperlink c-dataset-detail__harmonizer-link">
+              Usa el Armonizador
+            </Link>
           </section>
         ) : null}
 

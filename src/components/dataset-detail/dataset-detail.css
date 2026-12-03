@@ -169,6 +169,17 @@
   background: var(--color-secondary-3, #e8e8e8);
 }
 
+.c-dataset-detail__section > .c-dataset-detail__harmonizer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.c-dataset-detail__section > .c-dataset-detail__harmonizer-link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .c-dataset-detail__error {
   margin: 0;
   color: var(--error, #a3281b);
