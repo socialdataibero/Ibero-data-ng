@@ -8,6 +8,7 @@ import './portal-search-header.css';
 export interface PortalSearchHeaderProps extends HTMLAttributes<HTMLElement> {
   title?: string;
   breadcrumbs?: PortalBreadcrumbItem[];
+  searchId?: string;
   searchLabel?: string;
   catalog?: unknown[];
   onFilter?: (filtered: unknown[]) => void;
@@ -23,6 +24,7 @@ export interface PortalSearchHeaderProps extends HTMLAttributes<HTMLElement> {
 export function PortalSearchHeader({
   title = '',
   breadcrumbs = [],
+  searchId,
   searchLabel = 'Buscar...',
   catalog = [],
   onFilter,
@@ -61,7 +63,7 @@ export function PortalSearchHeader({
 
           <div className="search-header__controls">
             <div className="search-header__search">
-              <SearchField catalog={catalog} placeholder={searchLabel} disabled={disabled} onFilter={onFilter} onSearch={onSearch} />
+              <SearchField id={searchId} catalog={catalog} placeholder={searchLabel} disabled={disabled} onFilter={onFilter} onSearch={onSearch} />
             </div>
 
             {sortOptions.length > 0 ? (

@@ -1,0 +1,10 @@
+.c-portal-data .c-portal-data__clear-org {
+  min-height: 44px;
+}
+
+.c-portal-data .c-portal-data__clear-org:focus-visible,
+.c-portal-data input.search-field-input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: none;
+}

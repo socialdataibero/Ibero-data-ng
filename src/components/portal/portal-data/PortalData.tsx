@@ -1,10 +1,13 @@
+import { useId } from 'react';
 import { Icon } from '../../shared/icon/Icon';
 import { PortalSearchHeader } from '../portal-search-header/PortalSearchHeader';
 import { PortalDataResultsSection } from '../portal-data-results-section/PortalDataResultsSection';
 import { usePortalData } from './usePortalData';
 import { publicErrorMessage } from '../../../core/api/http';
+import './portal-data.css';
 
 export default function PortalData() {
+  const searchId = useId();
   const {
     sort,
     setSort,
@@ -23,10 +26,18 @@ export default function PortalData() {
     clearOrgFilter,
   } = usePortalData();
 
+  function handleClearOrgFilter() {
+    const search = document.getElementById(searchId);
+    search?.focus({ preventScroll: true });
+    search?.scrollIntoView({ block: 'center' });
+    clearOrgFilter();
+  }
+
   return (
-    <main id="main-content">
+    <main id="main-content" className="c-portal-data">
       <PortalSearchHeader
         title="Buscar datos"
+        searchId={searchId}
         searchLabel={'Busca por tema "educación", "gasto"...'}
         sortOptions={sortOptions}
         sort={sort}
@@ -43,7 +54,7 @@ export default function PortalData() {
         <section className="container width-fixed" style={{ paddingBlock: '1rem 0' }}>
           <p className="text-color-secondary">
             Mostrando datos de <strong>{orgFilterLabel ?? orgFilter}</strong>.{' '}
-            <button type="button" className="hyperlink" onClick={clearOrgFilter}>
+            <button type="button" className="hyperlink c-portal-data__clear-org" onClick={handleClearOrgFilter}>
               Quitar filtro
             </button>
           </p>
