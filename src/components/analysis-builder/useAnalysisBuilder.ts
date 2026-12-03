@@ -124,6 +124,7 @@ export function useAnalysisBuilder({
   const [vistraceError, setVistraceError] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Analysis | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const reloadAnalyses = useCallback(async () => {
     setLoadingAnalyses(true);
@@ -439,25 +440,29 @@ export function useAnalysisBuilder({
     setPendingDelete(analysis);
   };
 
-  const cancelRemoveAnalysis = () => setPendingDelete(null);
+  const cancelRemoveAnalysis = () => {
+    setPendingDelete(null);
+    setDeleteError(null);
+  };
 
   const confirmRemoveAnalysis = async () => {
     if (!pendingDelete) return;
     const analysis = pendingDelete;
     setRemovingId(analysis.id);
+    setDeleteError(null);
     setVistraceError(null);
     try {
       await analysesService.remove(organizationId, datasetId, analysis.id);
+      setAnalyses(current => current.filter(item => item.id !== analysis.id));
+      setPendingDelete(null);
       if (openAnalysisId === analysis.id) {
         setOpenAnalysisId(null);
         setOpenAnalysisData(null);
       }
-      await reloadAnalyses();
     } catch (err) {
-      setVistraceError(errorMessage(err, 'No se pudo borrar el análisis.'));
+      setDeleteError(errorMessage(err, 'No se pudo borrar el análisis.'));
     } finally {
       setRemovingId(null);
-      setPendingDelete(null);
     }
   };
 
@@ -519,6 +524,7 @@ export function useAnalysisBuilder({
     vistraceError,
     removingId,
     pendingDelete,
+    deleteError,
     openInVistrace,
     requestRemoveAnalysis,
     cancelRemoveAnalysis,

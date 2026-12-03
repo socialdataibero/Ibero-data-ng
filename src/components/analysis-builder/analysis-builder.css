@@ -395,6 +395,11 @@
   scroll-margin-block: 5rem;
 }
 
+.c-analysis-builder__delete-error {
+  margin-top: 0.75rem;
+  color: #a3281b;
+}
+
 .c-analysis-builder__saved {
   border-top: 1px solid var(--color-secondary-3, #e6e6e6);
   padding-top: 1.5rem;

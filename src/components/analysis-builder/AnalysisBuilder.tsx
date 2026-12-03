@@ -63,12 +63,17 @@ export function AnalysisBuilder({
 
   const { form: f } = b;
   const savedActionErrorRef = useRef<HTMLParagraphElement>(null);
+  const deleteErrorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (b.vistraceError && document.activeElement === document.body) {
       savedActionErrorRef.current?.focus();
     }
   }, [b.vistraceError]);
+
+  useEffect(() => {
+    if (b.deleteError) deleteErrorRef.current?.focus();
+  }, [b.deleteError]);
 
   const renderFields = (step: Step, index: number) => {
     switch (step.op) {
@@ -780,12 +785,24 @@ export function AnalysisBuilder({
         title="Borrar análisis"
         message={
           b.pendingDelete ? (
-            <>¿Borrar el análisis "{b.pendingDelete.title}"? Esto no se puede deshacer.</>
+            <>
+              <p>¿Borrar el análisis «{b.pendingDelete.title}»? Esto no se puede deshacer.</p>
+              {b.deleteError ? (
+                <p
+                  ref={deleteErrorRef}
+                  className="c-analysis-builder__error c-analysis-builder__delete-error"
+                  role="alert"
+                  tabIndex={-1}
+                >
+                  {b.deleteError} Puedes reintentar o cancelar.
+                </p>
+              ) : null}
+            </>
           ) : null
         }
         confirmLabel="Borrar"
         danger
-        confirming={b.removingId === b.pendingDelete?.id}
+        confirming={b.removingId !== null}
         onConfirm={() => void b.confirmRemoveAnalysis()}
         onCancel={b.cancelRemoveAnalysis}
       />
