@@ -64,7 +64,8 @@
   border: 1px solid var(--button-secondary-border);
   border-radius: 20px;
   background-color: var(--button-secondary-hover-bg);
-  color: var(--text-secondary);
+  /* Secondary grey on this chip background is ~4.3:1; primary text keeps it above 4.5:1. */
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
   line-height: 21px;
