@@ -57,6 +57,7 @@ export function usePortalData() {
   const [searchParams, setSearchParams] = useSearchParams();
   const orgFilter = searchParams.get('org') ?? '';
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
+  const [retryCount, setRetryCount] = useState(0);
   const [sort, setSort] = useState('relevancia');
   const [page, setPage] = useState(1);
 
@@ -76,7 +77,7 @@ export function usePortalData() {
         },
         signal,
       ),
-    [query, orgFilter, sort, page],
+    [query, orgFilter, sort, page, retryCount],
   );
 
   const packages = useMemo(() => data?.packages ?? [], [data]);
@@ -99,9 +100,16 @@ export function usePortalData() {
 
   const goTo = (target: number) => setPage(Math.min(Math.max(1, target), totalPages));
 
+  function searchData(nextQuery: string) {
+    if (error && nextQuery === query) {
+      setRetryCount((count) => count + 1);
+    }
+    setQuery(nextQuery);
+  }
+
   return {
     query,
-    setQuery,
+    searchData,
     sort,
     setSort,
     loading,

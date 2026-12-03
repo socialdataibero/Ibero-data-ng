@@ -11,7 +11,7 @@ export default function PortalData() {
   const {
     sort,
     setSort,
-    setQuery,
+    searchData,
     loading,
     error,
     items,
@@ -42,7 +42,7 @@ export default function PortalData() {
         sortOptions={sortOptions}
         sort={sort}
         onSortChange={setSort}
-        onSearch={(text) => setQuery(String(text ?? ''))}
+        onSearch={searchData}
         breadcrumbs={[
           { label: 'Inicio', href: '/' },
           { label: 'Datos', href: orgFilter ? '/data' : undefined },
@@ -64,7 +64,7 @@ export default function PortalData() {
       {error ? (
         <section className="container width-fixed" style={{ paddingBlock: '2rem' }}>
           <p role="alert" className="text-color-secondary">
-            {publicErrorMessage(error, 'No se pudo consultar el catálogo. Intenta de nuevo más tarde.')}
+            {publicErrorMessage(error, 'No se pudo consultar el catálogo.')} Vuelve a enviar la búsqueda para reintentar.
           </p>
         </section>
       ) : (
