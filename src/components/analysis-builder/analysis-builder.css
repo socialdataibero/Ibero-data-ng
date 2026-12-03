@@ -519,7 +519,12 @@
     align-items: stretch;
   }
 
-  .c-analysis-builder__add-row   .c-analysis-builder__add-row .button {
+  .c-analysis-builder__add-row select {
+    flex: none;
+    height: 44px;
+  }
+
+  .c-analysis-builder__add-row .button {
     width: 100%;
     justify-content: center;
   }
