@@ -99,7 +99,8 @@ export function useHarmonizerAccess({
   const selectedSurvey = survey?.id === surveyId ? survey : null;
   const canEdit = isSurveyEditable(selectedSurvey);
   const loading = !loaded || (!!surveyId && !selectedSurvey && !surveyError);
-  const error = (loaded ? access.error : null) ?? surveyError;
+  const accessError = loaded ? access.error : null;
+  const error = accessError ?? surveyError;
 
   return {
     survey: selectedSurvey,
@@ -110,9 +111,12 @@ export function useHarmonizerAccess({
     editableOrganizations,
     loading,
     error,
+    // A survey that failed to load is already reported by the page itself, so it is not repeated here.
     readOnlyMessage: loading
       ? 'Comprobando permisos…'
-      : (error ??
-        (canEdit ? null : 'Solo lectura. No tienes permiso para modificar esta encuesta.')),
+      : (accessError ??
+        (canEdit || surveyError
+          ? null
+          : 'Solo lectura. No tienes permiso para modificar esta encuesta.')),
   };
 }
