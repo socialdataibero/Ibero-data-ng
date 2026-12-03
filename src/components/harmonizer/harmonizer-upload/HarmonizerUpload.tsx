@@ -64,11 +64,16 @@ export function HarmonizerUpload() {
     newOption,
   } = useHarmonizerUpload();
 
-  // The progress panel is below the form: bring it into view when the upload starts and
-  // again when the server starts processing.
+  // Submitting disables the focused button. Move focus to the upload status so Tab
+  // reaches the cancel button without waiting for a scroll animation.
   const progressRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (stage !== 'idle') progressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (stage === 'uploading') {
+      progressRef.current?.focus({ preventScroll: true });
+    }
+    if (stage !== 'idle') {
+      progressRef.current?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    }
   }, [stage]);
 
   return (
@@ -329,7 +334,7 @@ export function HarmonizerUpload() {
           </fieldset>
 
           {stage === 'uploading' ? (
-            <div className="c-harmonizer-upload__progress" role="status" ref={progressRef}>
+            <div className="c-harmonizer-upload__progress" role="status" tabIndex={-1} ref={progressRef}>
               <label htmlFor="upload-progress">
                 Subiendo {formatBytes(progress.sent)} de {formatBytes(progress.total)}
                 {progress.total > 0 ? ` (${Math.floor((progress.sent / progress.total) * 100)} %)` : ''}
