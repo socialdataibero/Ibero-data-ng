@@ -54,7 +54,12 @@ export function usePortalModal({
   };
 
   const onClickDialog = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === dialogRef.current) close();
+    if (event.target !== event.currentTarget) return;
+
+    // Native dialogs report backdrop clicks on the dialog element itself.
+    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+    const { clientX, clientY } = event;
+    if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) close();
   };
 
   const onChange = (id: string, index: number) => {
