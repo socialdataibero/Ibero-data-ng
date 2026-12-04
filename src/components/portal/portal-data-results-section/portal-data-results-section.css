@@ -26,6 +26,11 @@
   line-height: 1.25;
 }
 
+.data-results-section__title:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
 .data-results-section__updated {
   margin: 0;
   color: var(--text-secondary);

@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import { Button } from 'sectei-library';
 import { PortalGridViewIcon } from '../../shared/portal/portal-grid-view-icon/PortalGridViewIcon';
 import {
@@ -17,6 +17,7 @@ export interface PortalDataResultItem extends PortalDataCardProps {
 }
 
 export interface PortalDataResultsSectionProps extends HTMLAttributes<HTMLElement> {
+  headingRef?: Ref<HTMLHeadingElement>;
   total?: number;
   lastUpdated?: string;
   items?: PortalDataResultItem[];
@@ -28,6 +29,7 @@ export interface PortalDataResultsSectionProps extends HTMLAttributes<HTMLElemen
 const SKELETON_ITEMS = 6;
 
 export function PortalDataResultsSection({
+  headingRef,
   total,
   lastUpdated = '',
   items = [],
@@ -42,8 +44,8 @@ export function PortalDataResultsSection({
     <section className={classes} aria-labelledby={titleId} {...rest}>
       <div className="data-results-section__header">
         <div className="data-results-section__info">
-          <h2 id={titleId} className="data-results-section__title">
-            {loading ? <Skeleton width="14rem" height="1.75rem" /> : `${count} ${countLabel}`}
+          <h2 id={titleId} ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="data-results-section__title">
+            {loading && !count ? <Skeleton width="14rem" height="1.75rem" /> : `${count} ${countLabel}`}
           </h2>
           {lastUpdated ? <p className="data-results-section__updated">Última actualización: {lastUpdated}</p> : null}
         </div>

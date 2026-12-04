@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { Icon } from '../../shared/icon/Icon';
 import { PortalSearchHeader } from '../portal-search-header/PortalSearchHeader';
 import { PortalDataResultsSection } from '../portal-data-results-section/PortalDataResultsSection';
@@ -8,6 +8,7 @@ import './portal-data.css';
 
 export default function PortalData() {
   const searchId = useId();
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const {
     sort,
     setSort,
@@ -31,6 +32,12 @@ export default function PortalData() {
     search?.focus({ preventScroll: true });
     search?.scrollIntoView({ block: 'center' });
     clearOrgFilter();
+  }
+
+  function handlePageChange(target: number) {
+    resultsHeading.current?.focus({ preventScroll: true });
+    resultsHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    goTo(target);
   }
 
   return (
@@ -70,6 +77,7 @@ export default function PortalData() {
       ) : (
         <>
           <PortalDataResultsSection
+            headingRef={resultsHeading}
             total={total}
             lastUpdated={lastUpdated}
             items={items}
@@ -83,7 +91,7 @@ export default function PortalData() {
                 className="paginator__control"
                 aria-label="Página anterior"
                 disabled={page <= 1}
-                onClick={() => goTo(page - 1)}
+                onClick={() => handlePageChange(page - 1)}
               >
                 <Icon name="chevron-left" size={16} />
               </button>
@@ -98,7 +106,7 @@ export default function PortalData() {
                 className="paginator__control"
                 aria-label="Página siguiente"
                 disabled={page >= totalPages}
-                onClick={() => goTo(page + 1)}
+                onClick={() => handlePageChange(page + 1)}
               >
                 <Icon name="chevron-right" size={16} />
               </button>
