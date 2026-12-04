@@ -39,6 +39,12 @@
 .catalog-section__sort select {
   width: auto;
   min-width: 11rem;
+  min-height: 44px;
+}
+
+.catalog-section__sort select:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
 }
 
 .catalog-section__grid {
