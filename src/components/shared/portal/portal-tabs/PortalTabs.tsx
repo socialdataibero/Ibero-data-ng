@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useState, type HTMLAttributes, type ReactNode } from 'react';
 import { usePortalTabs } from './usePortalTabs';
 import './portal-tabs.css';
 
@@ -31,6 +31,7 @@ export function PortalTabs({
   id: idProp,
   ...rest
 }: PortalTabsProps) {
+  const [focusedTabId, setFocusedTabId] = useState<string | null>(null);
   const { baseId, ids, activeIndex, buttonsRef, select, onKeyDown } = usePortalTabs({
     items,
     activeIdProp,
@@ -42,13 +43,21 @@ export function PortalTabs({
   if (!items.length) return null;
 
   const classes = ['tabs', className].filter(Boolean).join(' ');
+  const focusedIndex = items.findIndex((item, index) => !item.disabled && ids[index].itemId === focusedTabId);
+  const tabStopIndex = focusedIndex === -1 ? activeIndex : focusedIndex;
   const tablistProps = idAriaLabelledby
     ? { 'aria-labelledby': idAriaLabelledby }
     : { 'aria-label': ariaLabel || 'Tabs' };
 
   return (
     <div id={baseId} className={classes} {...rest}>
-      <div role="tablist" {...tablistProps}>
+      <div
+        role="tablist"
+        {...tablistProps}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocusedTabId(null);
+        }}
+      >
         {items.map((item, index) => {
           const selected = index === activeIndex;
           return (
@@ -62,8 +71,9 @@ export function PortalTabs({
               role="tab"
               aria-selected={selected}
               aria-controls={ids[index].panel}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={index === tabStopIndex ? 0 : -1}
               disabled={Boolean(item.disabled)}
+              onFocus={() => setFocusedTabId(ids[index].itemId)}
               onClick={() => select(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
