@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import { SearchField, Card } from 'sectei-library';
 import { CardSkeleton } from '../../shared/skeleton/CardSkeleton';
 import { Skeleton } from '../../shared/skeleton/Skeleton';
@@ -18,6 +18,7 @@ export interface PortalCatalogSectionProps<T extends PortalCatalogItem> extends 
   total?: number;
   searchLabel?: string;
   countLabel?: string;
+  resultsRef?: Ref<HTMLParagraphElement>;
   sort?: string;
   onSearch?: (query: string) => void;
   onSortChange?: (sort: string) => void;
@@ -34,6 +35,7 @@ export function PortalCatalogSection<T extends PortalCatalogItem>({
   total,
   searchLabel = 'Buscar...',
   countLabel = 'Resultados',
+  resultsRef,
   sort,
   onSearch,
   onSortChange,
@@ -75,10 +77,15 @@ export function PortalCatalogSection<T extends PortalCatalogItem>({
         </p>
       ) : (
         <>
-          {loading ? (
+          {loading && !total ? (
             <Skeleton width="8rem" height="1rem" className="m-b-4" />
           ) : (
-            <p className="text-color-secondary m-b-4" aria-live="polite">
+            <p
+              ref={resultsRef}
+              tabIndex={resultsRef ? -1 : undefined}
+              className="catalog-section__count text-color-secondary m-b-4"
+              aria-live="polite"
+            >
               {countLabel}: {total ?? items.length}
             </p>
           )}

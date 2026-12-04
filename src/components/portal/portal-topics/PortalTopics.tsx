@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Icon } from '../../shared/icon/Icon';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { PortalCatalogSection } from '../portal-catalog-section/PortalCatalogSection';
@@ -6,6 +7,7 @@ import './portal-topics.css';
 import { publicErrorMessage } from '../../../core/api/http';
 
 export default function PortalTopics() {
+  const results = useRef<HTMLParagraphElement>(null);
   const {
     catalog,
     total,
@@ -19,6 +21,13 @@ export default function PortalTopics() {
     pageNumbers,
     goTo,
   } = usePortalTopics();
+
+  function handlePageChange(target: number) {
+    if (target === page) return;
+    results.current?.focus({ preventScroll: true });
+    results.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    goTo(target);
+  }
 
   return (
     <main id="main-content" className="c-portal-topics">
@@ -36,6 +45,7 @@ export default function PortalTopics() {
         onSearch={searchTopics}
         searchLabel="Buscar tema"
         countLabel="Temas"
+        resultsRef={results}
         loading={loading}
         errorMessage={error ? publicErrorMessage(error, 'No se pudieron cargar los temas.') : undefined}
       />
@@ -47,7 +57,7 @@ export default function PortalTopics() {
             className="paginator__control"
             aria-label="Página anterior"
             disabled={page <= 1}
-            onClick={() => goTo(page - 1)}
+            onClick={() => handlePageChange(page - 1)}
           >
             <Icon name="chevron-left" size={16} />
           </button>
@@ -62,7 +72,7 @@ export default function PortalTopics() {
                   }`}
                   aria-label={`Página ${number}`}
                   aria-current={number === page ? 'page' : undefined}
-                  onClick={() => goTo(number)}
+                  onClick={() => handlePageChange(number)}
                 >
                   {number}
                 </button>
@@ -75,7 +85,7 @@ export default function PortalTopics() {
             className="paginator__control"
             aria-label="Página siguiente"
             disabled={page >= totalPages}
-            onClick={() => goTo(page + 1)}
+            onClick={() => handlePageChange(page + 1)}
           >
             <Icon name="chevron-right" size={16} />
           </button>

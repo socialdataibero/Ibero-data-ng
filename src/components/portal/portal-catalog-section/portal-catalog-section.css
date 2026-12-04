@@ -48,6 +48,11 @@
   align-items: stretch;
 }
 
+.catalog-section__count:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
 .catalog-section__card {
   min-width: 0;
 }
