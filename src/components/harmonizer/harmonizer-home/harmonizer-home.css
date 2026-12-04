@@ -55,6 +55,16 @@
   margin: 0;
 }
 
+.c-harmonizer-home :is(.cards-section__sort select, .c-harmonizer-home__panel-sort) {
+  min-height: 2.75rem;
+}
+
+.c-harmonizer-home :is(.cards-section__sort select, .c-harmonizer-home__panel-sort):focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
 .c-harmonizer-home__panel-expand {
   justify-content: center;
   gap: 8px;
