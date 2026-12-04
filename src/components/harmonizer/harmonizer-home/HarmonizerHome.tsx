@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { Button } from 'sectei-library';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
@@ -19,6 +19,7 @@ const SEARCH_ID = 'search-surveys';
 export function HarmonizerHome() {
   const sortId = useId();
   const panelSortId = useId();
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const compact = useMediaQuery(COMPACT_QUERY);
   const {
     surveys,
@@ -70,6 +71,13 @@ export function HarmonizerHome() {
     downloadOriginal,
   } = useHarmonizerHome();
 
+  function handlePageChange(target: number) {
+    if (target === page) return;
+    resultsHeading.current?.focus({ preventScroll: true });
+    resultsHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    goTo(target);
+  }
+
   return (
     <div className="c-harmonizer-home">
       <PageHeader
@@ -104,7 +112,12 @@ export function HarmonizerHome() {
         aria-labelledby="surveys-title"
       >
         <SurveySavedNotice />
-        <h2 id="surveys-title" className="cards-section__subtitle m-t-0">
+        <h2
+          id="surveys-title"
+          className="cards-section__subtitle m-t-0"
+          ref={resultsHeading}
+          tabIndex={-1}
+        >
           Encuestas
           {hasLoaded && !loadError ? (
             <span className="c-harmonizer-home__count" aria-live="polite">
@@ -267,7 +280,7 @@ export function HarmonizerHome() {
           </div>
         )}
 
-        <Paginator page={page} totalPages={totalPages} onChange={goTo} />
+        <Paginator page={page} totalPages={totalPages} onChange={handlePageChange} />
 
       </section>
 

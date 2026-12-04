@@ -162,8 +162,6 @@ export function useHarmonizerHome() {
 
   const goTo = (target: number) => {
     updateFilters({ page: Math.min(Math.max(1, target), totalPages) });
-    // El paginador está al final: llevar al inicio de la lista nueva.
-    document.getElementById('surveys-title')?.scrollIntoView({ block: 'start' });
   };
 
   const onSearch = (text: string) => updateFilters({ q: text });
