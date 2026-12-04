@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'sectei-library';
 import { useLogin } from './useLogin';
 import { useDocumentTitle } from '../../core/hooks/useDocumentTitle';
@@ -18,6 +18,11 @@ export function Login() {
   } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
   useDocumentTitle('Inicia sesión');
+  const generalError = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    if (errorGeneral && document.activeElement === document.body) generalError.current?.focus();
+  }, [errorGeneral]);
 
   return (
     <div className="c-login">
@@ -36,7 +41,7 @@ export function Login() {
           <p className="c-login__brand">Ibero Data MX</p>
           <h1 className="c-login__title">Inicia sesión</h1>
 
-          <form onSubmit={submit} className="c-login__form" noValidate>
+          <form onSubmit={submit} className="c-login__form" aria-busy={loading} noValidate>
             <div className="c-login__field">
               <label htmlFor="login-email">Correo electrónico</label>
               <input
@@ -90,7 +95,7 @@ export function Login() {
             </div>
 
             {errorGeneral ? (
-              <p className="c-login__error c-login__error--general" role="alert">
+              <p ref={generalError} className="c-login__error c-login__error--general" role="alert" tabIndex={-1}>
                 {errorGeneral}
               </p>
             ) : null}

@@ -230,3 +230,12 @@ body[data-theme='dark'] .c-login__brand {
 body[data-theme='dark'] .c-login__title {
   color: var(--color-secondary-4, #ccc);
 }
+
+.c-login__error--general:focus {
+  outline: 3px solid #191c1d;
+  outline-offset: 2px;
+}
+
+body[data-theme='dark'] .c-login__error--general:focus {
+  outline-color: #f2d600;
+}

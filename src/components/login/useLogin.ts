@@ -45,6 +45,7 @@ export function useLogin() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (loading) return;
     setErrorEmail('');
     setErrorPassword('');
     setErrorGeneral(null);
