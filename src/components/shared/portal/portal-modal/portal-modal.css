@@ -55,6 +55,8 @@ dialog.modal.modal-popup.modal-large {
 
 .modal.modal-popup .modal-popup__tabs [role='tablist'] button[role='tab'] {
   margin-bottom: -2px;
+  min-height: 2.75rem;
+  border-bottom-width: 3px;
   border-bottom-color: transparent;
 }
 
@@ -62,10 +64,14 @@ dialog.modal.modal-popup.modal-large {
   .modal-popup__tabs
   [role='tablist']
   button[role='tab'][aria-selected='true'] {
-  border-bottom-color: var(
-    --nav-secondary-active-border,
-    var(--nav-secondary-active-color)
-  );
+  background-color: #191c1d;
+  color: #fff;
+  border-bottom-color: #f2d600;
+}
+
+.modal.modal-popup .modal-popup__tabs [role='tablist'] button[role='tab'][aria-selected='true']:focus-visible {
+  outline-color: #f2d600;
+  outline-offset: -5px;
 }
 
 .modal.modal-popup .modal-popup__tabs .tabs__panels {
