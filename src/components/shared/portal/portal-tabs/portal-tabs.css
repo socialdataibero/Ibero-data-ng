@@ -48,7 +48,7 @@
 }
 
 .tabs [role='tablist'] button[role='tab']:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
 }
 
@@ -64,6 +64,6 @@
 }
 
 .tabs__panels > [role='tabpanel']:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
 }

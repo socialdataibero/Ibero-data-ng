@@ -9,6 +9,6 @@ button.hyperlink.portal-charts-view__recipe-action {
 
 button.hyperlink.portal-charts-view__recipe-action:focus-visible,
 .portal-charts-view__handoff-error:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
 }

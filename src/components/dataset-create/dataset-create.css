@@ -182,7 +182,7 @@
 }
 
 .c-dataset-create__field > :focus[aria-invalid='true']:not(:disabled) {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -200,12 +200,8 @@
 }
 
 .c-dataset-create__save-error:focus {
-  outline: 3px solid #191c1d;
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
-}
-
-body[data-theme='dark'] .c-dataset-create__save-error:focus {
-  outline-color: #f2d600;
 }
 
 .c-dataset-create__footer {

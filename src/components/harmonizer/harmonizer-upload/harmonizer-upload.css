@@ -6,7 +6,7 @@
   --field-hover-bg: var(--color-secondary-2, #f5f5f5);
   --field-hover-border: var(--color-secondary-8, #444);
   --field-focus-bg: var(--bg, #fff);
-  --field-focus-border: var(--ink, #191c1d);
+  --field-focus-border: var(--ink, #18181b);
 
   display: block;
   margin: 0;

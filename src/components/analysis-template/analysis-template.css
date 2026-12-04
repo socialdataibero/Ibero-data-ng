@@ -507,7 +507,7 @@
 }
 
 .c-analysis-template__publish-field input[aria-invalid='true']:focus {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
 }
 

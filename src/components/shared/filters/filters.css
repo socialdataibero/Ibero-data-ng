@@ -29,7 +29,7 @@
 
 .filters[open] :focus-visible,
 .filters[open] input:focus-visible + label {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
 }
 

@@ -16,8 +16,6 @@ dialog.modal.modal-popup.modal-large {
   max-height: calc(100dvh - 2.5rem);
   margin: 1.25rem auto;
   overflow: auto;
-  border-radius: 0;
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
   background-color: var(--modal-bg, var(--bg));
   color: var(--modal-color, var(--text-primary));
 }
@@ -42,7 +40,7 @@ dialog.modal.modal-popup.modal-large {
 }
 
 .modal.modal-popup .modal-popup__close:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
 }
 
@@ -64,14 +62,10 @@ dialog.modal.modal-popup.modal-large {
   .modal-popup__tabs
   [role='tablist']
   button[role='tab'][aria-selected='true'] {
-  background-color: #191c1d;
-  color: #fff;
-  border-bottom-color: #f2d600;
-}
-
-.modal.modal-popup .modal-popup__tabs [role='tablist'] button[role='tab'][aria-selected='true']:focus-visible {
-  outline-color: #f2d600;
-  outline-offset: -5px;
+  border-bottom-color: var(
+    --nav-secondary-active-border,
+    var(--nav-secondary-active-color)
+  );
 }
 
 .modal.modal-popup .modal-popup__tabs .tabs__panels {
@@ -119,13 +113,13 @@ dialog.modal.modal-popup.modal-large {
 }
 
 .modal.modal-popup .modal-popup__body--table:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
 }
 
 .modal.modal-popup .modal-popup__footer :focus-visible {
   box-shadow: none;
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
 }
 

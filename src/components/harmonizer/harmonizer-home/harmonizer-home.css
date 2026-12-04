@@ -12,7 +12,7 @@
 }
 
 .c-harmonizer-home #surveys-title:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
 }
 
@@ -37,7 +37,7 @@
 }
 
 .c-harmonizer-home__search-row input.search-field-input:focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
   box-shadow: none;
 }
@@ -54,7 +54,7 @@
 }
 
 .c-harmonizer-home__search-row :is(.search-field-clear, .search-field-submit):focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -81,7 +81,7 @@
 }
 
 .c-harmonizer-home :is(.cards-section__sort select, .c-harmonizer-home__panel-sort):focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: -3px;
   box-shadow: none;
 }
@@ -164,7 +164,7 @@
   .c-harmonizer-home__toolbar-button,
   .c-harmonizer-home__panel-expand
 ):focus-visible {
-  outline: 3px solid var(--ink, #191c1d);
+  outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
   box-shadow: none;
 }

@@ -147,13 +147,9 @@
 }
 
 .c-login__password > .c-login__password-toggle:focus-visible {
-  outline: 3px solid #191c1d;
+  outline: 3px solid var(--ink);
   outline-offset: -3px;
   box-shadow: none;
-}
-
-body[data-theme='dark'] .c-login__password > .c-login__password-toggle:focus-visible {
-  outline-color: #f2d600;
 }
 
 .c-login__field > input:not(:disabled):hover,
@@ -232,10 +228,6 @@ body[data-theme='dark'] .c-login__title {
 }
 
 .c-login__error--general:focus {
-  outline: 3px solid #191c1d;
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
-}
-
-body[data-theme='dark'] .c-login__error--general:focus {
-  outline-color: #f2d600;
 }
