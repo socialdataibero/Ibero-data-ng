@@ -1,5 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { PortalModalTab } from './PortalModal';
+
+function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false;
+
+  // Native dialogs report backdrop events on the dialog element itself.
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  const { clientX, clientY } = event;
+  return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
+}
 
 export function usePortalModal({
   open,
@@ -21,6 +30,7 @@ export function usePortalModal({
   const autoId = useId().replace(/:/g, '');
   const baseId = idProp || `modal-${autoId}`;
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const pointerStartedOnBackdrop = useRef(false);
   const isControlled = activeIdProp !== undefined;
 
   const firstId = tabs[0]?.id ?? '';
@@ -28,6 +38,7 @@ export function usePortalModal({
   const activeId = isControlled ? activeIdProp : internalActive;
 
   useEffect(() => {
+    pointerStartedOnBackdrop.current = false;
     const dialog = dialogRef.current;
     if (!dialog) return;
 
@@ -53,13 +64,14 @@ export function usePortalModal({
     close();
   };
 
-  const onClickDialog = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target !== event.currentTarget) return;
+  const onPointerDownDialog = (event: PointerEvent<HTMLDialogElement>) => {
+    pointerStartedOnBackdrop.current = isBackdrop(event);
+  };
 
-    // Native dialogs report backdrop clicks on the dialog element itself.
-    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
-    const { clientX, clientY } = event;
-    if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) close();
+  const onClickDialog = (event: MouseEvent<HTMLDialogElement>) => {
+    const startedOnBackdrop = pointerStartedOnBackdrop.current;
+    pointerStartedOnBackdrop.current = false;
+    if (startedOnBackdrop && isBackdrop(event)) close();
   };
 
   const onChange = (id: string, index: number) => {
@@ -72,5 +84,5 @@ export function usePortalModal({
     return active ? `${baseId}-title-${active.id}` : `${baseId}-title`;
   }, [activeId, tabs, baseId]);
 
-  return { baseId, dialogRef, activeId, close, onCancel, onClickDialog, onChange, activeTitleId };
+  return { baseId, dialogRef, activeId, close, onCancel, onPointerDownDialog, onClickDialog, onChange, activeTitleId };
 }

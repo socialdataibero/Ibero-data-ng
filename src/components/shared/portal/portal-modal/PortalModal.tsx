@@ -55,7 +55,7 @@ export function PortalModal({
   size = 'large',
   ...rest
 }: PortalModalProps) {
-  const { baseId, dialogRef, activeId, close, onCancel, onClickDialog, onChange, activeTitleId } = usePortalModal({
+  const { baseId, dialogRef, activeId, close, onCancel, onPointerDownDialog, onClickDialog, onChange, activeTitleId } = usePortalModal({
     open,
     onClose,
     tabs,
@@ -131,6 +131,7 @@ export function PortalModal({
       className={classes}
       aria-labelledby={activeTitleId}
       onCancel={onCancel}
+      onPointerDown={onPointerDownDialog}
       onClick={onClickDialog}
       {...rest}
     >
