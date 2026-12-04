@@ -91,6 +91,7 @@ export function PortalModal({
           {tab.table ? (
             <div className="modal-popup__body modal-popup__body--table" tabIndex={0} role="region" aria-label={tab.label}>
               <PortalTable
+                aria-labelledby={tab.title ? tabTitleId : undefined}
                 columns={tab.table.columns}
                 rows={tab.table.rows}
                 footer={tab.table.footer}

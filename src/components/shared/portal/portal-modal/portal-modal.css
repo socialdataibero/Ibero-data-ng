@@ -80,6 +80,7 @@ dialog.modal.modal-popup.modal-large {
 .modal.modal-popup .modal-popup__title {
   margin: 0;
   padding: 0;
+  overflow-wrap: anywhere;
   font-size: 2.25rem; /* 36px — Nivel 1 */
   font-weight: 500;
   line-height: 2.8125rem; /* 45px */

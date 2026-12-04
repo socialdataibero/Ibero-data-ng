@@ -127,7 +127,7 @@ export function usePortalChartsView() {
       {
         id: 'table',
         label: 'Tabla de datos',
-        title: 'Descargar tabla de datos',
+        title,
         table: { columns: modalTable.columns, rows: modalTable.rows, size: 'condensed' },
         actions: [{ id: 'csv', label: 'Descargar CSV', onClick: () => downloadCsv(pkg.name, tableToCsv(table)) }],
       },
@@ -150,7 +150,7 @@ export function usePortalChartsView() {
     }
 
     return tabList;
-  }, [pkg, table, modalTable, steps]);
+  }, [pkg, table, modalTable, steps, title]);
 
   const openModal = (tabId: string) => {
     setModalTab(tabId);
