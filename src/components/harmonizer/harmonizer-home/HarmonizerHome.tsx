@@ -160,6 +160,7 @@ export function HarmonizerHome() {
                     type="button"
                     variant="secondary"
                     icon="pictogram-filter"
+                    className="c-harmonizer-home__toolbar-button"
                     onClick={openFilters}
                   >
                     Filtros
@@ -170,6 +171,7 @@ export function HarmonizerHome() {
                       type="button"
                       variant="secondary"
                       icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
+                      className="c-harmonizer-home__toolbar-button"
                       onClick={() => setAllExpanded(!allExpanded)}
                     >
                       {allExpanded ? 'Plegar todas' : 'Desplegar todas'}
