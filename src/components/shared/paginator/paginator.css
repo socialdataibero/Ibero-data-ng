@@ -1,6 +1,5 @@
 .c-paginator {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.35rem 0.5rem;
@@ -11,6 +10,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.15rem 0.35rem;
   list-style: none;
   margin: 0;
@@ -21,11 +21,17 @@
   margin: 0;
 }
 
+.c-paginator .paginator__control {
+  flex-shrink: 0;
+}
+
 .c-paginator .paginator__page,
 .c-paginator .paginator__control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   margin: 0;
   padding: 0.25rem 0.4rem;
   border: none;
@@ -44,9 +50,14 @@
 .c-paginator .paginator__control:hover,
 .c-paginator .paginator__control:focus-visible {
   background: transparent;
-  outline: none;
   text-decoration: underline;
   color: var(--color-secondary-12);
+}
+
+.c-paginator .paginator__page:focus-visible,
+.c-paginator .paginator__control:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
 }
 
 .c-paginator .paginator__page--current {
