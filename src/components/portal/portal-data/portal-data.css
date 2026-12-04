@@ -8,3 +8,9 @@
   outline-offset: -3px;
   box-shadow: none;
 }
+
+.c-portal-data .paginator__control:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+  box-shadow: none;
+}
