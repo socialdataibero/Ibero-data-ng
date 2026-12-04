@@ -38,6 +38,8 @@ export interface FiltersProps extends Omit<
   title?: string;
   sections?: FilterSection[];
   values?: string[];
+  /** Applied filters used as the starting point for edits committed through onApply. */
+  appliedValues?: string[];
   initialValues?: string[];
   onChange?: (ids: string[]) => void;
   onApply?: (ids: string[]) => void;
@@ -55,6 +57,7 @@ export function Filters({
   title = 'Filtros',
   sections = [],
   values: valuesProp,
+  appliedValues,
   initialValues = [],
   onChange,
   onApply,
@@ -70,7 +73,8 @@ export function Filters({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const controlled = valuesProp !== undefined;
   const [internalValues, setInternalValues] = useState(initialValues);
-  const selected = controlled ? valuesProp : internalValues;
+  const [draftValues, setDraftValues] = useState<string[] | null>(null);
+  const selected = draftValues ?? appliedValues ?? valuesProp ?? internalValues;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -82,10 +86,15 @@ export function Filters({
     return () => {
       dialog.close();
       document.body.classList.remove('overflow-hidden');
+      setDraftValues(null);
     };
   }, [open]);
 
   function setSelected(next: string[]) {
+    if (appliedValues !== undefined) {
+      setDraftValues(next);
+      return;
+    }
     if (!controlled) setInternalValues(next);
     onChange?.(next);
   }
@@ -104,7 +113,7 @@ export function Filters({
 
   function clear() {
     setSelected([]);
-    onClear?.();
+    if (appliedValues === undefined) onClear?.();
   }
 
   function apply() {

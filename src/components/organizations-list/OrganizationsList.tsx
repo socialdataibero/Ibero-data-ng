@@ -115,10 +115,8 @@ export function OrganizationsList() {
         onClose={() => setFiltersOpen(false)}
         title={ORGANIZATION_FILTERS.title}
         sections={ORGANIZATION_FILTERS.sections}
-        values={activeFilters}
-        onChange={setActiveFilters}
+        appliedValues={activeFilters}
         onApply={setActiveFilters}
-        onClear={() => setActiveFilters([])}
       />
     </div>
   );

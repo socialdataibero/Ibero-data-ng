@@ -118,10 +118,8 @@ export function DatasetsList() {
         onClose={() => setFiltersOpen(false)}
         title={DATASET_FILTERS.title}
         sections={DATASET_FILTERS.sections}
-        values={activeFilters}
-        onChange={setActiveFilters}
+        appliedValues={activeFilters}
         onApply={setActiveFilters}
-        onClear={() => setActiveFilters([])}
       />
     </div>
   );
