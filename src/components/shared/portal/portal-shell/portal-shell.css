@@ -5,3 +5,9 @@
 .c-portal-shell img {
   filter: grayscale(1);
 }
+
+.c-portal-shell .search-field-submit:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
