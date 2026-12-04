@@ -69,7 +69,8 @@ body[data-theme='dark'] .survey-module__heading {
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;
-  min-height: 2rem; /* Alto de los botones de ícono de al lado. */
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   margin: 0;
   padding: 4px 0;
   border: 0;
@@ -84,9 +85,11 @@ body[data-theme='dark'] .survey-module__heading {
   text-decoration: underline;
 }
 
-.survey-module__toggle:focus-visible {
-  outline: 2px solid var(--state-focus);
-  outline-offset: 2px;
+.survey-module .survey-module__toggle:focus-visible,
+.survey-module a.survey-module__link:focus-visible {
+  outline: 3px solid var(--ink, #191c1d);
+  outline-offset: 1px;
+  box-shadow: none;
 }
 
 /* Alta como la primera línea del nombre y centrada en ella, aunque el nombre haga wrap. */
@@ -169,7 +172,8 @@ body[data-theme='dark'] .survey-module__heading {
 .survey-module__link {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   font-size: 0.875rem; /* text-size-2 */
   font-weight: 600;
   color: var(--text-secondary);
@@ -180,11 +184,6 @@ a.survey-module__link:hover,
 a.survey-module__link:focus-visible {
   color: var(--hyperlink-color);
   text-decoration: underline;
-}
-
-a.survey-module__link:focus-visible {
-  outline: 2px solid var(--state-focus);
-  outline-offset: 2px;
 }
 
 .survey-module__link[aria-disabled='true'] {
@@ -410,8 +409,6 @@ a.survey-module__link:focus-visible {
 
 /* Objetivos táctiles de al menos 44×44 px. */
 @media (pointer: coarse), screen and (max-width: 767px) {
-  .survey-module__toggle,
-  .survey-module__link,
   .survey-module__row-actions .button,
   .survey-module__upload {
     min-height: 2.75rem;
