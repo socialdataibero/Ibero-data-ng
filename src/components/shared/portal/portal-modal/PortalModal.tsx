@@ -147,7 +147,7 @@ export function PortalModal({
 
         <PortalTabs
           id={`${baseId}-tabs`}
-          ariaLabel="Opciones de descarga"
+          ariaLabel="Detalles de los datos"
           items={items}
           activeId={activeId}
           onChange={onChange}
