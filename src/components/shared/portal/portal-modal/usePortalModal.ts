@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { PortalModalTab } from './PortalModal';
 
 function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
@@ -74,6 +74,28 @@ export function usePortalModal({
     if (startedOnBackdrop && isBackdrop(event)) close();
   };
 
+  const onTabKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const dialog = event.currentTarget;
+    const stops = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable="true"]',
+    )).filter((element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(':disabled') &&
+      !element.closest('[inert]') &&
+      element.checkVisibility({ visibilityProperty: true }),
+    );
+    const first = stops[0];
+    const last = stops.at(-1);
+    const boundary = event.shiftKey ? first : last;
+    const destination = event.shiftKey ? last : first;
+    if (destination && dialog.ownerDocument.activeElement === boundary) {
+      event.preventDefault();
+      destination.focus();
+    }
+  };
+
   const onChange = (id: string, index: number) => {
     if (!isControlled) setInternalActive(id);
     onTabChange?.(id, index);
@@ -84,5 +106,5 @@ export function usePortalModal({
     return active ? `${baseId}-title-${active.id}` : `${baseId}-title`;
   }, [activeId, tabs, baseId]);
 
-  return { baseId, dialogRef, activeId, close, onCancel, onPointerDownDialog, onClickDialog, onChange, activeTitleId };
+  return { baseId, dialogRef, activeId, close, onCancel, onPointerDownDialog, onClickDialog, onChange, activeTitleId, onTabKeyDown };
 }
