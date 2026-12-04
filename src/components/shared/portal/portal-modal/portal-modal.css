@@ -16,6 +16,8 @@ dialog.modal.modal-popup.modal-large {
   max-height: calc(100dvh - 2.5rem);
   margin: 1.25rem auto;
   overflow: auto;
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
   background-color: var(--modal-bg, var(--bg));
   color: var(--modal-color, var(--text-primary));
 }
