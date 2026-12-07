@@ -5,6 +5,7 @@ import { Paginator } from '../shared/paginator/Paginator';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import { OrganizationNotFound } from '../shared/organization-not-found/OrganizationNotFound';
 import { Filters } from '../shared/filters/Filters';
+import { FiltersBar } from '../shared/filters/FiltersBar';
 import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import { DATASET_FILTERS } from '../../data/dataset-filters';
 import { SORT_OPTIONS, type SortOrder } from '../datasets-list/useDatasetsList';
@@ -56,16 +57,18 @@ export function OrganizationDetail() {
         title={organization?.name ?? ''}
         intro={organization?.description || 'Conjuntos de datos publicados por esta organización.'}
         crumbs={crumbs}
-        action={canEdit ? (
-          <Button
-            type="button"
-            variant="primary"
-            icon="pictogram-add"
-            href={`/organizations/${organizationId}/datasets/new`}
-          >
-            Nuevo conjunto de datos
-          </Button>
-        ) : null}
+        action={
+          canEdit ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon="pictogram-add"
+              href={`/organizations/${organizationId}/datasets/new`}
+            >
+              Nuevo conjunto de datos
+            </Button>
+          ) : null
+        }
       />
 
       <section
@@ -89,15 +92,13 @@ export function OrganizationDetail() {
 
           <div className="cards-section__bar">
             <div className="cards-section__actions">
-              <Button
-                type="button"
-                variant="secondary"
-                icon="pictogram-filter"
-                onClick={() => setFiltersOpen(true)}
-              >
-                Filtros
-                {activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
-              </Button>
+              <FiltersBar
+                sections={DATASET_FILTERS.sections}
+                active={activeFilters}
+                onOpen={() => setFiltersOpen(true)}
+                onRemove={(id) => setActiveFilters(activeFilters.filter((f) => f !== id))}
+                onClear={() => setActiveFilters([])}
+              />
             </div>
 
             <div className="cards-section__sort">

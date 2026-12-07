@@ -4,6 +4,7 @@ import { useDatasetCreateOrganization } from '../dataset-create-organization/use
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
 import { Filters } from '../shared/filters/Filters';
+import { FiltersBar } from '../shared/filters/FiltersBar';
 import { HorizontalCard } from '../shared/horizontal-card/HorizontalCard';
 import { DATASET_FILTERS } from '../../data/dataset-filters';
 import { CRUMBS, SORT_OPTIONS, useDatasetsList, type SortOrder } from './useDatasetsList';
@@ -35,11 +36,13 @@ export function DatasetsList() {
         title="Conjuntos de datos"
         intro="Catálogo de conjuntos de datos abiertos y privados. Explora, filtra y abre fichas para consultar recursos."
         crumbs={CRUMBS}
-        action={creationOrganizations && creationOrganizations.length > 0 ? (
-          <Button type="button" variant="primary" icon="pictogram-add" href="/datasets/new">
-            Agregar conjunto de datos
-          </Button>
-        ) : null}
+        action={
+          creationOrganizations && creationOrganizations.length > 0 ? (
+            <Button type="button" variant="primary" icon="pictogram-add" href="/datasets/new">
+              Agregar conjunto de datos
+            </Button>
+          ) : null
+        }
       />
 
       <section
@@ -62,15 +65,13 @@ export function DatasetsList() {
 
           <div className="cards-section__bar">
             <div className="cards-section__actions">
-              <Button
-                type="button"
-                variant="secondary"
-                icon="pictogram-filter"
-                onClick={() => setFiltersOpen(true)}
-              >
-                Filtros
-                {activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
-              </Button>
+              <FiltersBar
+                sections={DATASET_FILTERS.sections}
+                active={activeFilters}
+                onOpen={() => setFiltersOpen(true)}
+                onRemove={(id) => setActiveFilters(activeFilters.filter((f) => f !== id))}
+                onClear={() => setActiveFilters([])}
+              />
             </div>
 
             <div className="cards-section__sort">
@@ -100,10 +101,7 @@ export function DatasetsList() {
             {pageItems.map(
               ({ id, organizationId, createdAt: _createdAt, updatedAt: _updatedAt, ...card }) => (
                 <li key={id}>
-                  <HorizontalCard
-                    {...card}
-                    href={`/datasets/${organizationId}/${id}`}
-                  />
+                  <HorizontalCard {...card} href={`/datasets/${organizationId}/${id}`} />
                 </li>
               ),
             )}

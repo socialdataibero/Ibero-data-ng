@@ -13,6 +13,8 @@ import './filters.css';
 export interface FilterOption {
   id: string;
   label: string;
+  /** Cuántos resultados tiene la opción; se muestra atenuado junto a la etiqueta. */
+  count?: number;
   field?: string;
   value?: string;
 }
@@ -101,9 +103,7 @@ export function Filters({
 
   function toggleOption(optionId: string) {
     const already = selected.includes(optionId);
-    const next = already
-      ? selected.filter((id) => id !== optionId)
-      : [...selected, optionId];
+    const next = already ? selected.filter((id) => id !== optionId) : [...selected, optionId];
     setSelected(next);
   }
 
@@ -126,7 +126,9 @@ export function Filters({
     if (event.defaultPrevented || event.key !== 'Tab') return;
 
     const first = event.currentTarget.querySelector<HTMLButtonElement>('.filters__header button');
-    const last = event.currentTarget.querySelector<HTMLButtonElement>('.filters__footer button:last-child');
+    const last = event.currentTarget.querySelector<HTMLButtonElement>(
+      '.filters__footer button:last-child',
+    );
     const boundary = event.shiftKey ? first : last;
     if (event.target !== boundary) return;
 
@@ -154,73 +156,76 @@ export function Filters({
       }}
     >
       <div className="filters__container">
-      <div className="filters__header">
-        <h2 id={titleId} className="filters__title">
-          {title}
-        </h2>
-        <button
-          type="button"
-          className="button-pictogram button-bare-secondary"
-          aria-label="Cerrar filtros"
-          onClick={close}
-        >
-          <span className="pictogram-close" aria-hidden="true" />
-        </button>
-      </div>
+        <div className="filters__header">
+          <h2 id={titleId} className="filters__title">
+            {title}
+          </h2>
+          <button
+            type="button"
+            className="button-pictogram button-bare-secondary"
+            aria-label="Cerrar filtros"
+            onClick={close}
+          >
+            <span className="pictogram-close" aria-hidden="true" />
+          </button>
+        </div>
 
-      <div className="filters__body">
-        {children}
-        {sections.length === 0 ? (
-          <p className="text-color-secondary m-0">No hay filtros disponibles.</p>
-        ) : (
-          sections.map((section) => (
-            <fieldset key={section.id} className="filters__section">
-              <legend className="filters__section-title">{section.label}</legend>
+        <div className="filters__body">
+          {children}
+          {sections.length === 0 ? (
+            <p className="text-color-secondary m-0">No hay filtros disponibles.</p>
+          ) : (
+            sections.map((section) => (
+              <fieldset key={section.id} className="filters__section">
+                <legend className="filters__section-title">{section.label}</legend>
 
-              {(section.subsections ?? []).map((sub) => (
-                <div key={sub.id} className="filters__subsection">
-                  <p className="filters__subsection-title">{sub.label}</p>
-                  <ul className="checkboxes-nested filters__options">
-                    {(sub.options ?? []).map((option) => {
-                      const inputId = `${idBase}-${option.id}`;
-                      return (
-                        <li key={option.id}>
-                          <input
-                            type="checkbox"
-                            id={inputId}
-                            name={`${section.id}-${sub.id}`}
-                            value={option.id}
-                            checked={selected.includes(option.id)}
-                            onChange={() => toggleOption(option.id)}
-                          />
-                          <label htmlFor={inputId}>{option.label}</label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </fieldset>
-          ))
-        )}
-      </div>
+                {(section.subsections ?? []).map((sub) => (
+                  <div key={sub.id} className="filters__subsection">
+                    <p className="filters__subsection-title">{sub.label}</p>
+                    <ul className="checkboxes-nested filters__options">
+                      {(sub.options ?? []).map((option) => {
+                        const inputId = `${idBase}-${option.id}`;
+                        return (
+                          <li key={option.id}>
+                            <input
+                              type="checkbox"
+                              id={inputId}
+                              name={`${section.id}-${sub.id}`}
+                              value={option.id}
+                              checked={selected.includes(option.id)}
+                              onChange={() => toggleOption(option.id)}
+                            />
+                            <label htmlFor={inputId}>
+                              {/* Un solo elemento: si la etiqueta ocupa dos líneas, el conteo
+                                  sigue al texto en vez de quedar en otra columna. */}
+                              <span>
+                                {option.label}
+                                {option.count !== undefined ? (
+                                  <span className="filters__count">
+                                    ({option.count.toLocaleString('es-MX')})
+                                  </span>
+                                ) : null}
+                              </span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </fieldset>
+            ))
+          )}
+        </div>
 
-      <div className="filters__footer">
-        <Button
-          type="button"
-          variant="bare-secondary"
-          onClick={clear}
-        >
-          Limpiar
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          onClick={apply}
-        >
-          Aplicar filtros
-        </Button>
-      </div>
+        <div className="filters__footer">
+          <Button type="button" variant="bare-secondary" onClick={clear}>
+            Limpiar
+          </Button>
+          <Button type="button" variant="primary" onClick={apply}>
+            Aplicar filtros
+          </Button>
+        </div>
       </div>
     </dialog>
   );

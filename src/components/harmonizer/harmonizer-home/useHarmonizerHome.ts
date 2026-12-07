@@ -42,7 +42,9 @@ function toggled(set: Set<string>, id: string, on: boolean): Set<string> {
 function readExpanded(): Set<string> {
   try {
     const ids: unknown = JSON.parse(sessionStorage.getItem(EXPANDED_KEY) ?? '[]');
-    return new Set(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []);
+    return new Set(
+      Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [],
+    );
   } catch {
     return new Set();
   }
@@ -69,7 +71,9 @@ export function useHarmonizerHome() {
   const [draftFilterIds, setDraftFilterIds] = useState<string[]>([]);
   const [surveys, setSurveys] = useState<HarmonizerSurvey[]>([]);
   const [total, setTotal] = useState(0);
-  const [organizationOptions, setOrganizationOptions] = useState<HarmonizerSurveyOrganizationOption[]>([]);
+  const [organizationOptions, setOrganizationOptions] = useState<
+    HarmonizerSurveyOrganizationOption[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -137,7 +141,9 @@ export function useHarmonizerHome() {
         setSearchExpandedIds(
           new Set(
             q.trim()
-              ? result.items.filter((s) => s.datasets.some((d) => editionMatches(d, q))).map((s) => s.id)
+              ? result.items
+                  .filter((s) => s.datasets.some((d) => editionMatches(d, q)))
+                  .map((s) => s.id)
               : [],
           ),
         );
@@ -177,6 +183,8 @@ export function useHarmonizerHome() {
   };
   const closeFilters = () => setFiltersOpen(false);
   const applyFilters = (ids: string[]) => updateFilters(filtersFromIds(ids));
+  const activeFilterIds = filterIdsFrom(filters);
+  const removeFilter = (id: string) => applyFilters(activeFilterIds.filter((f) => f !== id));
   const clearPanelFilters = () => {
     setDraftFilterIds([]);
     updateFilters({ org: [], status: [] });
@@ -286,6 +294,8 @@ export function useHarmonizerHome() {
     closeFilters,
     filterSections,
     activeFilterCount,
+    activeFilterIds,
+    removeFilter,
     draftFilterIds,
     setDraftFilterIds,
     applyFilters,

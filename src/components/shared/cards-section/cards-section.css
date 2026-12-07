@@ -7,8 +7,8 @@
     padding-block: 2.5rem; /* spacing-5: 40px */
   }
 
-.cards-section__list,
-.cards-section__grid {
+  .cards-section__list,
+  .cards-section__grid {
     gap: 1.5rem; /* spacing-3 */
   }
 }
@@ -19,6 +19,15 @@
   font-weight: 600;
   line-height: 1.25;
   color: var(--text-primary, var(--color-secondary-12));
+}
+
+/* Conteo atenuado junto al título de la sección («Encuestas 15»). */
+.cards-section__count {
+  margin-left: 8px; /* spacing-1 */
+  font-weight: 400;
+  font-size: 1rem; /* text-size-3 */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 }
 
 .cards-section__tools {
@@ -124,7 +133,7 @@
     width: 100%;
   }
 
-  .cards-section__actions   .cards-section__actions .button {
+  .cards-section__actions .cards-section__actions .button {
     width: 100%;
     justify-content: center;
   }

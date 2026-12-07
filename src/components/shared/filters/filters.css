@@ -75,6 +75,9 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 0.5rem 1rem 1rem;
+  /* Las casillas de la librería son `position: absolute`: sin esto su bloque contenedor es el
+     <dialog>, y en una lista larga lo estiran y aparece un segundo scroll. */
+  position: relative;
 }
 
 .filters__section {
@@ -118,6 +121,12 @@
 
 .filters__options label {
   min-height: 44px;
+}
+
+.filters__count {
+  margin-left: 4px; /* spacing-min */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 }
 
 .filters__footer {

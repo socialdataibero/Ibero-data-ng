@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useAnchoredPosition } from '../floating/useAnchoredPosition';
@@ -16,6 +16,8 @@ export interface OverflowMenuItem {
   /** Acción destructiva (borrar): va en el color de error. */
   danger?: boolean;
   disabled?: boolean;
+  /** Texto completo al pasar el mouse, para una etiqueta que se corta (nombres de archivo). */
+  title?: string;
 }
 
 interface Props {
@@ -26,6 +28,15 @@ interface Props {
   variant?: 'secondary' | 'bare-secondary';
   /** `small`: el botón chico de la librería (`button-small`). */
   size?: 'default' | 'small';
+  /**
+   * Botón con texto en vez de «⋯» (por ejemplo «3 ediciones»): se ve tal cual, con una flecha,
+   * y sin el tooltip «Más acciones». Su nombre accesible es ese texto.
+   */
+  trigger?: ReactNode;
+  /** Encabezado atenuado arriba de las opciones (no se puede elegir). */
+  heading?: string;
+  /** Lista larga: ancho fijo, etiquetas cortadas y desplazamiento dentro del menú. */
+  scroll?: boolean;
   className?: string;
 }
 
@@ -43,6 +54,9 @@ export function OverflowMenu({
   items,
   variant = 'secondary',
   size = 'default',
+  trigger,
+  heading,
+  scroll = false,
   className,
 }: Props) {
   const menuId = useId();
@@ -130,7 +144,7 @@ export function OverflowMenu({
 
   return (
     <>
-      <Tooltip content="Más acciones" describe={false}>
+      {trigger ? (
         <button
           ref={triggerRef}
           type="button"
@@ -138,30 +152,54 @@ export function OverflowMenu({
             'button',
             `button-${variant}`,
             size === 'small' ? 'button-small' : '',
-            'button-pictogram overflow-menu__trigger',
+            'overflow-menu__trigger overflow-menu__trigger--text',
             className,
           ]
             .filter(Boolean)
             .join(' ')}
-          aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
           onClick={() => (open ? close(false) : openWith('first'))}
           onKeyDown={onTriggerKeyDown}
         >
-          <svg
-            className="overflow-menu__dots"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="5" cy="12" r="2" />
-            <circle cx="12" cy="12" r="2" />
-            <circle cx="19" cy="12" r="2" />
-          </svg>
+          {trigger}
+          <span className="pictogram-angle-down" aria-hidden="true" />
         </button>
-      </Tooltip>
+      ) : (
+        <Tooltip content="Más acciones" describe={false}>
+          <button
+            ref={triggerRef}
+            type="button"
+            className={[
+              'button',
+              `button-${variant}`,
+              size === 'small' ? 'button-small' : '',
+              'button-pictogram overflow-menu__trigger',
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-label={label}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls={open ? menuId : undefined}
+            onClick={() => (open ? close(false) : openWith('first'))}
+            onKeyDown={onTriggerKeyDown}
+          >
+            <svg
+              className="overflow-menu__dots"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="5" cy="12" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="19" cy="12" r="2" />
+            </svg>
+          </button>
+        </Tooltip>
+      )}
 
       {open
         ? createPortal(
@@ -170,10 +208,15 @@ export function OverflowMenu({
               id={menuId}
               role="menu"
               aria-label={label}
-              className="overflow-menu"
+              className={scroll ? 'overflow-menu overflow-menu--scroll' : 'overflow-menu'}
               style={style}
               onKeyDown={onMenuKeyDown}
             >
+              {heading ? (
+                <li role="presentation" className="overflow-menu__heading">
+                  {heading}
+                </li>
+              ) : null}
               {items.map((item) => {
                 const helpId = item.help ? `${menuId}-${item.id}-help` : undefined;
                 const classes = [
@@ -201,6 +244,7 @@ export function OverflowMenu({
                         tabIndex={-1}
                         className={classes}
                         aria-describedby={helpId}
+                        title={item.title}
                         onClick={() => close(false)}
                       >
                         {body}
@@ -213,6 +257,7 @@ export function OverflowMenu({
                         className={classes}
                         aria-describedby={helpId}
                         aria-disabled={item.disabled || undefined}
+                        title={item.title}
                         onClick={() => (item.disabled ? undefined : select(item))}
                       >
                         {body}

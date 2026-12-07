@@ -81,6 +81,8 @@ interface PopoverButtonProps {
   content: ReactNode;
   /** Texto corto al pasar el mouse; en pantallas táctiles no aparece, pero el panel sí. */
   tooltip?: string;
+  /** Una explicación más larga (varios párrafos): el panel mide 20rem en vez de 16rem. */
+  wide?: boolean;
   className?: string;
 }
 
@@ -93,6 +95,7 @@ export function PopoverButton({
   children,
   content,
   tooltip,
+  wide = false,
   className,
 }: PopoverButtonProps) {
   const id = useId();
@@ -132,7 +135,7 @@ export function PopoverButton({
         onClose={close}
         anchorRef={buttonRef}
         label={label}
-        className="popover--note"
+        className={wide ? 'popover--note popover--wide' : 'popover--note'}
       >
         {content}
       </Popover>

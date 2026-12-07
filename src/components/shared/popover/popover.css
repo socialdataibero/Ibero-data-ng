@@ -20,6 +20,11 @@
   text-align: left;
 }
 
+/* Una explicación de varios párrafos: el ancho del selector de variables. */
+.popover--wide {
+  max-width: min(20rem, calc(100vw - 16px));
+}
+
 .popover--note p {
   margin: 0;
 }

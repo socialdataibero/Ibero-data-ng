@@ -5,6 +5,7 @@ import { Paginator } from '../../shared/paginator/Paginator';
 import { SurveyModule } from '../../shared/survey-module/SurveyModule';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { Filters } from '../../shared/filters/Filters';
+import { FiltersBar } from '../../shared/filters/FiltersBar';
 import { QuerySearch } from '../../shared/query-search/QuerySearch';
 import { SURVEY_SORT_OPTIONS, type SurveySort } from '../../../core/utils/survey-list';
 import { COMPACT_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
@@ -41,6 +42,8 @@ export function HarmonizerHome() {
     closeFilters,
     filterSections,
     activeFilterCount,
+    activeFilterIds,
+    removeFilter,
     draftFilterIds,
     setDraftFilterIds,
     applyFilters,
@@ -120,7 +123,7 @@ export function HarmonizerHome() {
         >
           Encuestas
           {hasLoaded && !loadError ? (
-            <span className="c-harmonizer-home__count" aria-live="polite">
+            <span className="cards-section__count" aria-live="polite">
               {filtering ? `${total} de ${unfilteredTotal}` : total}
             </span>
           ) : null}
@@ -153,24 +156,35 @@ export function HarmonizerHome() {
               ) : null}
             </div>
 
+            {compact && activeFilterCount > 0 ? (
+              <FiltersBar
+                sections={filterSections}
+                active={activeFilterIds}
+                onOpen={openFilters}
+                onRemove={removeFilter}
+                onClear={clearPanelFilters}
+                hideButton
+              />
+            ) : null}
+
             {compact ? null : (
               <div className="cards-section__bar">
                 <div className="cards-section__actions">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    icon="pictogram-filter"
-                    className="c-harmonizer-home__toolbar-button"
-                    onClick={openFilters}
-                  >
-                    Filtros
-                    {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-                  </Button>
+                  <FiltersBar
+                    sections={filterSections}
+                    active={activeFilterIds}
+                    onOpen={openFilters}
+                    onRemove={removeFilter}
+                    onClear={clearPanelFilters}
+                    buttonClassName="c-harmonizer-home__toolbar-button"
+                  />
                   {hasLoaded && surveys.length > 0 ? (
                     <Button
                       type="button"
                       variant="secondary"
-                      icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
+                      icon={
+                        allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'
+                      }
                       className="c-harmonizer-home__toolbar-button"
                       onClick={() => setAllExpanded(!allExpanded)}
                     >
@@ -199,7 +213,11 @@ export function HarmonizerHome() {
           </div>
         ) : null}
 
-        {accessError ? <p className="c-harmonizer-home__error" role="alert">{accessError}</p> : null}
+        {accessError ? (
+          <p className="c-harmonizer-home__error" role="alert">
+            {accessError}
+          </p>
+        ) : null}
 
         {deleteError ? (
           <p className="c-harmonizer-home__error" role="alert">
@@ -283,7 +301,6 @@ export function HarmonizerHome() {
         )}
 
         <Paginator page={page} totalPages={totalPages} onChange={handlePageChange} />
-
       </section>
 
       <Filters
