@@ -6,6 +6,7 @@ import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { OverflowMenu } from '../../shared/overflow-menu/OverflowMenu';
 import { PopoverButton } from '../../shared/popover/Popover';
+import { AlertBanner } from '../../shared/alert-banner/AlertBanner';
 import { isLastVisible } from '../../../core/utils/variable-selection';
 import { HarmonizerViewContentSkeleton } from './HarmonizerViewSkeleton';
 import { PAGE_SIZES, SURVEY_ORIGIN_COLUMNS, useHarmonizerView } from './useHarmonizerView';
@@ -201,54 +202,45 @@ export function HarmonizerView() {
 
             {/* SDI-50: al juntar años, avisar de variables cuyos códigos difieren entre ediciones. */}
             {surveyView && warnings.length > 0 ? (
-              <div className="c-harmonizer-view__banner" role="status">
-                <p className="c-harmonizer-view__banner-text">
-                  <span
-                    className="pictogram-alert c-harmonizer-view__banner-icon"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong className="c-harmonizer-view__number">
-                      {formatCount(warnings.length)}
-                    </strong>{' '}
-                    {warnings.length === 1
-                      ? 'variable tiene códigos distintos entre ediciones'
-                      : 'variables tienen códigos distintos entre ediciones'}{' '}
-                    <PopoverButton
-                      label="Por qué importan las diferencias de códigos"
-                      tooltip="Por qué importa"
-                      content={
-                        <p>
-                          Contar o filtrar por un código puede mezclar categorías distintas de cada
-                          año. Revísalas: recodifícalas a códigos comunes o márcalas como revisadas
-                          si la diferencia es correcta.
-                        </p>
-                      }
+              <AlertBanner
+                actions={
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="small"
+                      aria-pressed={selection.diffOnly}
+                      onClick={selection.diffOnly ? selection.clearDiff : selection.showDiffOnly}
                     >
-                      <span className="pictogram-info" aria-hidden="true" />
-                    </PopoverButton>
-                  </span>
-                </p>
-                <div className="c-harmonizer-view__banner-actions">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    aria-pressed={selection.diffOnly}
-                    onClick={selection.diffOnly ? selection.clearDiff : selection.showDiffOnly}
-                  >
-                    {selection.diffOnly ? 'Ver todas' : 'Ver solo esas'}
-                  </Button>
-                  {/* TODO: la página de variables no tiene un filtro «con diferencias» al que
-                      llegar directo; cuando lo tenga, abrirla con ese filtro. */}
-                  <Link
-                    to={`/harmonizer/surveys/${surveyId}/variables`}
-                    className="button button-secondary button-small"
-                  >
-                    Revisar
-                  </Link>
-                </div>
-              </div>
+                      {selection.diffOnly ? 'Ver todas' : 'Ver solo esas'}
+                    </Button>
+                    <Link
+                      to={`/harmonizer/surveys/${surveyId}/variables?codes=warning`}
+                      className="button button-secondary button-small"
+                    >
+                      Revisar
+                    </Link>
+                  </>
+                }
+              >
+                <strong>{formatCount(warnings.length)}</strong>{' '}
+                {warnings.length === 1
+                  ? 'variable tiene códigos distintos entre ediciones'
+                  : 'variables tienen códigos distintos entre ediciones'}{' '}
+                <PopoverButton
+                  label="Por qué importan las diferencias de códigos"
+                  tooltip="Por qué importa"
+                  content={
+                    <p>
+                      Contar o filtrar por un código puede mezclar categorías distintas de cada año.
+                      Revísalas: recodifícalas a códigos comunes o márcalas como revisadas si la
+                      diferencia es correcta.
+                    </p>
+                  }
+                >
+                  <span className="pictogram-info" aria-hidden="true" />
+                </PopoverButton>
+              </AlertBanner>
             ) : null}
 
             {downloadError ? <p className="c-harmonizer-view__error">{downloadError}</p> : null}
