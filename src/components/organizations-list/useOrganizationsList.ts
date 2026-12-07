@@ -3,7 +3,10 @@ import type { Crumb } from '../shared/page-header/PageHeader';
 import type { Organization } from '../../core/models/dataset.model';
 import { ORGANIZATION_FILTERS, mapFilterOptions } from '../../data/organization-filters';
 import type { OrganizationCardProps } from '../shared/organization-card/OrganizationCard';
-import { organizationsService, type OrganizationSort } from '../../core/services/organizations.service';
+import {
+  organizationsService,
+  type OrganizationSort,
+} from '../../core/services/organizations.service';
 
 export type SortOrder = OrganizationSort;
 
@@ -54,7 +57,10 @@ export function useOrganizationsList() {
   const [loading, setLoading] = useState(true);
 
   const filterTerms = useMemo(
-    () => activeFilters.map((id) => OPTIONS_BY_ID.get(id)?.label).filter((label): label is string => Boolean(label)),
+    () =>
+      activeFilters
+        .map((id) => OPTIONS_BY_ID.get(id)?.label)
+        .filter((label): label is string => Boolean(label)),
     [activeFilters],
   );
 
