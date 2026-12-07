@@ -123,13 +123,22 @@ export function HarmonizerVariable() {
           </p>
         ) : data ? (
           <>
-            <section className="c-harmonizer-variable__panel" aria-labelledby="variable-status-title">
+            <section
+              className="c-harmonizer-variable__panel"
+              aria-labelledby="variable-status-title"
+            >
               <h2 id="variable-status-title" className="c-harmonizer-variable__title">
                 Códigos entre ediciones
               </h2>
               <p>
                 <StatusBadge
-                  variant={data.status === 'warning' ? 'warning' : data.status === 'single' ? 'neutral' : 'success'}
+                  variant={
+                    data.status === 'warning'
+                      ? 'warning'
+                      : data.status === 'single'
+                        ? 'neutral'
+                        : 'success'
+                  }
                 >
                   {data.status === 'warning'
                     ? `Revisar: ${data.issues.length} ${data.issues.length === 1 ? 'diferencia' : 'diferencias'}`
@@ -145,8 +154,8 @@ export function HarmonizerVariable() {
                 <p className="text-color-secondary">
                   Revisada por {data.variable.reviewedBy ?? 'alguien'} el{' '}
                   {new Date(data.variable.reviewedAt).toLocaleString('es-MX')}. Si cambian las
-                  diferencias (otro mapeo, otros códigos de «No especificado» u otra recodificación), el
-                  aviso vuelve.
+                  diferencias (otro mapeo, otros códigos de «No especificado» u otra
+                  recodificación), el aviso vuelve.
                 </p>
               ) : null}
 
@@ -161,18 +170,28 @@ export function HarmonizerVariable() {
               {canEdit && (data.status === 'warning' || data.status === 'reviewed') ? (
                 <div className="c-harmonizer-variable__actions">
                   {data.status === 'warning' ? (
-                    <Button type="button" variant="secondary" onClick={() => review(true)} disabled={reviewing}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => review(true)}
+                      disabled={reviewing}
+                    >
                       {reviewing ? 'Guardando…' : 'Revisada, es correcto'}
                     </Button>
                   ) : (
-                    <Button type="button" variant="secondary" onClick={() => review(false)} disabled={reviewing}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => review(false)}
+                      disabled={reviewing}
+                    >
                       {reviewing ? 'Guardando…' : 'Quitar revisión'}
                     </Button>
                   )}
                   <span className="text-color-secondary">
-                    Marca la variable como revisada cuando las diferencias sean correctas, por ejemplo
-                    una categoría que solo existe en un año. Si un código cambió de significado,
-                    recodifícalo abajo.
+                    Marca la variable como revisada cuando las diferencias sean correctas, por
+                    ejemplo una categoría que solo existe en un año. Si un código cambió de
+                    significado, recodifícalo abajo.
                   </span>
                 </div>
               ) : null}
@@ -183,14 +202,18 @@ export function HarmonizerVariable() {
               ) : null}
             </section>
 
-            <section className="c-harmonizer-variable__panel" aria-labelledby="variable-values-title">
+            <section
+              className="c-harmonizer-variable__panel"
+              aria-labelledby="variable-values-title"
+            >
               <h2 id="variable-values-title" className="c-harmonizer-variable__title">
                 Valores por edición
               </h2>
               <p className="text-color-secondary">
                 Cada fila es un código como sale en la vista armonizada (ya recodificado). Las
-                etiquetas vienen del diccionario de cada edición o del catálogo. Los códigos se alinean
-                sin ceros a la izquierda: <code>1</code> y <code>01</code> quedan en la misma fila.
+                etiquetas vienen del diccionario de cada edición o del catálogo. Los códigos se
+                alinean sin ceros a la izquierda: <code>1</code> y <code>01</code> quedan en la
+                misma fila.
                 {data.categorical
                   ? ''
                   : ' Esta variable tiene muchos valores distintos: no se trata como categórica.'}
@@ -202,7 +225,10 @@ export function HarmonizerVariable() {
                       <th scope="col">Código</th>
                       {data.editions.map((e) => (
                         <th key={e.datasetId} scope="col">
-                          <Link to={`/harmonizer/datasets/${e.datasetId}/${canEdit ? 'mapping' : 'harmonized'}`} className="hyperlink">
+                          <Link
+                            to={`/harmonizer/datasets/${e.datasetId}/${canEdit ? 'mapping' : 'harmonized'}`}
+                            className="hyperlink"
+                          >
                             {e.datasetName}
                           </Link>{' '}
                           <span className="text-color-secondary">
@@ -227,7 +253,9 @@ export function HarmonizerVariable() {
                                 <div key={v.value} className="c-harmonizer-variable__cell">
                                   <code>{v.code}</code>
                                   {v.label ? <span> {v.label}</span> : null}{' '}
-                                  <span className="text-color-secondary">({formatCount(v.count)})</span>
+                                  <span className="text-color-secondary">
+                                    ({formatCount(v.count)})
+                                  </span>
                                   {v.recoded && v.value !== v.code ? (
                                     <span className="text-color-secondary">
                                       {' '}
@@ -251,7 +279,9 @@ export function HarmonizerVariable() {
                               <div key={v.value} className="c-harmonizer-variable__cell">
                                 <code>{v.value}</code>
                                 {v.label ? <span> {v.label}</span> : null}{' '}
-                                <span className="text-color-secondary">({formatCount(v.count)})</span>
+                                <span className="text-color-secondary">
+                                  ({formatCount(v.count)})
+                                </span>
                               </div>
                             ))}
                             {e.empty > 0 ? (
@@ -290,15 +320,18 @@ export function HarmonizerVariable() {
               onSaved={setAnalysis}
             />
 
-            <section className="c-harmonizer-variable__panel" aria-labelledby="variable-recode-title">
+            <section
+              className="c-harmonizer-variable__panel"
+              aria-labelledby="variable-recode-title"
+            >
               <h2 id="variable-recode-title" className="c-harmonizer-variable__title">
                 Recodificar a códigos comunes
               </h2>
               <p className="text-color-secondary">
-                Define el catálogo de categorías de la variable (el código común y su etiqueta) y elige
-                a qué código va cada valor de cada edición. La vista armonizada y las descargas aplican
-                la recodificación después de los códigos de «No especificado» y antes del tipo. Los
-                valores «sin recodificar» quedan como están en el archivo.
+                Define el catálogo de categorías de la variable (el código común y su etiqueta) y
+                elige a qué código va cada valor de cada edición. La vista armonizada y las
+                descargas aplican la recodificación después de los códigos de «No especificado» y
+                antes del tipo. Los valores «sin recodificar» quedan como están en el archivo.
               </p>
               {keepsCodes ? (
                 <p className="text-color-secondary">
@@ -309,20 +342,26 @@ export function HarmonizerVariable() {
                 </p>
               ) : null}
               <div className="c-harmonizer-variable__actions">
-                <Button type="button" variant="secondary" size="small" onClick={applySuggestion} disabled={!canEdit}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="small"
+                  onClick={applySuggestion}
+                  disabled={!canEdit}
+                >
                   Usar la propuesta
                 </Button>
                 <span className="text-color-secondary">
-                  Toma las categorías del diccionario más reciente y empareja los valores de las demás
-                  ediciones por su etiqueta.
+                  Toma las categorías del diccionario más reciente y empareja los valores de las
+                  demás ediciones por su etiqueta.
                 </span>
               </div>
 
               <h3 className="c-harmonizer-variable__subtitle">Catálogo</h3>
               {catalog.length === 0 ? (
                 <p className="text-color-secondary">
-                  Sin catálogo. Puedes recodificar escribiendo el código común de cada valor, o agregar
-                  categorías para elegirlas de una lista.
+                  Sin catálogo. Puedes recodificar escribiendo el código común de cada valor, o
+                  agregar categorías para elegirlas de una lista.
                 </p>
               ) : (
                 <TableScroll label="Catálogo de categorías">
@@ -381,7 +420,13 @@ export function HarmonizerVariable() {
                 </TableScroll>
               )}
               <div className="c-harmonizer-variable__actions">
-                <Button type="button" variant="secondary" size="small" onClick={addCategory} disabled={!canEdit}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="small"
+                  onClick={addCategory}
+                  disabled={!canEdit}
+                >
                   Agregar categoría
                 </Button>
               </div>
@@ -417,10 +462,17 @@ export function HarmonizerVariable() {
                                   <td>
                                     <code>{v.value}</code>
                                     {v.missing ? (
-                                      <span className="text-color-secondary"> · no especificado</span>
+                                      <span className="text-color-secondary">
+                                        {' '}
+                                        · no especificado
+                                      </span>
                                     ) : null}
                                   </td>
-                                  <td>{v.sourceLabel ?? <span className="text-color-secondary">—</span>}</td>
+                                  <td>
+                                    {v.sourceLabel ?? (
+                                      <span className="text-color-secondary">—</span>
+                                    )}
+                                  </td>
                                   <td>{formatCount(v.count)}</td>
                                   <td>
                                     <label className="a11y-sr-only" htmlFor={id}>
@@ -431,11 +483,15 @@ export function HarmonizerVariable() {
                                         disabled={!canEdit}
                                         id={id}
                                         value={target}
-                                        onChange={(e) => setTarget(edition.datasetId, v.value, e.target.value)}
+                                        onChange={(e) =>
+                                          setTarget(edition.datasetId, v.value, e.target.value)
+                                        }
                                       >
                                         <option value="">— sin recodificar —</option>
                                         {target !== '' && !catalogCodes.includes(target) ? (
-                                          <option value={target}>{target} (no está en el catálogo)</option>
+                                          <option value={target}>
+                                            {target} (no está en el catálogo)
+                                          </option>
                                         ) : null}
                                         {catalog
                                           .filter((c) => c.code.trim() !== '')
@@ -453,7 +509,9 @@ export function HarmonizerVariable() {
                                         type="text"
                                         value={target}
                                         placeholder="sin recodificar"
-                                        onChange={(e) => setTarget(edition.datasetId, v.value, e.target.value)}
+                                        onChange={(e) =>
+                                          setTarget(edition.datasetId, v.value, e.target.value)
+                                        }
                                       />
                                     )}
                                   </td>
@@ -479,14 +537,30 @@ export function HarmonizerVariable() {
                 </p>
               ) : null}
               <div className="c-harmonizer-variable__actions">
-                <Button type="button" variant="primary" onClick={save} disabled={!canEdit || saving || !dirty}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={save}
+                  disabled={!canEdit || saving || !dirty}
+                >
                   {saving ? 'Guardando…' : 'Guardar recodificación'}
                 </Button>
-                <Button type="button" variant="secondary" onClick={discard} disabled={!canEdit || saving || !dirty}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={discard}
+                  disabled={!canEdit || saving || !dirty}
+                >
                   Descartar cambios
                 </Button>
-                {data.variable.categories.length > 0 || data.editions.some((e) => e.values.some((v) => v.recoded)) ? (
-                  <Button type="button" variant="secondary" onClick={clearRecoding} disabled={!canEdit || saving}>
+                {data.variable.categories.length > 0 ||
+                data.editions.some((e) => e.values.some((v) => v.recoded)) ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={clearRecoding}
+                    disabled={!canEdit || saving}
+                  >
                     Quitar recodificación
                   </Button>
                 ) : null}

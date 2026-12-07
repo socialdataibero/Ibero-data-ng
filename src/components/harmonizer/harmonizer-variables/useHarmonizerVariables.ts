@@ -193,7 +193,7 @@ export function useHarmonizerVariables() {
   const activeFilterIds = useMemo(() => filterIdsFromVariableFilters(filters), [filters]);
   const activeFilterCount = activeVariableFilterCount(filters);
   const items = useMemo(() => data?.items ?? [], [data]);
-  // Con el panel abierto, los conteos siguen a lo marcado; cerrado, a lo aplicado (los chips).
+  // Con el panel abierto, los conteos siguen a lo marcado; cerrado, a lo aplicado.
   const filterSections = useMemo(
     () => variableFilterSections(items, filters.q, filtersOpen ? draftFilterIds : activeFilterIds),
     [items, filters.q, filtersOpen, draftFilterIds, activeFilterIds],
@@ -204,7 +204,6 @@ export function useHarmonizerVariables() {
   };
   const closeFilters = () => setFiltersOpen(false);
   const applyFilters = (ids: string[]) => updateFilters(variableFiltersFromIds(ids));
-  const removeFilter = (id: string) => applyFilters(activeFilterIds.filter((f) => f !== id));
   const clearPanelFilters = () => {
     setDraftFilterIds([]);
     updateFilters(EMPTY_VARIABLE_FILTERS);
@@ -243,12 +242,10 @@ export function useHarmonizerVariables() {
     openFilters,
     closeFilters,
     filterSections,
-    activeFilterIds,
     activeFilterCount,
     draftFilterIds,
     setDraftFilterIds,
     applyFilters,
-    removeFilter,
     clearPanelFilters,
     results,
     pageItems,

@@ -30,13 +30,24 @@ function savedMaps(editions: ComparisonEdition[]): ValueMaps {
   );
 }
 
-function sameRecoding(a: CatalogCategory[], b: CatalogCategory[], ma: ValueMaps, mb: ValueMaps): boolean {
-  const cat = (c: CatalogCategory[]) => JSON.stringify(c.map((x) => [x.code.trim(), x.label.trim()]));
+function sameRecoding(
+  a: CatalogCategory[],
+  b: CatalogCategory[],
+  ma: ValueMaps,
+  mb: ValueMaps,
+): boolean {
+  const cat = (c: CatalogCategory[]) =>
+    JSON.stringify(c.map((x) => [x.code.trim(), x.label.trim()]));
   const maps = (m: ValueMaps) =>
     JSON.stringify(
       Object.keys(m)
         .sort()
-        .map((k) => [k, Object.entries(m[k]).filter(([, to]) => to !== '').sort()]),
+        .map((k) => [
+          k,
+          Object.entries(m[k])
+            .filter(([, to]) => to !== '')
+            .sort(),
+        ]),
     );
   return cat(a) === cat(b) && maps(ma) === maps(mb);
 }
@@ -68,7 +79,11 @@ export function useHarmonizerVariable() {
     setLoadError(null);
     (async () => {
       try {
-        const result = await harmonizerService.getVariableComparison(surveyId, variableId, controller.signal);
+        const result = await harmonizerService.getVariableComparison(
+          surveyId,
+          variableId,
+          controller.signal,
+        );
         if (!active) return;
         adopt(result);
       } catch (err) {
@@ -114,7 +129,9 @@ export function useHarmonizerVariable() {
       .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
       .map((key) => ({
         key,
-        cells: data.editions.map((e) => e.values.filter((v) => !v.missing && codeKey(v.code) === key)),
+        cells: data.editions.map((e) =>
+          e.values.filter((v) => !v.missing && codeKey(v.code) === key),
+        ),
       }));
   }, [data]);
 
@@ -150,7 +167,10 @@ export function useHarmonizerVariable() {
       }
       return next;
     });
-    const proposed = Object.values(data.suggestion.valueMaps).reduce((n, m) => n + Object.keys(m).length, 0);
+    const proposed = Object.values(data.suggestion.valueMaps).reduce(
+      (n, m) => n + Object.keys(m).length,
+      0,
+    );
     setNotice(
       `Se cargó la propuesta: ${data.suggestion.categories.length} categorías y ${proposed} valores con su código común. Los valores sin propuesta quedan «sin recodificar» para que elijas. Nada se guarda hasta pulsar «Guardar recodificación».`,
     );
@@ -170,7 +190,9 @@ export function useHarmonizerVariable() {
         Object.fromEntries(
           Object.entries(prev).map(([id, m]) => [
             id,
-            Object.fromEntries(Object.entries(m).map(([from, to]) => [from, to === code ? '' : to])),
+            Object.fromEntries(
+              Object.entries(m).map(([from, to]) => [from, to === code ? '' : to]),
+            ),
           ]),
         ),
       );

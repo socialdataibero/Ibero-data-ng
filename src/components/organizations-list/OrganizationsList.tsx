@@ -4,7 +4,6 @@ import { useAuth } from '../../core/auth/useAuth';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
 import { Filters } from '../shared/filters/Filters';
-import { FiltersBar } from '../shared/filters/FiltersBar';
 import { OrganizationCard } from '../shared/organization-card/OrganizationCard';
 import { ORGANIZATION_FILTERS } from '../../data/organization-filters';
 import { CRUMBS, SORT_OPTIONS, useOrganizationsList, type SortOrder } from './useOrganizationsList';
@@ -65,13 +64,15 @@ export function OrganizationsList() {
 
           <div className="cards-section__bar">
             <div className="cards-section__actions">
-              <FiltersBar
-                sections={ORGANIZATION_FILTERS.sections}
-                active={activeFilters}
-                onOpen={() => setFiltersOpen(true)}
-                onRemove={(id) => setActiveFilters(activeFilters.filter((f) => f !== id))}
-                onClear={() => setActiveFilters([])}
-              />
+              <Button
+                type="button"
+                variant="secondary"
+                icon="pictogram-filter"
+                onClick={() => setFiltersOpen(true)}
+              >
+                Filtros
+                {activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+              </Button>
             </div>
 
             <div className="cards-section__sort">

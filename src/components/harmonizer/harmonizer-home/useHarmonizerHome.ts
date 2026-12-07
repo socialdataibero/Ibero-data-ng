@@ -183,8 +183,6 @@ export function useHarmonizerHome() {
   };
   const closeFilters = () => setFiltersOpen(false);
   const applyFilters = (ids: string[]) => updateFilters(filtersFromIds(ids));
-  const activeFilterIds = filterIdsFrom(filters);
-  const removeFilter = (id: string) => applyFilters(activeFilterIds.filter((f) => f !== id));
   const clearPanelFilters = () => {
     setDraftFilterIds([]);
     updateFilters({ org: [], status: [] });
@@ -294,8 +292,6 @@ export function useHarmonizerHome() {
     closeFilters,
     filterSections,
     activeFilterCount,
-    activeFilterIds,
-    removeFilter,
     draftFilterIds,
     setDraftFilterIds,
     applyFilters,

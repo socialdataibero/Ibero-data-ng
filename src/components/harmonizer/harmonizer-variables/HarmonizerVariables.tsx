@@ -9,7 +9,6 @@ import { AlertBanner } from '../../shared/alert-banner/AlertBanner';
 import { PopoverButton } from '../../shared/popover/Popover';
 import { OverflowMenu, type OverflowMenuItem } from '../../shared/overflow-menu/OverflowMenu';
 import { Filters } from '../../shared/filters/Filters';
-import { FiltersBar } from '../../shared/filters/FiltersBar';
 import { QuerySearch } from '../../shared/query-search/QuerySearch';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { NARROW_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
@@ -65,11 +64,10 @@ export function HarmonizerVariables() {
     openFilters,
     closeFilters,
     filterSections,
-    activeFilterIds,
+    activeFilterCount,
     draftFilterIds,
     setDraftFilterIds,
     applyFilters,
-    removeFilter,
     clearPanelFilters,
     results,
     pageItems,
@@ -225,13 +223,15 @@ export function HarmonizerVariables() {
                     </div>
                     <div className="cards-section__bar">
                       <div className="cards-section__actions">
-                        <FiltersBar
-                          sections={filterSections}
-                          active={activeFilterIds}
-                          onOpen={openFilters}
-                          onRemove={removeFilter}
-                          onClear={clearPanelFilters}
-                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          icon="pictogram-filter"
+                          onClick={openFilters}
+                        >
+                          Filtros
+                          {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                        </Button>
                       </div>
                       <div className="cards-section__sort">
                         <label htmlFor={sortId}>Ordenar por</label>

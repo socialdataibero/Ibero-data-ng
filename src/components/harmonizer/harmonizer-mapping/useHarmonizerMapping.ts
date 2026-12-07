@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Crumb } from '../../shared/page-header/PageHeader';
 import {
@@ -51,7 +59,11 @@ function confirmedType(choice: string, canonicals: CanonicalVariable[]): ValueTy
 }
 
 /** El tipo con que se precarga una fila: el confirmado de su canónica o, si no hay, el inferido. */
-function defaultType(choice: string, column: MappingColumn, canonicals: CanonicalVariable[]): ValueType {
+function defaultType(
+  choice: string,
+  column: MappingColumn,
+  canonicals: CanonicalVariable[],
+): ValueType {
   return confirmedType(choice, canonicals) ?? column.inferredType;
 }
 
@@ -67,7 +79,9 @@ function typeHint(row: ColumnRow, canonicals: CanonicalVariable[]): string {
   const differs = row.dataType !== row.column.inferredType;
   switch (typeStatus(row, canonicals)) {
     case 'confirmed':
-      return differs ? `Confirmado. Los valores de esta edición sugieren ${inferred}.` : 'Confirmado.';
+      return differs
+        ? `Confirmado. Los valores de esta edición sugieren ${inferred}.`
+        : 'Confirmado.';
     case 'suggested':
       return 'Sugerido por los valores. Se confirma al guardar.';
     case 'changed':
@@ -78,7 +92,14 @@ function typeHint(row: ColumnRow, canonicals: CanonicalVariable[]): string {
 }
 
 function parseMissingCodes(text: string): string[] {
-  return [...new Set(text.split(',').map((c) => c.trim()).filter((c) => c !== ''))];
+  return [
+    ...new Set(
+      text
+        .split(',')
+        .map((c) => c.trim())
+        .filter((c) => c !== ''),
+    ),
+  ];
 }
 
 /**
@@ -94,7 +115,10 @@ function isRowDirty(row: ColumnRow, canonicals: CanonicalVariable[]): boolean {
       : '';
   if (row.choice !== savedChoice) return true;
   if (row.role !== (column.role ?? '')) return true;
-  if (row.role === 'certainty' && parseMissingCodes(row.certaintyCodes).join('\n') !== column.certaintyCodes.join('\n'))
+  if (
+    row.role === 'certainty' &&
+    parseMissingCodes(row.certaintyCodes).join('\n') !== column.certaintyCodes.join('\n')
+  )
     return true;
   if (row.choice === '') return false;
   if (row.dataType !== confirmedType(row.choice, canonicals)) return true;
@@ -109,7 +133,9 @@ export const SUGGESTION_LABEL: Record<'history' | 'name' | 'description', string
 
 /** Fila recién cargada del servidor: lo guardado o la sugerencia, con su tipo por defecto. */
 function initialRow(column: MappingColumn, canonicals: CanonicalVariable[]): ColumnRow {
-  const choice = column.selectedCanonicalId ? `${CANONICAL_PREFIX}${column.selectedCanonicalId}` : '';
+  const choice = column.selectedCanonicalId
+    ? `${CANONICAL_PREFIX}${column.selectedCanonicalId}`
+    : '';
   return {
     column,
     choice,
@@ -133,14 +159,20 @@ const TYPE_FROM_CSV: Record<string, ValueType> = {
   decimal: 'decimal',
 };
 
-const TYPE_TO_CSV: Record<ValueType, string> = { text: 'texto', integer: 'entero', decimal: 'decimal' };
+const TYPE_TO_CSV: Record<ValueType, string> = {
+  text: 'texto',
+  integer: 'entero',
+  decimal: 'decimal',
+};
 
 function plural(n: number, one: string, many: string): string {
   return `${n.toLocaleString('es-MX')} ${n === 1 ? one : many}`;
 }
 
 function listSample(items: string[], max = 8): string {
-  return items.length <= max ? items.join(', ') : `${items.slice(0, max).join(', ')} y ${items.length - max} más`;
+  return items.length <= max
+    ? items.join(', ')
+    : `${items.slice(0, max).join(', ')} y ${items.length - max} más`;
 }
 
 /**
@@ -168,8 +200,11 @@ function assignByName(
   description = '',
 ): { row: ColumnRow } | { problem: 'invalid' | 'taken' } {
   const existing =
-    canonicals.find((cv) => cv.name === name) ?? canonicals.find((cv) => sameCanonicalName(cv.name, name));
-  const target = existing ? `${CANONICAL_PREFIX}${existing.id}` : `${NEW_OPTION}${name.toLowerCase()}`;
+    canonicals.find((cv) => cv.name === name) ??
+    canonicals.find((cv) => sameCanonicalName(cv.name, name));
+  const target = existing
+    ? `${CANONICAL_PREFIX}${existing.id}`
+    : `${NEW_OPTION}${name.toLowerCase()}`;
   if (!existing && canonicalNameProblem(name)) return { problem: 'invalid' };
   if (taken.has(target)) return { problem: 'taken' };
   taken.add(target);
@@ -194,7 +229,9 @@ export function useHarmonizerMapping() {
   const uploadSource = routeState?.source ?? null;
 
   const [dataset, setDataset] = useState<HarmonizerDataset | null>(null);
-  const access = useHarmonizerAccess({ surveyId: dataset?.id === datasetId ? dataset.surveyId : undefined });
+  const access = useHarmonizerAccess({
+    surveyId: dataset?.id === datasetId ? dataset.surveyId : undefined,
+  });
   const canEdit = dataset?.id === datasetId && access.canEdit;
   const [canonicalVariables, setCanonicalVariables] = useState<CanonicalVariable[]>([]);
   const [rows, setRows] = useState<ColumnRow[]>([]);
@@ -261,9 +298,8 @@ export function useHarmonizerMapping() {
 
   const mappedCount = useMemo(
     () =>
-      rows.filter(
-        (r) => r.choice !== '' && (r.choice !== NEW_OPTION || r.newName.trim() !== ''),
-      ).length,
+      rows.filter((r) => r.choice !== '' && (r.choice !== NEW_OPTION || r.newName.trim() !== ''))
+        .length,
     [rows],
   );
 
@@ -379,14 +415,18 @@ export function useHarmonizerMapping() {
       coverageLabel.trim() !== (dataset.coverage?.label ?? ''));
   const sourceChanged =
     !!dataset &&
-    (sourceDesign !== (dataset.design ?? '') || sourceUnit !== (dataset.unit ?? '') || coverageChanged);
+    (sourceDesign !== (dataset.design ?? '') ||
+      sourceUnit !== (dataset.unit ?? '') ||
+      coverageChanged);
   const isSample = dataset?.design === 'sample';
 
   const saveSource = useCallback(() => {
     if (!canEdit || !dataset || savingSource || !sourceDesign || !sourceUnit) return;
     const parts = [coverageLevel, coverageCode.trim(), coverageLabel.trim()];
     if (parts.some((p) => p !== '') && parts.some((p) => p === '')) {
-      setSourceError('Para el lugar que cubre la edición indica el nivel, la clave y el nombre, o deja los tres vacíos.');
+      setSourceError(
+        'Para el lugar que cubre la edición indica el nivel, la clave y el nombre, o deja los tres vacíos.',
+      );
       return;
     }
     setSavingSource(true);
@@ -402,14 +442,20 @@ export function useHarmonizerMapping() {
                 coverage:
                   coverageLevel === ''
                     ? null
-                    : { level: coverageLevel, code: coverageCode.trim(), label: coverageLabel.trim() },
+                    : {
+                        level: coverageLevel,
+                        code: coverageCode.trim(),
+                        label: coverageLabel.trim(),
+                      },
               }
             : {}),
         });
         setDataset(updated);
         if (updated.design === 'census') {
           // El servidor quitó los roles guardados: lo guardado y la pantalla quedan sin roles.
-          setRows((prev) => prev.map((row) => ({ ...row, role: '', column: { ...row.column, role: null } })));
+          setRows((prev) =>
+            prev.map((row) => ({ ...row, role: '', column: { ...row.column, role: null } })),
+          );
         }
         setSourceNotice(
           updated.design === 'sample' && dataset.design !== 'sample'
@@ -460,7 +506,9 @@ export function useHarmonizerMapping() {
 
   // Columnas sin mapear → la canónica con su mismo nombre (existente o nueva). Las demás no cambian.
   const mapAllByName = useCallback(() => {
-    const taken = new Set(rows.map((r) => rowTarget(r, canonicalVariables)).filter((t): t is string => t !== null));
+    const taken = new Set(
+      rows.map((r) => rowTarget(r, canonicalVariables)).filter((t): t is string => t !== null),
+    );
     const invalid: string[] = [];
     const clashing: string[] = [];
     let assigned = 0;
@@ -475,7 +523,9 @@ export function useHarmonizerMapping() {
       return result.row;
     });
     setRows(next);
-    const parts = [`Se asignaron ${plural(assigned, 'columna', 'columnas')} a la variable de su mismo nombre.`];
+    const parts = [
+      `Se asignaron ${plural(assigned, 'columna', 'columnas')} a la variable de su mismo nombre.`,
+    ];
     if (invalid.length > 0) {
       parts.push(
         `No se asignaron ${plural(invalid.length, 'columna', 'columnas')} cuyo nombre no sirve como variable (letras sin acento, números y _; empieza con letra): ${listSample(invalid)}.`,
@@ -496,7 +546,9 @@ export function useHarmonizerMapping() {
    * diccionario y los tipos sin confirmar toman el que sugiere el diccionario.
    */
   const completeWithCodebook = useCallback(() => {
-    const taken = new Set(rows.map((r) => rowTarget(r, canonicalVariables)).filter((t): t is string => t !== null));
+    const taken = new Set(
+      rows.map((r) => rowTarget(r, canonicalVariables)).filter((t): t is string => t !== null),
+    );
     let assigned = 0;
     let codes = 0;
     let types = 0;
@@ -506,7 +558,13 @@ export function useHarmonizerMapping() {
       if (!info) return original;
       let row = original;
       if (row.choice === '') {
-        const result = assignByName(row, row.column.name, canonicalVariables, taken, info.label ?? '');
+        const result = assignByName(
+          row,
+          row.column.name,
+          canonicalVariables,
+          taken,
+          info.label ?? '',
+        );
         if ('problem' in result) {
           skipped.push(row.column.name);
           return row;
@@ -522,7 +580,10 @@ export function useHarmonizerMapping() {
         row = { ...row, missingCodes: [...current, ...added].join(', ') };
         codes++;
       }
-      if (typeStatus(row, canonicalVariables) === 'suggested' && row.dataType !== info.suggestedType) {
+      if (
+        typeStatus(row, canonicalVariables) === 'suggested' &&
+        row.dataType !== info.suggestedType
+      ) {
         row = { ...row, dataType: info.suggestedType };
         types++;
       } else if (row !== original && confirmedType(row.choice, canonicalVariables) === null) {
@@ -535,7 +596,9 @@ export function useHarmonizerMapping() {
       `Con el diccionario se asignaron ${plural(assigned, 'columna', 'columnas')}, se agregaron códigos de «No especificado» en ${plural(codes, 'columna', 'columnas')} y se ajustó el tipo sugerido de ${plural(types, 'columna', 'columnas')}.`,
     ];
     if (skipped.length > 0) {
-      parts.push(`No se pudieron asignar: ${listSample(skipped)} (nombre no válido o variable ya usada).`);
+      parts.push(
+        `No se pudieron asignar: ${listSample(skipped)} (nombre no válido o variable ya usada).`,
+      );
     }
     parts.push('Revisa y pulsa «Guardar mapeo».');
     showBulk(parts.join(' '));
@@ -551,7 +614,9 @@ export function useHarmonizerMapping() {
         const saved = await harmonizerService.getSavedMapping(copySource);
         const byColumn = new Map(saved.columns.map((c) => [c.column, c]));
         const copiedTargets = new Set(
-          rows.filter((r) => byColumn.has(r.column.name)).map((r) => `${CANONICAL_PREFIX}${byColumn.get(r.column.name)!.canonicalId}`),
+          rows
+            .filter((r) => byColumn.has(r.column.name))
+            .map((r) => `${CANONICAL_PREFIX}${byColumn.get(r.column.name)!.canonicalId}`),
         );
         let copied = 0;
         const released: string[] = [];
@@ -569,26 +634,40 @@ export function useHarmonizerMapping() {
               dataType: defaultType(choice, row.column, canonicalVariables),
               // Los roles solo aplican si esta edición también es muestral.
               role: isSample ? (source.role ?? '') : '',
-              certaintyCodes: isSample && source.role === 'certainty' ? source.certaintyCodes.join(', ') : '',
+              certaintyCodes:
+                isSample && source.role === 'certainty' ? source.certaintyCodes.join(', ') : '',
             };
           }
           const target = rowTarget(row, canonicalVariables);
           if (target && copiedTargets.has(target)) {
             released.push(row.column.name);
-            return { ...row, choice: '', newName: '', newDescription: '', missingCodes: '', role: '' };
+            return {
+              ...row,
+              choice: '',
+              newName: '',
+              newDescription: '',
+              missingCodes: '',
+              role: '',
+            };
           }
           return row;
         });
         setRows(next);
-        const missing = saved.columns.filter((c) => !rows.some((r) => r.column.name === c.column)).map((c) => c.column);
+        const missing = saved.columns
+          .filter((c) => !rows.some((r) => r.column.name === c.column))
+          .map((c) => c.column);
         const parts = [
           `Se copió el mapeo de «${saved.dataset.name}» en ${plural(copied, 'columna', 'columnas')} con el mismo nombre.`,
         ];
         if (missing.length > 0) {
-          parts.push(`Esta edición no tiene ${plural(missing.length, 'columna', 'columnas')} de aquella: ${listSample(missing)}.`);
+          parts.push(
+            `Esta edición no tiene ${plural(missing.length, 'columna', 'columnas')} de aquella: ${listSample(missing)}.`,
+          );
         }
         if (released.length > 0) {
-          parts.push(`Se desmapearon ${listSample(released)} porque su variable ahora la usa otra columna.`);
+          parts.push(
+            `Se desmapearon ${listSample(released)} porque su variable ahora la usa otra columna.`,
+          );
         }
         parts.push('Revisa y pulsa «Guardar mapeo».');
         showBulk(parts.join(' '));
@@ -649,7 +728,9 @@ export function useHarmonizerMapping() {
           return;
         }
         const byColumn = new Map(data.map((r) => [(r[at('columna')] ?? '').trim(), r]));
-        const unknown = [...byColumn.keys()].filter((c) => c && !rows.some((row) => row.column.name === c));
+        const unknown = [...byColumn.keys()].filter(
+          (c) => c && !rows.some((row) => row.column.name === c),
+        );
         const badTypes: string[] = [];
         let changed = 0;
         const next = rows.map((row): ColumnRow => {
@@ -657,7 +738,15 @@ export function useHarmonizerMapping() {
           if (!record) return row;
           changed++;
           const name = (record[at('variable')] ?? '').trim();
-          if (!name) return { ...row, choice: '', newName: '', newDescription: '', missingCodes: '', role: '' };
+          if (!name)
+            return {
+              ...row,
+              choice: '',
+              newName: '',
+              newDescription: '',
+              missingCodes: '',
+              role: '',
+            };
           const existing =
             canonicalVariables.find((cv) => cv.name === name) ??
             canonicalVariables.find((cv) => sameCanonicalName(cv.name, name));
@@ -674,17 +763,24 @@ export function useHarmonizerMapping() {
             choice,
             newName: existing ? '' : name,
             newDescription: existing ? '' : (row.column.codebook?.label ?? ''),
-            missingCodes: at('no_especificado') >= 0 ? (record[at('no_especificado')] ?? '').trim() : row.missingCodes,
+            missingCodes:
+              at('no_especificado') >= 0
+                ? (record[at('no_especificado')] ?? '').trim()
+                : row.missingCodes,
             dataType,
           };
         });
         setRows(next);
         const parts = [`Se aplicó el CSV a ${plural(changed, 'columna', 'columnas')}.`];
         if (unknown.length > 0) {
-          parts.push(`Se ignoraron ${plural(unknown.length, 'columna', 'columnas')} que esta edición no tiene: ${listSample(unknown)}.`);
+          parts.push(
+            `Se ignoraron ${plural(unknown.length, 'columna', 'columnas')} que esta edición no tiene: ${listSample(unknown)}.`,
+          );
         }
         if (badTypes.length > 0) {
-          parts.push(`Tipo no reconocido (usa texto, entero o decimal) en: ${listSample(badTypes)}; se dejó el sugerido.`);
+          parts.push(
+            `Tipo no reconocido (usa texto, entero o decimal) en: ${listSample(badTypes)}; se dejó el sugerido.`,
+          );
         }
         parts.push('Revisa y pulsa «Guardar mapeo».');
         showBulk(parts.join(' '));
@@ -703,7 +799,11 @@ export function useHarmonizerMapping() {
     setCodebookError(null);
     void (async () => {
       try {
-        await harmonizerService.setDatasetCodebook(datasetId, codebookChoice || null, tableChoice || undefined);
+        await harmonizerService.setDatasetCodebook(
+          datasetId,
+          codebookChoice || null,
+          tableChoice || undefined,
+        );
         const info = await harmonizerService.getMapping(datasetId);
         setCanonicalVariables(info.canonicalVariables);
         setCodebook(info.codebook);
@@ -729,7 +829,15 @@ export function useHarmonizerMapping() {
         setAttachingCodebook(false);
       }
     })();
-  }, [canEdit, attachingCodebook, datasetId, codebookChoice, tableChoice, canonicalVariables, showBulk]);
+  }, [
+    canEdit,
+    attachingCodebook,
+    datasetId,
+    codebookChoice,
+    tableChoice,
+    canonicalVariables,
+    showBulk,
+  ]);
 
   const chooseCodebook = useCallback((id: string) => {
     setCodebookChoice(id);
@@ -825,10 +933,19 @@ export function useHarmonizerMapping() {
         return;
       }
       const noCodes = rows.find(
-        (row) => isSample && row.choice !== '' && row.role === 'certainty' && parseMissingCodes(row.certaintyCodes).length === 0,
+        (row) =>
+          isSample &&
+          row.choice !== '' &&
+          row.role === 'certainty' &&
+          parseMissingCodes(row.certaintyCodes).length === 0,
       );
       if (noCodes) {
-        setSaveError(harmonizerErrorText({ code: 'certainty_codes_required', params: { column: noCodes.column.name } }));
+        setSaveError(
+          harmonizerErrorText({
+            code: 'certainty_codes_required',
+            params: { column: noCodes.column.name },
+          }),
+        );
         return;
       }
 
@@ -841,11 +958,16 @@ export function useHarmonizerMapping() {
           choice: row.choice,
           newName: row.choice === NEW_OPTION ? row.newName.trim() : undefined,
           newDescription:
-            row.choice === NEW_OPTION && row.newDescription.trim() ? row.newDescription.trim() : undefined,
+            row.choice === NEW_OPTION && row.newDescription.trim()
+              ? row.newDescription.trim()
+              : undefined,
           dataType: row.dataType,
           missingCodes: parseMissingCodes(row.missingCodes),
           role: isSample ? row.role || null : undefined,
-          certaintyCodes: isSample && row.role === 'certainty' ? parseMissingCodes(row.certaintyCodes) : undefined,
+          certaintyCodes:
+            isSample && row.role === 'certainty'
+              ? parseMissingCodes(row.certaintyCodes)
+              : undefined,
         }));
 
       void (async () => {
@@ -859,7 +981,18 @@ export function useHarmonizerMapping() {
         }
       })();
     },
-    [canEdit, saving, datasetId, rows, canonicalVariables, isSample, navigate, harmonizedHref, visibleRows, dataset?.editVersion],
+    [
+      canEdit,
+      saving,
+      datasetId,
+      rows,
+      canonicalVariables,
+      isSample,
+      navigate,
+      harmonizedHref,
+      visibleRows,
+      dataset?.editVersion,
+    ],
   );
 
   const crumbs: Crumb[] = [

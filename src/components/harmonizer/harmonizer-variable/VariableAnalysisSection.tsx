@@ -16,12 +16,14 @@ import { useVariableAnalysis } from './useVariableAnalysis';
 const ROLE_HELP: Record<VariableRole, string> = {
   category: 'Grupos sin orden, como sexo o lengua. Se puede agrupar, filtrar y contar.',
   ordinal: 'Grupos con un orden natural, como nivel de escolaridad. Se ordenan según su secuencia.',
-  dichotomous: 'Dos respuestas, una marcada como «sí». Permite calcular proporciones («% que habla»).',
+  dichotomous:
+    'Dos respuestas, una marcada como «sí». Permite calcular proporciones («% que habla»).',
   geographic: 'Clave territorial, como entidad o municipio. Se agrupa y se puede mapear.',
   label: 'Nombre que acompaña a una clave, como el nombre del municipio. Solo se muestra.',
   temporal: 'Año o periodo. Sirve para comparar ediciones.',
   measure: 'Una cantidad, como edad o ingreso. Se puede sumar y promediar.',
-  socioeconomic_stratum: 'Clasificación socioeconómica (bajo, medio, alto). Se agrupa como categorías ordenadas.',
+  socioeconomic_stratum:
+    'Clasificación socioeconómica (bajo, medio, alto). Se agrupa como categorías ordenadas.',
   key: 'Identificador para unir tablas, como el folio de vivienda.',
   identifier: 'Folio de cada registro. Se excluye de los cálculos.',
   free_text: 'Respuesta abierta. No se grafica.',
@@ -68,9 +70,9 @@ export function VariableAnalysisSection(props: Props) {
         Uso en análisis
       </h2>
       <p className="text-color-secondary">
-        Qué tipo de variable es y a quién se le preguntó. Las plantillas de análisis lo usan para ofrecer
-        solo las variables que sirven en cada cálculo. Vale para todas las ediciones; el factor de
-        expansión, el estrato y la UPM se marcan en el mapeo de cada edición.
+        Qué tipo de variable es y a quién se le preguntó. Las plantillas de análisis lo usan para
+        ofrecer solo las variables que sirven en cada cálculo. Vale para todas las ediciones; el
+        factor de expansión, el estrato y la UPM se marcan en el mapeo de cada edición.
       </p>
 
       <div className="c-harmonizer-variable__fields">
@@ -92,9 +94,14 @@ export function VariableAnalysisSection(props: Props) {
           {form.role !== '' ? <p className="form-help">{ROLE_HELP[form.role]}</p> : null}
           {suggestedRole && suggestedRole !== form.role ? (
             <p className="form-help">
-              Sugerencia, según el diccionario o los datos: <strong>{VARIABLE_ROLE_LABEL[suggestedRole]}</strong>.{' '}
+              Sugerencia, según el diccionario o los datos:{' '}
+              <strong>{VARIABLE_ROLE_LABEL[suggestedRole]}</strong>.{' '}
               {canEdit ? (
-                <button type="button" className="hyperlink" onClick={() => set('role', suggestedRole)}>
+                <button
+                  type="button"
+                  className="hyperlink"
+                  onClick={() => set('role', suggestedRole)}
+                >
                   Usar la sugerencia
                 </button>
               ) : null}
@@ -114,8 +121,8 @@ export function VariableAnalysisSection(props: Props) {
               onChange={(e) => set('universe', e.target.value)}
             />
             <p className="form-help">
-              Una celda vacía es alguien a quien no se le hizo la pregunta: queda fuera de los cálculos de
-              esta variable.
+              Una celda vacía es alguien a quien no se le hizo la pregunta: queda fuera de los
+              cálculos de esta variable.
             </p>
           </div>
         ) : null}
@@ -131,7 +138,8 @@ export function VariableAnalysisSection(props: Props) {
                 onChange={(e) => set('universeVariable', e.target.value)}
               >
                 <option value="">— toda la población a la que se le preguntó —</option>
-                {form.universeVariable !== '' && !numericVariables.some((v) => v.name === form.universeVariable) ? (
+                {form.universeVariable !== '' &&
+                !numericVariables.some((v) => v.name === form.universeVariable) ? (
                   <option value={form.universeVariable}>{form.universeVariable}</option>
                 ) : null}
                 {numericVariables.map((v) => (
@@ -155,10 +163,10 @@ export function VariableAnalysisSection(props: Props) {
               ) : null}
             </div>
             <p className="form-help">
-              Limita el universo con otra variable numérica de la encuesta, por ejemplo la escolaridad
-              sólo para EDAD de 15 y más. Quien no cumple, o no tiene ese dato (edad no especificada),
-              queda fuera de los cálculos y, al partir resultados, en «no aplica». Sólo se ofrecen
-              variables con tipo confirmado como número.
+              Limita el universo con otra variable numérica de la encuesta, por ejemplo la
+              escolaridad sólo para EDAD de 15 y más. Quien no cumple, o no tiene ese dato (edad no
+              especificada), queda fuera de los cálculos y, al partir resultados, en «no aplica».
+              Sólo se ofrecen variables con tipo confirmado como número.
             </p>
           </div>
         ) : null}
@@ -174,7 +182,9 @@ export function VariableAnalysisSection(props: Props) {
             >
               <option value="">— elige un código —</option>
               {form.positiveValue !== '' && !knownCodes.includes(form.positiveValue) ? (
-                <option value={form.positiveValue}>{form.positiveValue} (ya no está en los datos)</option>
+                <option value={form.positiveValue}>
+                  {form.positiveValue} (ya no está en los datos)
+                </option>
               ) : null}
               {knownCodes.map((code) => {
                 const label = codeLabel(code);
@@ -187,8 +197,8 @@ export function VariableAnalysisSection(props: Props) {
               })}
             </select>
             <p className="form-help">
-              Los códigos del catálogo de la variable o, si no tiene, los que aparecen en sus ediciones ya
-              recodificados.
+              Los códigos del catálogo de la variable o, si no tiene, los que aparecen en sus
+              ediciones ya recodificados.
             </p>
           </div>
         ) : null}
@@ -244,7 +254,9 @@ export function VariableAnalysisSection(props: Props) {
               disabled={disabled}
               onChange={(e) => set('splits', e.target.checked)}
             />
-            <label htmlFor="analysis-splits">Se puede usar para partir un resultado (desagregar)</label>
+            <label htmlFor="analysis-splits">
+              Se puede usar para partir un resultado (desagregar)
+            </label>
           </div>
           {form.splits ? (
             <>
@@ -256,11 +268,15 @@ export function VariableAnalysisSection(props: Props) {
                   disabled={disabled}
                   onChange={(e) => set('summable', e.target.checked)}
                 />
-                <label htmlFor="analysis-summable">Sus grupos suman el total (se puede mostrar «Todos»)</label>
+                <label htmlFor="analysis-summable">
+                  Sus grupos suman el total (se puede mostrar «Todos»)
+                </label>
               </div>
               <div className="c-harmonizer-variable__fields">
                 <div className="c-harmonizer-variable__field">
-                  <label htmlFor="analysis-not-applicable">Nombre de la celda vacía (opcional)</label>
+                  <label htmlFor="analysis-not-applicable">
+                    Nombre de la celda vacía (opcional)
+                  </label>
                   <input
                     id="analysis-not-applicable"
                     type="text"
@@ -272,7 +288,9 @@ export function VariableAnalysisSection(props: Props) {
                 </div>
                 {form.role === 'geographic' ? (
                   <div className="c-harmonizer-variable__field">
-                    <label htmlFor="analysis-max-level">Nivel más detallado con representatividad (opcional)</label>
+                    <label htmlFor="analysis-max-level">
+                      Nivel más detallado con representatividad (opcional)
+                    </label>
                     <select
                       id="analysis-max-level"
                       value={form.maxLevel}
@@ -293,8 +311,8 @@ export function VariableAnalysisSection(props: Props) {
               {form.role === 'measure' ? (
                 <>
                   <p className="text-color-secondary">
-                    Grupos en los que se corta la cantidad, de menor a mayor y sin encimarse. Deja vacío el
-                    «hasta» del último para que quede abierto («65 años y más»).
+                    Grupos en los que se corta la cantidad, de menor a mayor y sin encimarse. Deja
+                    vacío el «hasta» del último para que quede abierto («65 años y más»).
                   </p>
                   {form.cuts.length > 0 ? (
                     <TableScroll label="Cortes para partir resultados">
@@ -368,7 +386,13 @@ export function VariableAnalysisSection(props: Props) {
                     </TableScroll>
                   ) : null}
                   <div className="c-harmonizer-variable__actions">
-                    <Button type="button" variant="secondary" size="small" onClick={addCut} disabled={disabled}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="small"
+                      onClick={addCut}
+                      disabled={disabled}
+                    >
                       Agregar grupo
                     </Button>
                   </div>

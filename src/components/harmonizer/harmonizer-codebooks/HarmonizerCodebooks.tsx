@@ -5,10 +5,7 @@ import { PageHeader } from '../../shared/page-header/PageHeader';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { HarmonizerCodebooksSkeleton } from './HarmonizerCodebooksSkeleton';
 import { useHarmonizerCodebooks } from './useHarmonizerCodebooks';
-import {
-  VALUE_TYPE_LABEL,
-  type CodebookCategory,
-} from '../../../core/models/harmonizer.model';
+import { VALUE_TYPE_LABEL, type CodebookCategory } from '../../../core/models/harmonizer.model';
 import './harmonizer-codebooks.css';
 
 const KIND_LABEL: Record<CodebookCategory['kind'], string> = {
@@ -26,7 +23,9 @@ function CategoryList({ categories }: { categories: CodebookCategory[] }) {
       {categories.map((c, i) => (
         <li key={`${c.code}-${i}`}>
           {c.code ? <code>{c.code}</code> : null} {c.label}
-          {KIND_LABEL[c.kind] ? <span className="text-color-secondary"> ({KIND_LABEL[c.kind]})</span> : null}
+          {KIND_LABEL[c.kind] ? (
+            <span className="text-color-secondary"> ({KIND_LABEL[c.kind]})</span>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -97,15 +96,19 @@ export function HarmonizerCodebooks() {
         ) : data ? (
           <>
             {canEdit ? (
-              <section className="c-harmonizer-codebooks__panel" aria-labelledby="codebook-upload-title">
+              <section
+                className="c-harmonizer-codebooks__panel"
+                aria-labelledby="codebook-upload-title"
+              >
                 <h2 id="codebook-upload-title" className="c-harmonizer-codebooks__title">
                   Subir un diccionario
                 </h2>
                 <p className="text-color-secondary">
-                  Acepta el <strong>descriptor del INEGI</strong> tal como se descarga (.xls o .xlsx, una
-                  hoja por tabla: VIVIENDAS, PERSONAS…) o la <strong>plantilla CSV</strong> de la
-                  plataforma, para otras encuestas o para descriptores que solo existen en PDF. Después,
-                  en el mapeo de cada edición elige el diccionario que le corresponde.
+                  Acepta el <strong>descriptor del INEGI</strong> tal como se descarga (.xls o
+                  .xlsx, una hoja por tabla: VIVIENDAS, PERSONAS…) o la{' '}
+                  <strong>plantilla CSV</strong> de la plataforma, para otras encuestas o para
+                  descriptores que solo existen en PDF. Después, en el mapeo de cada edición elige
+                  el diccionario que le corresponde.
                 </p>
                 <form className="c-harmonizer-codebooks__form" onSubmit={submit} noValidate>
                   <div className="c-harmonizer-codebooks__field">
@@ -121,7 +124,11 @@ export function HarmonizerCodebooks() {
                       aria-describedby={fieldErrors.name ? 'codebook-name-error' : undefined}
                     />
                     {fieldErrors.name ? (
-                      <p id="codebook-name-error" className="c-harmonizer-codebooks__error" role="alert">
+                      <p
+                        id="codebook-name-error"
+                        className="c-harmonizer-codebooks__error"
+                        role="alert"
+                      >
                         {fieldErrors.name}
                       </p>
                     ) : null}
@@ -136,10 +143,16 @@ export function HarmonizerCodebooks() {
                       onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
                       aria-required="true"
                       aria-invalid={!!fieldErrors.file}
-                      aria-describedby={fieldErrors.file ? 'codebook-file-error' : 'codebook-file-help'}
+                      aria-describedby={
+                        fieldErrors.file ? 'codebook-file-error' : 'codebook-file-help'
+                      }
                     />
                     {fieldErrors.file ? (
-                      <p id="codebook-file-error" className="c-harmonizer-codebooks__error" role="alert">
+                      <p
+                        id="codebook-file-error"
+                        className="c-harmonizer-codebooks__error"
+                        role="alert"
+                      >
                         {fieldErrors.file}
                       </p>
                     ) : (
@@ -163,9 +176,9 @@ export function HarmonizerCodebooks() {
                   </div>
                 </form>
                 <p className="form-help">
-                  Plantilla: una fila por variable o por categoría. La primera fila de cada variable lleva
-                  su descripción y su <code>tipo</code> (texto, entero o decimal); cada fila con{' '}
-                  <code>codigo</code> y <code>etiqueta</code> agrega una categoría, y{' '}
+                  Plantilla: una fila por variable o por categoría. La primera fila de cada variable
+                  lleva su descripción y su <code>tipo</code> (texto, entero o decimal); cada fila
+                  con <code>codigo</code> y <code>etiqueta</code> agrega una categoría, y{' '}
                   <code>faltante = sí</code> la marca como «No especificado». <code>tabla</code> es
                   opcional y separa archivos distintos (viviendas, personas).
                 </p>
@@ -231,7 +244,10 @@ export function HarmonizerCodebooks() {
                             <ul className="c-harmonizer-codebooks__list">
                               {codebook.datasets.map((d) => (
                                 <li key={d.id}>
-                                  <Link to={`/harmonizer/datasets/${d.id}/${canEdit ? 'mapping' : 'harmonized'}`} className="hyperlink">
+                                  <Link
+                                    to={`/harmonizer/datasets/${d.id}/${canEdit ? 'mapping' : 'harmonized'}`}
+                                    className="hyperlink"
+                                  >
                                     {d.name}
                                   </Link>{' '}
                                   <span className="text-color-secondary">
@@ -244,7 +260,10 @@ export function HarmonizerCodebooks() {
                           )}
                         </td>
                         <td>
-                          <nav className="c-harmonizer-codebooks__actions" aria-label={`Acciones de ${codebook.name}`}>
+                          <nav
+                            className="c-harmonizer-codebooks__actions"
+                            aria-label={`Acciones de ${codebook.name}`}
+                          >
                             <button
                               type="button"
                               className="hyperlink"

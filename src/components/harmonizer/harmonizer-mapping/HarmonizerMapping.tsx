@@ -110,7 +110,8 @@ export function HarmonizerMapping() {
 
   const chosenCodebook = codebooks.find((c) => c.id === codebookChoice);
   const codebookChanged =
-    codebookChoice !== (codebook?.id ?? '') || (codebookChoice !== '' && tableChoice !== (codebook?.table ?? ''));
+    codebookChoice !== (codebook?.id ?? '') ||
+    (codebookChoice !== '' && tableChoice !== (codebook?.table ?? ''));
   const filtering = filter.trim() !== '' || onlyUnmapped;
   const tableColumns = isSample ? 6 : 5;
 
@@ -160,23 +161,23 @@ export function HarmonizerMapping() {
             <p className="text-color-secondary">
               En <em>No especificado</em> escribe, separados por comas, los códigos que en esta
               edición significan «no especificado» (ej. <code>9, 99</code>). En la vista armonizada
-              y en las descargas esos valores y las celdas vacías salen como valor faltante (nulo
-              en Parquet). El cero y cualquier otro valor se conservan.
+              y en las descargas esos valores y las celdas vacías salen como valor faltante (nulo en
+              Parquet). El cero y cualquier otro valor se conservan.
             </p>
             <p className="text-color-secondary">
               En <em>Tipo</em> elige cómo se guarda la variable al descargar el Parquet o usarlo en
               un conjunto de datos: <em>Entero</em> o <em>Decimal</em> permiten sumar, promediar,
-              multiplicar por el factor de expansión y filtrar con «mayor que»; <em>Texto</em> conserva el valor
-              tal cual (útil para claves como <code>01</code>). Viene sugerido según los valores de
-              esta edición; al guardar queda confirmado para la variable en todas las ediciones. Si
-              algún valor no es número, el guardado lo indica para que lo marques como no
-              especificado o elijas Texto.
+              multiplicar por el factor de expansión y filtrar con «mayor que»; <em>Texto</em>{' '}
+              conserva el valor tal cual (útil para claves como <code>01</code>). Viene sugerido
+              según los valores de esta edición; al guardar queda confirmado para la variable en
+              todas las ediciones. Si algún valor no es número, el guardado lo indica para que lo
+              marques como no especificado o elijas Texto.
             </p>
             {isSample ? (
               <p className="text-color-secondary">
                 Esta fuente es <em>muestral</em>: en <em>Rol muestral</em> marca la columna del{' '}
-                <em>factor de expansión</em> (obligatorio) y, si existen, la del <em>estrato</em> y la
-                de la <em>UPM</em> (unidad primaria de muestreo). Cada rol va en una sola columna
+                <em>factor de expansión</em> (obligatorio) y, si existen, la del <em>estrato</em> y
+                la de la <em>UPM</em> (unidad primaria de muestreo). Cada rol va en una sola columna
                 mapeada.
               </p>
             ) : null}
@@ -250,10 +251,14 @@ export function HarmonizerMapping() {
                 </StatusBadge>
               ) : null}
               {dataset?.design ? (
-                <StatusBadge variant="neutral">Diseño: {SOURCE_DESIGN_LABEL[dataset.design]}</StatusBadge>
+                <StatusBadge variant="neutral">
+                  Diseño: {SOURCE_DESIGN_LABEL[dataset.design]}
+                </StatusBadge>
               ) : null}
               {dataset?.unit ? (
-                <StatusBadge variant="neutral">Unidad: {ANALYSIS_UNIT_LABEL[dataset.unit]}</StatusBadge>
+                <StatusBadge variant="neutral">
+                  Unidad: {ANALYSIS_UNIT_LABEL[dataset.unit]}
+                </StatusBadge>
               ) : null}
             </div>
 
@@ -311,8 +316,9 @@ export function HarmonizerMapping() {
                 </div>
               </div>
               <p className="text-color-secondary c-harmonizer-mapping__tools-help">
-                <em>Lugar que cubre la edición</em> (opcional): lo que abarca el archivo completo, para la fila
-                del total de un análisis. Por ejemplo: entidad, clave <code>01</code>, «Aguascalientes».
+                <em>Lugar que cubre la edición</em> (opcional): lo que abarca el archivo completo,
+                para la fila del total de un análisis. Por ejemplo: entidad, clave <code>01</code>,
+                «Aguascalientes».
               </p>
               <div className="c-harmonizer-mapping__tools-row">
                 <div className="c-harmonizer-mapping__tool">
@@ -377,16 +383,22 @@ export function HarmonizerMapping() {
               ) : null}
             </section>
 
-            <section className="c-harmonizer-mapping__tools" aria-labelledby="mapping-codebook-title">
+            <section
+              className="c-harmonizer-mapping__tools"
+              aria-labelledby="mapping-codebook-title"
+            >
               <h2 id="mapping-codebook-title" className="c-harmonizer-mapping__tools-title">
                 Diccionario de variables
               </h2>
               <p className="text-color-secondary c-harmonizer-mapping__tools-help">
-                Un diccionario (descriptor del INEGI o plantilla CSV) dice qué significa cada columna y
-                cada código. Con él se muestran las etiquetas junto a los valores y se puede completar el
-                mapeo de todas las columnas de una vez.{' '}
+                Un diccionario (descriptor del INEGI o plantilla CSV) dice qué significa cada
+                columna y cada código. Con él se muestran las etiquetas junto a los valores y se
+                puede completar el mapeo de todas las columnas de una vez.{' '}
                 {dataset ? (
-                  <Link to={`/harmonizer/surveys/${dataset.surveyId}/codebooks`} className="hyperlink">
+                  <Link
+                    to={`/harmonizer/surveys/${dataset.surveyId}/codebooks`}
+                    className="hyperlink"
+                  >
                     {canEdit ? 'Subir o ver diccionarios' : 'Ver diccionarios'}
                   </Link>
                 ) : null}
@@ -436,7 +448,11 @@ export function HarmonizerMapping() {
                     onClick={applyCodebook}
                     disabled={!canEdit || attachingCodebook || !codebookChanged}
                   >
-                    {attachingCodebook ? 'Aplicando…' : codebookChoice ? 'Usar este diccionario' : 'Quitar diccionario'}
+                    {attachingCodebook
+                      ? 'Aplicando…'
+                      : codebookChoice
+                        ? 'Usar este diccionario'
+                        : 'Quitar diccionario'}
                   </Button>
                 </div>
               )}
@@ -466,7 +482,12 @@ export function HarmonizerMapping() {
                 </h2>
                 <div className="c-harmonizer-mapping__tools-row">
                   {codebook ? (
-                    <Button type="button" variant="primary" size="small" onClick={completeWithCodebook}>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="small"
+                      onClick={completeWithCodebook}
+                    >
                       Completar con el diccionario
                     </Button>
                   ) : null}
@@ -481,7 +502,11 @@ export function HarmonizerMapping() {
                   <div className="c-harmonizer-mapping__tools-row">
                     <div className="c-harmonizer-mapping__tool">
                       <label htmlFor="mapping-copy">Copiar el mapeo guardado de</label>
-                      <select id="mapping-copy" value={copySource} onChange={(e) => setCopySource(e.target.value)}>
+                      <select
+                        id="mapping-copy"
+                        value={copySource}
+                        onChange={(e) => setCopySource(e.target.value)}
+                      >
                         <option value="">— elige una edición —</option>
                         {otherEditions.map((e) => (
                           <option key={e.id} value={e.id} disabled={e.mappedColumns === 0}>
@@ -517,9 +542,9 @@ export function HarmonizerMapping() {
                   </label>
                 </div>
                 <p className="form-help c-harmonizer-mapping__tools-help">
-                  El CSV tiene las columnas <code>columna, variable, tipo, no_especificado</code>: exporta
-                  el mapeo, edítalo en una hoja de cálculo y vuelve a importarlo. Ninguna de estas
-                  acciones guarda: revisa la tabla y pulsa «Guardar mapeo».
+                  El CSV tiene las columnas <code>columna, variable, tipo, no_especificado</code>:
+                  exporta el mapeo, edítalo en una hoja de cálculo y vuelve a importarlo. Ninguna de
+                  estas acciones guarda: revisa la tabla y pulsa «Guardar mapeo».
                 </p>
                 {bulkNotice ? (
                   <p className="c-harmonizer-mapping__bulk-notice" role="status">
@@ -554,7 +579,10 @@ export function HarmonizerMapping() {
                 />
                 <label htmlFor="mapping-only-unmapped">Solo sin mapear</label>
               </div>
-              <p className="text-color-secondary c-harmonizer-mapping__filter-count" aria-live="polite">
+              <p
+                className="text-color-secondary c-harmonizer-mapping__filter-count"
+                aria-live="polite"
+              >
                 {filtering
                   ? `Mostrando ${visibleRows.length.toLocaleString('es-MX')} de ${rows.length.toLocaleString('es-MX')} columnas`
                   : `${rows.length.toLocaleString('es-MX')} columnas`}
@@ -585,7 +613,9 @@ export function HarmonizerMapping() {
                     {visibleRows.map(({ row, index }, position) => {
                       const section = row.column.codebook?.section ?? null;
                       const previousSection =
-                        position > 0 ? (visibleRows[position - 1].row.column.codebook?.section ?? null) : null;
+                        position > 0
+                          ? (visibleRows[position - 1].row.column.codebook?.section ?? null)
+                          : null;
                       const startsSection =
                         codebook !== null &&
                         section !== null &&
@@ -617,7 +647,10 @@ export function HarmonizerMapping() {
                             </td>
                             <td>
                               <div className="c-harmonizer-mapping__field">
-                                <label className="a11y-sr-only" htmlFor={`choice-${row.column.name}`}>
+                                <label
+                                  className="a11y-sr-only"
+                                  htmlFor={`choice-${row.column.name}`}
+                                >
                                   Variable canónica para {row.column.name}
                                 </label>
                                 <select
@@ -652,10 +685,18 @@ export function HarmonizerMapping() {
                                       name={`new-${row.column.name}`}
                                       placeholder="nombre canónico (ej. edad)"
                                       aria-invalid={rowErrors.has(index)}
-                                      aria-describedby={rowErrors.has(index) ? `new-${row.column.name}-error` : undefined}
+                                      aria-describedby={
+                                        rowErrors.has(index)
+                                          ? `new-${row.column.name}-error`
+                                          : undefined
+                                      }
                                     />
                                     {rowErrors.has(index) ? (
-                                      <p id={`new-${row.column.name}-error`} className="c-harmonizer-mapping__error" role="alert">
+                                      <p
+                                        id={`new-${row.column.name}-error`}
+                                        className="c-harmonizer-mapping__error"
+                                        role="alert"
+                                      >
                                         {rowErrors.get(index)}
                                       </p>
                                     ) : (
@@ -678,7 +719,9 @@ export function HarmonizerMapping() {
                                   onChange={(e) => setDataType(index, e.target.value as ValueType)}
                                   name={`type-${row.column.name}`}
                                   disabled={!canEdit || row.choice === ''}
-                                  aria-describedby={row.choice === '' ? undefined : `type-${row.column.name}-hint`}
+                                  aria-describedby={
+                                    row.choice === '' ? undefined : `type-${row.column.name}-hint`
+                                  }
                                 >
                                   {(Object.keys(valueTypeLabel) as ValueType[]).map((type) => (
                                     <option key={type} value={type}>
@@ -697,7 +740,10 @@ export function HarmonizerMapping() {
                               </div>
                             </td>
                             <td>
-                              <label className="a11y-sr-only" htmlFor={`missing-${row.column.name}`}>
+                              <label
+                                className="a11y-sr-only"
+                                htmlFor={`missing-${row.column.name}`}
+                              >
                                 Códigos de no especificado para {row.column.name}
                               </label>
                               <input
@@ -709,11 +755,16 @@ export function HarmonizerMapping() {
                                 placeholder="ej. 9, 99"
                                 disabled={!canEdit || row.choice === ''}
                                 aria-describedby={
-                                  row.column.codebook?.missingCodes.length ? `missing-${row.column.name}-hint` : undefined
+                                  row.column.codebook?.missingCodes.length
+                                    ? `missing-${row.column.name}-hint`
+                                    : undefined
                                 }
                               />
                               {row.column.codebook?.missingCodes.length ? (
-                                <p id={`missing-${row.column.name}-hint`} className="form-help c-harmonizer-mapping__type-hint">
+                                <p
+                                  id={`missing-${row.column.name}-hint`}
+                                  className="form-help c-harmonizer-mapping__type-hint"
+                                >
                                   Diccionario: {row.column.codebook.missingCodes.join(', ')}
                                 </p>
                               ) : null}
@@ -721,26 +772,36 @@ export function HarmonizerMapping() {
                             {isSample ? (
                               <td>
                                 <div className="c-harmonizer-mapping__field c-harmonizer-mapping__field--role">
-                                  <label className="a11y-sr-only" htmlFor={`role-${row.column.name}`}>
+                                  <label
+                                    className="a11y-sr-only"
+                                    htmlFor={`role-${row.column.name}`}
+                                  >
                                     Rol muestral de {row.column.name}
                                   </label>
                                   <select
                                     id={`role-${row.column.name}`}
                                     value={row.role}
-                                    onChange={(e) => setRole(index, e.target.value as SourceRole | '')}
+                                    onChange={(e) =>
+                                      setRole(index, e.target.value as SourceRole | '')
+                                    }
                                     name={`role-${row.column.name}`}
                                     disabled={!canEdit || row.choice === ''}
                                   >
                                     <option value="">Ninguno</option>
-                                    {(Object.keys(SOURCE_ROLE_LABEL) as SourceRole[]).map((role) => (
-                                      <option key={role} value={role}>
-                                        {SOURCE_ROLE_LABEL[role]}
-                                      </option>
-                                    ))}
+                                    {(Object.keys(SOURCE_ROLE_LABEL) as SourceRole[]).map(
+                                      (role) => (
+                                        <option key={role} value={role}>
+                                          {SOURCE_ROLE_LABEL[role]}
+                                        </option>
+                                      ),
+                                    )}
                                   </select>
                                   {row.role === 'certainty' ? (
                                     <>
-                                      <label className="form-label" htmlFor={`certainty-${row.column.name}`}>
+                                      <label
+                                        className="form-label"
+                                        htmlFor={`certainty-${row.column.name}`}
+                                      >
                                         Códigos de enumeración completa
                                       </label>
                                       <input
@@ -753,8 +814,12 @@ export function HarmonizerMapping() {
                                         disabled={!canEdit}
                                         aria-describedby={`certainty-${row.column.name}-hint`}
                                       />
-                                      <p id={`certainty-${row.column.name}-hint`} className="form-help c-harmonizer-mapping__type-hint">
-                                        Como vienen en el archivo. Los estratos con estos códigos, o con todos sus factores en 1, no tienen error de muestreo.
+                                      <p
+                                        id={`certainty-${row.column.name}-hint`}
+                                        className="form-help c-harmonizer-mapping__type-hint"
+                                      >
+                                        Como vienen en el archivo. Los estratos con estos códigos, o
+                                        con todos sus factores en 1, no tienen error de muestreo.
                                       </p>
                                     </>
                                   ) : null}
@@ -765,7 +830,9 @@ export function HarmonizerMapping() {
                               {row.column.suggestionSource ? (
                                 <StatusBadge
                                   variant={
-                                    row.column.suggestionSource === 'history' ? 'success' : 'neutral'
+                                    row.column.suggestionSource === 'history'
+                                      ? 'success'
+                                      : 'neutral'
                                   }
                                 >
                                   {suggestionLabel[row.column.suggestionSource]}:{' '}
@@ -832,7 +899,8 @@ function valueLabel(categories: CodebookCategory[], value: string): string | nul
   const key = (v: string) => (/^\d+$/.test(v) ? v.replace(/^0+(?=\d)/, '') : v);
   return (
     categories.find(
-      (c) => (c.kind === 'value' || c.kind === 'missing') && c.code !== '' && key(c.code) === key(value),
+      (c) =>
+        (c.kind === 'value' || c.kind === 'missing') && c.code !== '' && key(c.code) === key(value),
     )?.label ?? null
   );
 }

@@ -4,7 +4,6 @@ import { useDatasetCreateOrganization } from '../dataset-create-organization/use
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
 import { Filters } from '../shared/filters/Filters';
-import { FiltersBar } from '../shared/filters/FiltersBar';
 import { HorizontalCard } from '../shared/horizontal-card/HorizontalCard';
 import { DATASET_FILTERS } from '../../data/dataset-filters';
 import { CRUMBS, SORT_OPTIONS, useDatasetsList, type SortOrder } from './useDatasetsList';
@@ -65,13 +64,15 @@ export function DatasetsList() {
 
           <div className="cards-section__bar">
             <div className="cards-section__actions">
-              <FiltersBar
-                sections={DATASET_FILTERS.sections}
-                active={activeFilters}
-                onOpen={() => setFiltersOpen(true)}
-                onRemove={(id) => setActiveFilters(activeFilters.filter((f) => f !== id))}
-                onClear={() => setActiveFilters([])}
-              />
+              <Button
+                type="button"
+                variant="secondary"
+                icon="pictogram-filter"
+                onClick={() => setFiltersOpen(true)}
+              >
+                Filtros
+                {activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+              </Button>
             </div>
 
             <div className="cards-section__sort">
