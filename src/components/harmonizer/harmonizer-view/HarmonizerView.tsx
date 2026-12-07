@@ -1,20 +1,57 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
-import { StatusBadge } from '../../shared/status-badge/StatusBadge';
 import { Paginator } from '../../shared/paginator/Paginator';
+import { OverflowMenu } from '../../shared/overflow-menu/OverflowMenu';
+import { PopoverButton } from '../../shared/popover/Popover';
+import { isLastVisible } from '../../../core/utils/variable-selection';
 import { HarmonizerViewContentSkeleton } from './HarmonizerViewSkeleton';
 import { PAGE_SIZES, SURVEY_ORIGIN_COLUMNS, useHarmonizerView } from './useHarmonizerView';
+import { VariablePicker, differencesLabel } from './VariablePicker';
 import './harmonizer-view.css';
 
 const formatCount = (n: number) => n.toLocaleString('es-MX');
 
+/**
+ * Las columnas de origen (Edición, Año, Fila) quedan fijas a la izquierda al desplazar la
+ * tabla: cada una se corre lo que miden las anteriores. En pantallas angostas solo Edición
+ * (`--secondary` deja de ser fija en el CSS).
+ */
 function originClass(index: number, originCount: number): string | undefined {
   if (index >= originCount) return undefined;
-  return index === originCount - 1
-    ? 'c-harmonizer-view__origin c-harmonizer-view__origin-end'
-    : 'c-harmonizer-view__origin';
+  return [
+    'c-harmonizer-view__origin',
+    'c-harmonizer-view__sticky',
+    index > 0 ? 'c-harmonizer-view__sticky--secondary' : '',
+    index === originCount - 1 ? 'c-harmonizer-view__origin-end' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Dónde empieza cada columna de origen: la suma de los anchos de las anteriores. */
+function useStickyOffsets(count: number) {
+  const cells = useRef<(HTMLTableCellElement | null)[]>([]);
+  const [offsets, setOffsets] = useState<number[]>([]);
+  useLayoutEffect(() => {
+    if (count === 0) return undefined;
+    const measure = () => {
+      let left = 0;
+      const next = cells.current.slice(0, count).map((cell) => {
+        const at = left;
+        left += cell?.getBoundingClientRect().width ?? 0;
+        return at;
+      });
+      setOffsets((prev) => (prev.join() === next.join() ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const cell of cells.current.slice(0, count)) if (cell) observer.observe(cell);
+    return () => observer.disconnect();
+  });
+  return { cells, offsets };
 }
 
 export function HarmonizerView() {
@@ -42,8 +79,7 @@ export function HarmonizerView() {
     pageSize,
     setPageSize,
     title,
-    isSelected,
-    toggleVariable,
+    selection,
     download,
     attachOpen,
     attachQuery,
@@ -62,9 +98,11 @@ export function HarmonizerView() {
     listHref,
   } = useHarmonizerView();
 
-  const selectedCount = surveyView?.selectedCount ?? datasetView?.selectedCount ?? 0;
-  const availableCount =
-    surveyView?.availableVariables.length ?? datasetView?.availableVariables.length ?? 0;
+  const sticky = useStickyOffsets(originCount);
+  const stickyStyle = (index: number) =>
+    index < originCount ? { left: sticky.offsets[index] ?? 0 } : undefined;
+  const warnings = surveyView?.codeWarnings ?? [];
+  const available = surveyView?.availableVariables ?? [];
 
   const intro =
     !loadError && datasetView ? (
@@ -143,27 +181,18 @@ export function HarmonizerView() {
 
         {!loading && !loadError ? (
           <>
-            <div className="c-harmonizer-view__summary">
-              {datasetView ? (
-                <StatusBadge variant="neutral">
-                  Columnas mapeadas: {selectedCount} de {datasetView.dataset.columnCount}
-                </StatusBadge>
-              ) : (
-                <StatusBadge variant="neutral">
-                  Variables canónicas: {selectedCount}
-                  {availableCount > 0 ? ` de ${availableCount}` : ''}
-                </StatusBadge>
-              )}
-              <StatusBadge variant="neutral">Filas: {formatCount(total)}</StatusBadge>
-            </div>
-
             {/* H-18: la vista solo muestra columnas mapeadas; aclarar que las demás no se pierden. */}
-            {canEdit && datasetView && datasetView.dataset.columnCount > selectedCount ? (
+            {canEdit &&
+            datasetView &&
+            datasetView.dataset.columnCount > datasetView.selectedCount ? (
               <p className="text-color-secondary">
-                {datasetView.dataset.columnCount - selectedCount === 1
+                {datasetView.dataset.columnCount - datasetView.selectedCount === 1
                   ? 'La columna sin mapear no aparece en esta vista ni en las descargas, pero se conserva: '
-                  : `Las ${datasetView.dataset.columnCount - selectedCount} columnas sin mapear no aparecen en esta vista ni en las descargas, pero se conservan: `}
-                <Link to={`/harmonizer/datasets/${datasetView.dataset.id}/mapping`} className="hyperlink">
+                  : `Las ${datasetView.dataset.columnCount - datasetView.selectedCount} columnas sin mapear no aparecen en esta vista ni en las descargas, pero se conservan: `}
+                <Link
+                  to={`/harmonizer/datasets/${datasetView.dataset.id}/mapping`}
+                  className="hyperlink"
+                >
                   asígnalas en el mapeo
                 </Link>{' '}
                 para incluirlas.
@@ -171,28 +200,54 @@ export function HarmonizerView() {
             ) : null}
 
             {/* SDI-50: al juntar años, avisar de variables cuyos códigos difieren entre ediciones. */}
-            {surveyView && surveyView.codeWarnings.length > 0 ? (
-              <div className="c-harmonizer-view__warning" role="status">
-                <p>
-                  {surveyView.codeWarnings.length === 1
-                    ? 'Una variable de esta vista tiene códigos distintos entre ediciones:'
-                    : `${surveyView.codeWarnings.length} variables de esta vista tienen códigos distintos entre ediciones:`}{' '}
-                  {surveyView.codeWarnings.map((w, i) => (
-                    <span key={w.id}>
-                      {i > 0 ? ', ' : ''}
-                      <Link to={`/harmonizer/surveys/${surveyId}/variables/${w.id}`} className="hyperlink">
-                        {w.name}
-                      </Link>{' '}
-                      ({w.issueCount} {w.issueCount === 1 ? 'diferencia' : 'diferencias'})
-                    </span>
-                  ))}
-                  .
+            {surveyView && warnings.length > 0 ? (
+              <div className="c-harmonizer-view__banner" role="status">
+                <p className="c-harmonizer-view__banner-text">
+                  <span
+                    className="pictogram-alert c-harmonizer-view__banner-icon"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <strong className="c-harmonizer-view__number">
+                      {formatCount(warnings.length)}
+                    </strong>{' '}
+                    {warnings.length === 1
+                      ? 'variable tiene códigos distintos entre ediciones'
+                      : 'variables tienen códigos distintos entre ediciones'}{' '}
+                    <PopoverButton
+                      label="Por qué importan las diferencias de códigos"
+                      tooltip="Por qué importa"
+                      content={
+                        <p>
+                          Contar o filtrar por un código puede mezclar categorías distintas de cada
+                          año. Revísalas: recodifícalas a códigos comunes o márcalas como revisadas
+                          si la diferencia es correcta.
+                        </p>
+                      }
+                    >
+                      <span className="pictogram-info" aria-hidden="true" />
+                    </PopoverButton>
+                  </span>
                 </p>
-                <p>
-                  Contar o filtrar por un código puede mezclar categorías distintas de cada año.
-                  Revísalas: recodifícalas a códigos comunes o márcalas como revisadas si la diferencia
-                  es correcta.
-                </p>
+                <div className="c-harmonizer-view__banner-actions">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="small"
+                    aria-pressed={selection.diffOnly}
+                    onClick={selection.diffOnly ? selection.clearDiff : selection.showDiffOnly}
+                  >
+                    {selection.diffOnly ? 'Ver todas' : 'Ver solo esas'}
+                  </Button>
+                  {/* TODO: la página de variables no tiene un filtro «con diferencias» al que
+                      llegar directo; cuando lo tenga, abrirla con ese filtro. */}
+                  <Link
+                    to={`/harmonizer/surveys/${surveyId}/variables`}
+                    className="button button-secondary button-small"
+                  >
+                    Revisar
+                  </Link>
+                </div>
               </div>
             ) : null}
 
@@ -288,41 +343,11 @@ export function HarmonizerView() {
               </section>
             ) : null}
 
-            {surveyView ? (
-              <section className="c-harmonizer-view__panel" aria-labelledby="filter-title">
-                <header className="c-harmonizer-view__panel-heading">
-                  <h2 id="filter-title" className="c-harmonizer-view__panel-title">
-                    Filtrar variables
-                  </h2>
-                </header>
-                <div className="c-harmonizer-view__panel-body">
-                  {surveyView.availableVariables.length === 0 ? (
-                    <p className="c-harmonizer-view__empty">
-                      Ninguna edición de esta encuesta tiene columnas mapeadas todavía.
-                    </p>
-                  ) : (
-                    <ul className="checkboxes-nested c-harmonizer-view__checks">
-                      {surveyView.availableVariables.map((variable) => {
-                        const id = `var-${variable}`;
-                        return (
-                          <li key={variable}>
-                            <input
-                              id={id}
-                              type="checkbox"
-                              checked={isSelected(variable)}
-                              onChange={() => toggleVariable(variable)}
-                            />
-                            <label htmlFor={id}>{variable}</label>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              </section>
-            ) : null}
-
-            {headers.length === 0 ? (
+            {surveyView && available.length === 0 ? (
+              <p className="c-harmonizer-view__empty">
+                Ninguna edición de esta encuesta tiene columnas mapeadas todavía.
+              </p>
+            ) : headers.length === 0 ? (
               <p className="c-harmonizer-view__empty">
                 No hay columnas mapeadas.
                 {canEdit && datasetId ? (
@@ -337,15 +362,6 @@ export function HarmonizerView() {
               </p>
             ) : (
               <>
-                {originCount > 0 ? (
-                  <p className="c-harmonizer-view__note">
-                    Cada fila se identifica por <strong>Edición + Fila</strong>. Los identificadores
-                    del archivo (por ejemplo{' '}
-                    <code className="c-harmonizer-view__code">id_persona</code>) pueden repetirse
-                    entre ediciones: para unir estos datos con otra fuente, usa también la columna
-                    Edición.
-                  </p>
-                ) : null}
                 {notSpecified.some((cols) => cols.length > 0) ? (
                   <p className="c-harmonizer-view__note">
                     <span className="c-harmonizer-view__not-specified">En gris</span>: código de «No
@@ -355,25 +371,56 @@ export function HarmonizerView() {
                   </p>
                 ) : null}
                 <div className="c-harmonizer-view__page-bar">
-                  <p className="c-harmonizer-view__range" aria-live="polite">
-                    {total === 0
-                      ? 'Sin filas.'
-                      : `Filas ${formatCount(firstRow)}–${formatCount(lastRow)} de ${formatCount(total)}`}
-                    {refreshing ? ' · Cargando…' : ''}
-                  </p>
-                  <div className="c-harmonizer-view__page-size">
-                    <label htmlFor="page-size">Filas por página</label>
-                    <select
-                      id="page-size"
-                      value={pageSize}
-                      onChange={(e) => setPageSize(Number(e.target.value))}
-                    >
-                      {PAGE_SIZES.map((size) => (
-                        <option key={size} value={size}>
-                          {size}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="c-harmonizer-view__bar-start">
+                    <p className="c-harmonizer-view__range" aria-live="polite">
+                      {total === 0
+                        ? 'Sin filas.'
+                        : `Filas ${formatCount(firstRow)}–${formatCount(lastRow)} de ${formatCount(total)}`}
+                      {datasetView
+                        ? ` · ${formatCount(datasetView.selectedCount)} de ${formatCount(datasetView.dataset.columnCount)} columnas mapeadas`
+                        : ''}
+                      {refreshing ? ' · Cargando…' : ''}
+                    </p>
+                    {selection.diffOnly ? (
+                      <button
+                        type="button"
+                        className="chip c-harmonizer-view__chip"
+                        aria-label="Quitar el filtro: solo variables con diferencias"
+                        onClick={selection.clearDiff}
+                      >
+                        Solo con diferencias
+                        <span className="pictogram-close" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="c-harmonizer-view__bar-end">
+                    {surveyView && available.length > 0 ? (
+                      <VariablePicker
+                        available={available}
+                        hidden={selection.hidden}
+                        visible={selection.visible}
+                        diffCounts={selection.diffCounts}
+                        diffOnly={selection.diffOnly}
+                        onToggle={selection.toggle}
+                        onReset={selection.reset}
+                        onHideAll={selection.hideAll}
+                        onClearDiff={selection.clearDiff}
+                      />
+                    ) : null}
+                    <div className="c-harmonizer-view__page-size">
+                      <label htmlFor="page-size">Filas por página</label>
+                      <select
+                        id="page-size"
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                      >
+                        {PAGE_SIZES.map((size) => (
+                          <option key={size} value={size}>
+                            {size}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
                 <TableScroll
@@ -388,7 +435,8 @@ export function HarmonizerView() {
                           <th
                             scope="colgroup"
                             colSpan={originCount}
-                            className="c-harmonizer-view__origin c-harmonizer-view__origin-end"
+                            className="c-harmonizer-view__origin c-harmonizer-view__origin-end c-harmonizer-view__sticky c-harmonizer-view__sticky--secondary"
+                            style={{ left: 0 }}
                           >
                             Origen
                           </th>
@@ -398,33 +446,132 @@ export function HarmonizerView() {
                         </tr>
                       ) : null}
                       <tr>
-                        {headers.map((header, i) => (
-                          <th
-                            key={header}
-                            scope="col"
-                            title={
-                              i < originCount ? SURVEY_ORIGIN_COLUMNS[header]?.title : undefined
-                            }
-                            className={originClass(i, originCount)}
-                          >
-                            {i < originCount
-                              ? (SURVEY_ORIGIN_COLUMNS[header]?.label ?? header)
-                              : header}
-                          </th>
-                        ))}
+                        {headers.map((header, i) =>
+                          i < originCount ? (
+                            <th
+                              key={header}
+                              ref={(cell) => {
+                                sticky.cells.current[i] = cell;
+                              }}
+                              scope="col"
+                              title={
+                                header === '_dataset'
+                                  ? undefined
+                                  : SURVEY_ORIGIN_COLUMNS[header]?.title
+                              }
+                              className={originClass(i, originCount)}
+                              style={stickyStyle(i)}
+                            >
+                              <span className="c-harmonizer-view__th">
+                                {SURVEY_ORIGIN_COLUMNS[header]?.label ?? header}
+                                {header === '_dataset' ? (
+                                  <PopoverButton
+                                    label="Cómo se identifica cada fila"
+                                    tooltip="Cómo se identifica cada fila"
+                                    content={
+                                      <>
+                                        <p>
+                                          Cada fila se identifica por{' '}
+                                          <strong>Edición + Fila</strong>. Los identificadores del
+                                          archivo (por ejemplo{' '}
+                                          <code className="c-harmonizer-view__code">
+                                            id_persona
+                                          </code>
+                                          ) pueden repetirse entre ediciones: para unir estos datos
+                                          con otra fuente, usa también la columna Edición.
+                                        </p>
+                                        <p>{SURVEY_ORIGIN_COLUMNS._dataset.title}</p>
+                                      </>
+                                    }
+                                  >
+                                    <span className="pictogram-info" aria-hidden="true" />
+                                  </PopoverButton>
+                                ) : null}
+                              </span>
+                            </th>
+                          ) : (
+                            <th key={header} scope="col">
+                              <span className="c-harmonizer-view__th">
+                                {header}
+                                {surveyView && selection.diffCounts.has(header) ? (
+                                  <PopoverButton
+                                    label={`${header}: ${differencesLabel(selection.diffCounts.get(header) ?? 0)} entre ediciones`}
+                                    tooltip={`${differencesLabel(selection.diffCounts.get(header) ?? 0)} entre ediciones`}
+                                    className="c-harmonizer-view__th-alert"
+                                    content={
+                                      <>
+                                        <p>
+                                          {differencesLabel(selection.diffCounts.get(header) ?? 0)}{' '}
+                                          entre ediciones: un mismo código puede significar cosas
+                                          distintas en cada año.
+                                        </p>
+                                        <p>
+                                          <Link
+                                            to={`/harmonizer/surveys/${surveyId}/variables/${selection.diffIds.get(header)}`}
+                                            className="hyperlink"
+                                          >
+                                            Revisar {header}
+                                          </Link>
+                                        </p>
+                                      </>
+                                    }
+                                  >
+                                    <span className="pictogram-alert" aria-hidden="true" />
+                                  </PopoverButton>
+                                ) : null}
+                                {surveyView ? (
+                                  <OverflowMenu
+                                    label={`Acciones de la columna ${header}`}
+                                    variant="bare-secondary"
+                                    size="small"
+                                    className="c-harmonizer-view__th-menu"
+                                    items={[
+                                      {
+                                        id: 'hide',
+                                        label: 'Ocultar columna',
+                                        help: isLastVisible(selection.visible, header)
+                                          ? 'Al menos una variable debe quedar visible.'
+                                          : undefined,
+                                        disabled: isLastVisible(selection.visible, header),
+                                        onSelect: () => selection.toggle(header),
+                                      },
+                                      ...(selection.diffIds.has(header)
+                                        ? [
+                                            {
+                                              id: 'review',
+                                              label: 'Revisar diferencias',
+                                              help: `${differencesLabel(selection.diffCounts.get(header) ?? 0)} entre ediciones`,
+                                              to: `/harmonizer/surveys/${surveyId}/variables/${selection.diffIds.get(header)}`,
+                                            },
+                                          ]
+                                        : []),
+                                    ]}
+                                  />
+                                ) : null}
+                              </span>
+                            </th>
+                          ),
+                        )}
                       </tr>
                     </thead>
                     <tbody>
                       {rows.map((row, rowIndex) => (
                         <tr key={rowIndex}>
                           {headers.map((header, i) => (
-                            <td key={header} className={originClass(i, originCount)}>
+                            <td
+                              key={header}
+                              className={originClass(i, originCount)}
+                              style={stickyStyle(i)}
+                            >
                               {row[header] === null || row[header] === undefined ? (
                                 <span className="text-color-secondary" title="Valor faltante">
                                   —
                                 </span>
                               ) : notSpecified[rowIndex]?.includes(header) ? (
-                                <span className="c-harmonizer-view__not-specified" title="No especificado">
+                                <span
+                                  className="c-harmonizer-view__not-specified"
+                                  title="No especificado"
+                                >
                                   {row[header]}
                                 </span>
                               ) : (

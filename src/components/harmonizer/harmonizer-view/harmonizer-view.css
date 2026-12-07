@@ -23,6 +23,37 @@
   justify-content: flex-end;
 }
 
+/* Las acciones se acomodan en filas cuando no caben (a 768 px desbordaban la página). */
+.c-harmonizer-view .page-header__action {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Pantallas angostas: las acciones ocupan el ancho, «Usar en un conjunto de datos» va a lo
+   ancho y las descargas comparten fila (PageHeader pone cada botón a lo ancho). */
+@media screen and (max-width: 767px) {
+  .c-harmonizer-view .page-header__action {
+    flex: 1 1 100%;
+  }
+
+  .c-harmonizer-view__header-actions {
+    justify-content: flex-start;
+  }
+
+  .c-harmonizer-view .page-header__action .c-harmonizer-view__header-actions > .button {
+    width: auto;
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .c-harmonizer-view
+    .page-header__action
+    .c-harmonizer-view__header-actions
+    > :is(.button-primary, .button-bare-secondary) {
+    flex: 1 1 100%;
+  }
+}
+
 .c-harmonizer-view__page-bar {
   display: flex;
   flex-wrap: wrap;
@@ -31,9 +62,41 @@
   gap: 0.5rem 1rem;
 }
 
+.c-harmonizer-view__bar-start,
+.c-harmonizer-view__bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .c-harmonizer-view__range {
   margin: 0;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filtro activo «Solo con diferencias ×»: el chip de la plataforma, como botón. */
+.c-harmonizer-view__chip {
+  gap: 4px; /* spacing-min */
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.c-harmonizer-view__chip:hover {
+  background-color: var(--state-hover);
+}
+
+.c-harmonizer-view__chip:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), screen and (max-width: 767px) {
+  .c-harmonizer-view__chip {
+    min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  }
 }
 
 .c-harmonizer-view__page-size {
@@ -55,12 +118,6 @@
 .c-harmonizer-view__table--refreshing {
   opacity: 0.6;
   transition: opacity 0.15s;
-}
-
-.c-harmonizer-view__summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .c-harmonizer-view__panel {
@@ -85,10 +142,6 @@
 
 .c-harmonizer-view__panel-body {
   padding: 1rem 1.15rem;
-}
-
-.c-harmonizer-view__checks {
-  margin: 0;
 }
 
 .c-harmonizer-view__empty {
@@ -119,6 +172,60 @@
 
 .c-harmonizer-view .container-table .c-harmonizer-view__origin-end {
   border-right: 2px solid var(--color-secondary-4, #ccc);
+}
+
+/* Con `border-collapse: collapse` los bordes no se mueven con las celdas fijas y por ellos se
+   asoma lo que pasa por debajo: cada celda lleva sus propios bordes (derecho e inferior; el
+   izquierdo solo la primera y el superior solo la primera fila), así no se duplican. */
+.c-harmonizer-view .container-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.c-harmonizer-view .container-table :is(th, td) {
+  border-top-width: 0;
+  border-left-width: 0;
+}
+
+.c-harmonizer-view .container-table thead tr:first-child > th {
+  border-top-width: 1px;
+}
+
+.c-harmonizer-view .container-table tr > :first-child {
+  border-left-width: 1px;
+}
+
+/* Edición, Año y Fila fijas al desplazar a lo ancho; `left` lo pone la vista. Toman el fondo
+   de su fila (o el del encabezado) para tapar lo que pasa por debajo. */
+.c-harmonizer-view .container-table .c-harmonizer-view__sticky {
+  position: sticky;
+  z-index: 1;
+}
+
+.c-harmonizer-view .container-table td.c-harmonizer-view__sticky {
+  background-color: inherit;
+}
+
+/* Pantallas angostas: solo Edición queda fija. */
+@media screen and (max-width: 767px) {
+  .c-harmonizer-view .container-table .c-harmonizer-view__sticky--secondary {
+    position: static;
+  }
+}
+
+/* Encabezado de columna: nombre, ⚠ de diferencias, ⓘ y menú. */
+.c-harmonizer-view__th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+}
+
+.c-harmonizer-view__th-alert {
+  color: var(--text-alert);
+}
+
+.c-harmonizer-view__th-menu {
+  margin-inline-start: auto;
 }
 
 .c-harmonizer-view__groups th {
@@ -185,23 +292,55 @@ body[data-theme='dark'] .c-harmonizer-view__panel-heading {
   border-bottom-color: var(--color-secondary-8, #555);
 }
 
-.c-harmonizer-view__warning {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #fde68a;
+/* Aviso de diferencias en una línea: los colores de alerta del tema (claro y oscuro). */
+.c-harmonizer-view__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-alert);
   border-radius: 8px;
-  background: #fffbeb;
-  color: #92400e;
+  background-color: var(--bg-alert);
+  color: var(--text-primary);
 }
 
-body[data-theme='dark'] .c-harmonizer-view__warning {
-  background: #3b2f14;
-  border-color: #92680a;
-  color: #fde68a;
+.c-harmonizer-view__banner-text {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
 }
 
-.c-harmonizer-view__warning p {
-  margin: 0.25rem 0;
+.c-harmonizer-view__banner-icon {
+  flex: 0 0 auto;
+  color: var(--text-alert);
+}
+
+.c-harmonizer-view__number {
+  font-variant-numeric: tabular-nums;
+}
+
+.c-harmonizer-view__banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Pantallas angostas: el texto arriba y los botones abajo, repartidos a lo ancho. */
+@media screen and (max-width: 767px) {
+  .c-harmonizer-view__banner-actions {
+    flex: 1 1 100%;
+  }
+
+  .c-harmonizer-view__banner-actions > * {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  }
 }
 
 /* A kept «No especificado» code (variables of codes, F2): apart from a valid answer. */

@@ -7,21 +7,13 @@ import './harmonizer-view.css';
 export function HarmonizerViewContentSkeleton() {
   return (
     <SkeletonStatus label="Cargando vista armonizada…" className="skeleton-stack">
-      <div className="c-harmonizer-view__summary" aria-hidden="true">
-        <Skeleton width="9rem" height="1.75rem" className="skeleton--round" />
-        <Skeleton width="6rem" height="1.75rem" className="skeleton--round" />
-      </div>
-      <section className="c-harmonizer-view__panel" aria-hidden="true">
-        <header className="c-harmonizer-view__panel-heading">
-          <Skeleton width="12rem" height="1.25rem" />
-        </header>
-        <div className="c-harmonizer-view__panel-body skeleton-row">
-          <Skeleton width="7rem" height="1.25rem" />
-          <Skeleton width="6rem" height="1.25rem" />
-          <Skeleton width="8rem" height="1.25rem" />
-          <Skeleton width="5rem" height="1.25rem" />
+      <div className="c-harmonizer-view__page-bar" aria-hidden="true">
+        <Skeleton width="10rem" height="1.25rem" />
+        <div className="c-harmonizer-view__bar-end">
+          <Skeleton width="9rem" height="2.5rem" />
+          <Skeleton width="9rem" height="2.5rem" />
         </div>
-      </section>
+      </div>
       <TableSkeleton columns={5} rows={8} />
     </SkeletonStatus>
   );

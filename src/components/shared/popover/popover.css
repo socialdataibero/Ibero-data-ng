@@ -1,0 +1,62 @@
+/* Mismo marco que el menú de OverflowMenu. */
+.popover {
+  z-index: 1002; /* Encima del panel de filtros (1001), como los menús. */
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+}
+
+/* Una nota corta (ⓘ, ⚠): el ancho de lectura del tooltip. */
+.popover--note {
+  max-width: min(16rem, calc(100vw - 16px));
+  padding: 8px 16px; /* spacing-1, spacing-2 */
+  font-size: 0.875rem; /* text-size-2 */
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+}
+
+.popover--note p {
+  margin: 0;
+}
+
+.popover--note p + p {
+  margin-top: 8px; /* spacing-1 */
+}
+
+/* El ícono que lo abre: sin marco, del color del texto que lo rodea. */
+.popover-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px; /* spacing-min */
+  margin: 0;
+  padding: 0 4px; /* spacing-min */
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.popover-button:hover {
+  background-color: var(--state-hover);
+}
+
+.popover-button:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: 0;
+}
+
+/* En pantallas táctiles y angostas, al menos 44×44 px (como el botón de OverflowMenu). */
+@media (pointer: coarse), screen and (max-width: 767px) {
+  .popover-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

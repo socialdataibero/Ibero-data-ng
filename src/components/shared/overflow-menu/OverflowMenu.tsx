@@ -22,6 +22,10 @@ interface Props {
   /** Nombre accesible del botón, por ejemplo «Más acciones de Censo 2020». */
   label: string;
   items: OverflowMenuItem[];
+  /** `bare-secondary`: sin marco, para un menú dentro de una tabla. */
+  variant?: 'secondary' | 'bare-secondary';
+  /** `small`: el botón chico de la librería (`button-small`). */
+  size?: 'default' | 'small';
   className?: string;
 }
 
@@ -34,7 +38,13 @@ function menuItems(menu: HTMLElement | null): HTMLElement[] {
  * Enter, Espacio o las flechas; las flechas, Inicio y Fin recorren las opciones; Escape lo cierra
  * y devuelve el foco al botón, igual que Tab o un clic afuera.
  */
-export function OverflowMenu({ label, items, className }: Props) {
+export function OverflowMenu({
+  label,
+  items,
+  variant = 'secondary',
+  size = 'default',
+  className,
+}: Props) {
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -124,7 +134,13 @@ export function OverflowMenu({ label, items, className }: Props) {
         <button
           ref={triggerRef}
           type="button"
-          className={['button button-secondary button-pictogram overflow-menu__trigger', className]
+          className={[
+            'button',
+            `button-${variant}`,
+            size === 'small' ? 'button-small' : '',
+            'button-pictogram overflow-menu__trigger',
+            className,
+          ]
             .filter(Boolean)
             .join(' ')}
           aria-label={label}
@@ -134,7 +150,12 @@ export function OverflowMenu({ label, items, className }: Props) {
           onClick={() => (open ? close(false) : openWith('first'))}
           onKeyDown={onTriggerKeyDown}
         >
-          <svg className="overflow-menu__dots" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <svg
+            className="overflow-menu__dots"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
             <circle cx="5" cy="12" r="2" />
             <circle cx="12" cy="12" r="2" />
             <circle cx="19" cy="12" r="2" />
@@ -155,7 +176,10 @@ export function OverflowMenu({ label, items, className }: Props) {
             >
               {items.map((item) => {
                 const helpId = item.help ? `${menuId}-${item.id}-help` : undefined;
-                const classes = ['overflow-menu__item', item.danger ? 'overflow-menu__item--danger' : '']
+                const classes = [
+                  'overflow-menu__item',
+                  item.danger ? 'overflow-menu__item--danger' : '',
+                ]
                   .filter(Boolean)
                   .join(' ');
                 const body = (
