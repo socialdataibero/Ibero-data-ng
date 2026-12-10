@@ -42,7 +42,14 @@ const isStatus = (value: string): value is SurveyStatus => value in SURVEY_STATU
 
 /** Valores de un parámetro separado por comas, sin vacíos ni repetidos. */
 function listParam(value: string | null): string[] {
-  return [...new Set((value ?? '').split(',').map((v) => v.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      (value ?? '')
+        .split(',')
+        .map((v) => v.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 /** Lee los filtros de la URL; lo que no se entiende vale lo de por defecto. */
@@ -97,7 +104,8 @@ export function surveyFilterSections(
           label: 'Dueña de la encuesta',
           options: organizations.map((o) => ({
             id: `${ORG_PREFIX}${o.id ?? NO_ORGANIZATION}`,
-            label: `${o.name ?? 'Sin organización'} (${o.surveys})`,
+            label: o.name ?? 'Sin organización',
+            count: o.surveys,
           })),
         },
       ],

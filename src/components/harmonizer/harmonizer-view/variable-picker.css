@@ -1,0 +1,178 @@
+/* Botón «Variables 570/570»: ícono de tabla, contador y flecha. */
+.variable-picker__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; /* spacing-1 */
+  white-space: nowrap;
+}
+
+.variable-picker__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.variable-picker__count--alert {
+  color: var(--text-alert);
+}
+
+/* Escritorio: panel de 20rem junto al botón. */
+.variable-picker-popover {
+  width: 20rem;
+}
+
+.variable-picker {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.variable-picker__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* spacing-1 */
+  padding: 16px 16px 8px; /* spacing-2, spacing-1 */
+}
+
+.variable-picker__head input[type='search'] {
+  width: 100%;
+  margin: 0;
+}
+
+.variable-picker__title {
+  margin: 0;
+  font-size: 1.125rem; /* como .modal-title */
+  font-weight: 600;
+}
+
+/* Las pestañas de la plataforma, repartidas a lo ancho. */
+.variable-picker__tabs [role='tablist'] {
+  display: flex;
+}
+
+.variable-picker__tabs [role='tablist'] button[role='tab'] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+  min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  font-size: 0.875rem; /* text-size-2 */
+  line-height: 1.25;
+}
+
+.variable-picker__notice {
+  margin: 0;
+  font-size: 0.75rem; /* text-size-1 */
+  color: var(--text-secondary);
+}
+
+.variable-picker__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Lista virtual: la barra de desplazamiento es la de este contenedor. */
+.variable-picker__viewport {
+  max-height: 20rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.variable-picker__list {
+  margin: 0;
+}
+
+.variable-picker__item {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* spacing-1 */
+  box-sizing: border-box;
+  height: 2.75rem; /* 44px: objetivo táctil mínimo; useVirtualList lo mide. */
+  padding: 0 16px; /* spacing-2 */
+}
+
+.variable-picker__item:hover {
+  background-color: var(--state-hover);
+}
+
+.variable-picker__item label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+.variable-picker__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variable-picker__diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+  flex: 0 0 auto;
+  font-size: 0.75rem; /* text-size-1 */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-alert);
+}
+
+.variable-picker__empty {
+  margin: 0;
+  padding: 8px 16px 16px; /* spacing-1, spacing-2 */
+  font-size: 0.875rem; /* text-size-2 */
+  color: var(--text-secondary);
+}
+
+.variable-picker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px; /* spacing-1 */
+  padding: 8px 16px; /* spacing-1, spacing-2 */
+  border-top: 1px solid var(--border-secondary);
+}
+
+.variable-picker__footer-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px; /* spacing-min */
+}
+
+/* Pantallas angostas: el diálogo de la plataforma a pantalla completa, con la búsqueda fija
+   arriba y «Listo» fijo abajo; solo la lista se desplaza. */
+@media screen and (max-width: 767px) {
+  dialog.modal.variable-picker-sheet {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  dialog.modal.variable-picker-sheet[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .variable-picker-sheet .variable-picker {
+    flex: 1 1 auto;
+  }
+
+  .variable-picker-sheet .variable-picker__viewport {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+
+  .variable-picker-sheet .variable-picker__footer .button {
+    min-height: 2.75rem;
+  }
+}

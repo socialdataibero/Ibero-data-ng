@@ -9,7 +9,10 @@ export function HarmonizerCodebooksSkeleton() {
       <PageHeaderSkeleton />
       <div className="container width-fixed c-harmonizer-codebooks__body">
         <SkeletonStatus label="Cargando diccionarios…">
-          <TableSkeleton headers={['Nombre', 'Tablas', 'Ediciones que lo usan', 'Acciones']} rows={3} />
+          <TableSkeleton
+            headers={['Nombre', 'Tablas', 'Ediciones que lo usan', 'Acciones']}
+            rows={3}
+          />
         </SkeletonStatus>
       </div>
     </div>

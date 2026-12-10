@@ -56,16 +56,18 @@ export function OrganizationDetail() {
         title={organization?.name ?? ''}
         intro={organization?.description || 'Conjuntos de datos publicados por esta organización.'}
         crumbs={crumbs}
-        action={canEdit ? (
-          <Button
-            type="button"
-            variant="primary"
-            icon="pictogram-add"
-            href={`/organizations/${organizationId}/datasets/new`}
-          >
-            Nuevo conjunto de datos
-          </Button>
-        ) : null}
+        action={
+          canEdit ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon="pictogram-add"
+              href={`/organizations/${organizationId}/datasets/new`}
+            >
+              Nuevo conjunto de datos
+            </Button>
+          ) : null
+        }
       />
 
       <section

@@ -17,9 +17,12 @@ export function useHarmonizerNewSurvey() {
   const isEdit = !!surveyId;
   const access = useHarmonizerAccess({ surveyId, loadOrganizations: !isEdit });
   const [organizationId, setOrganizationId] = useState('');
-  const canSubmit = !access.loading && !access.error && (isEdit
-    ? access.canEdit
-    : access.editableOrganizations.some((organization) => organization.id === organizationId));
+  const canSubmit =
+    !access.loading &&
+    !access.error &&
+    (isEdit
+      ? access.canEdit
+      : access.editableOrganizations.some((organization) => organization.id === organizationId));
   const [surveyName, setSurveyName] = useState('');
   const [surveyDescription, setSurveyDescription] = useState('');
   const [surveyShortName, setSurveyShortName] = useState('');
@@ -117,7 +120,17 @@ export function useHarmonizerNewSurvey() {
         }
       })();
     },
-    [surveyId, isEdit, surveyName, surveyDescription, surveyShortName, organizationId, canSubmit, saving, navigate],
+    [
+      surveyId,
+      isEdit,
+      surveyName,
+      surveyDescription,
+      surveyShortName,
+      organizationId,
+      canSubmit,
+      saving,
+      navigate,
+    ],
   );
 
   return {

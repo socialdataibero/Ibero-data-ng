@@ -16,11 +16,31 @@ const CODEBOOK_FILE = /\.(xlsx?|csv)$/i;
 
 /** Plantilla CSV del diccionario, con un ejemplo de cada tipo de fila. */
 const TEMPLATE: string[][] = [
-  ['tabla', 'variable', 'descripcion', 'pregunta', 'seccion', 'tipo', 'codigo', 'etiqueta', 'faltante'],
+  [
+    'tabla',
+    'variable',
+    'descripcion',
+    'pregunta',
+    'seccion',
+    'tipo',
+    'codigo',
+    'etiqueta',
+    'faltante',
+  ],
   ['', 'sexo', 'Sexo', '¿Es hombre o mujer?', 'Datos generales', 'texto', '1', 'Hombre', ''],
   ['', 'sexo', '', '', '', '', '3', 'Mujer', ''],
   ['', 'sexo', '', '', '', '', '9', 'No especificado', 'sí'],
-  ['', 'edad', 'Edad', '¿Cuántos años cumplidos tiene?', 'Datos generales', 'entero', '0..130', 'Años cumplidos', ''],
+  [
+    '',
+    'edad',
+    'Edad',
+    '¿Cuántos años cumplidos tiene?',
+    'Datos generales',
+    'entero',
+    '0..130',
+    'Años cumplidos',
+    '',
+  ],
   ['', 'edad', '', '', '', '', '999', 'No especificado', 'sí'],
 ];
 
@@ -96,7 +116,8 @@ export function useHarmonizerCodebooks() {
       if (name.trim() === '') errors.name = 'Escribe un nombre para el diccionario.';
       if (!file) errors.file = 'Elige el archivo del diccionario.';
       else if (!CODEBOOK_FILE.test(file.name)) {
-        errors.file = 'El diccionario debe ser un libro de Excel (.xls o .xlsx) o un archivo CSV (.csv).';
+        errors.file =
+          'El diccionario debe ser un libro de Excel (.xls o .xlsx) o un archivo CSV (.csv).';
       }
       setFieldErrors(errors);
       setUploadError(null);

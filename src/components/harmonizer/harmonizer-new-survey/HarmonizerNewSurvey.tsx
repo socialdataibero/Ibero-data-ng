@@ -71,7 +71,10 @@ export function HarmonizerNewSurvey() {
       ) : (
         <div className="container width-fixed c-harmonizer-new-survey__body">
           <form className="c-harmonizer-new-survey__form" onSubmit={submit} noValidate>
-            <fieldset className="c-harmonizer-new-survey__section" disabled={saving || (isEdit && !canSubmit)}>
+            <fieldset
+              className="c-harmonizer-new-survey__section"
+              disabled={saving || (isEdit && !canSubmit)}
+            >
               <legend className="c-harmonizer-new-survey__legend">Datos de la encuesta</legend>
 
               {isEdit && !canSubmit ? (
@@ -91,11 +94,17 @@ export function HarmonizerNewSurvey() {
                   >
                     <option value="">Selecciona una organización</option>
                     {organizations.map((organization) => (
-                      <option key={organization.id} value={organization.id}>{organization.name}</option>
+                      <option key={organization.id} value={organization.id}>
+                        {organization.name}
+                      </option>
                     ))}
                   </select>
                   {errorOrganization ? (
-                    <p id="survey-organization-error" className="c-harmonizer-new-survey__error" role="alert">
+                    <p
+                      id="survey-organization-error"
+                      className="c-harmonizer-new-survey__error"
+                      role="alert"
+                    >
                       {errorOrganization}
                     </p>
                   ) : null}
@@ -145,8 +154,8 @@ export function HarmonizerNewSurvey() {
                   aria-describedby="survey-short-name-help"
                 />
                 <p id="survey-short-name-help" className="form-help">
-                  Opcional. Aparece en las notas de los análisis y en la columna «fuente» de sus resultados.
-                  Si se deja vacío, se usa el nombre de la encuesta.
+                  Opcional. Aparece en las notas de los análisis y en la columna «fuente» de sus
+                  resultados. Si se deja vacío, se usa el nombre de la encuesta.
                 </p>
               </div>
 

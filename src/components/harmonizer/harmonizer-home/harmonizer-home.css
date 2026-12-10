@@ -17,14 +17,6 @@
 }
 
 /* «Encuestas 14»: el conteo al lado, atenuado y con cifras tabulares, sin separador. */
-.c-harmonizer-home__count {
-  margin-left: 8px; /* spacing-1 */
-  font-weight: 400;
-  font-size: 1rem; /* text-size-3 */
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-}
-
 /* La búsqueda ocupa el ancho; en el celular, el botón de filtros y orden va a su lado. */
 .c-harmonizer-home__search-row {
   display: flex;
@@ -159,11 +151,12 @@
   text-underline-offset: 0.15em;
 }
 
-.c-harmonizer-home :is(
-  .c-harmonizer-home__options,
-  .c-harmonizer-home__toolbar-button,
-  .c-harmonizer-home__panel-expand
-):focus-visible {
+.c-harmonizer-home
+  :is(
+    .c-harmonizer-home__options,
+    .c-harmonizer-home__toolbar-button,
+    .c-harmonizer-home__panel-expand
+  ):focus-visible {
   outline: 3px solid var(--ink, #18181b);
   outline-offset: 2px;
   box-shadow: none;

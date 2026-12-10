@@ -21,6 +21,8 @@ interface Props {
    * que ya lee su información por otro lado (los segmentos de `MappingBar`).
    */
   describe?: boolean;
+  /** No lo muestra (por ejemplo, mientras el botón tiene abierto su propio panel). */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -29,14 +31,20 @@ interface Props {
  * muestra en pantallas táctiles, donde no hay forma de pasar el mouse (por eso nada importante
  * debe vivir solo aquí). Se pinta en `document.body`, así no lo recorta ningún contenedor.
  */
-export function Tooltip({ content, children, describe = true, className }: Props) {
+export function Tooltip({
+  content,
+  children,
+  describe = true,
+  disabled = false,
+  className,
+}: Props) {
   const id = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const bubbleRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const visible = (hovered || focused) && !dismissed;
+  const visible = (hovered || focused) && !dismissed && !disabled;
   const style = useAnchoredPosition(anchorRef, bubbleRef, visible, 'top', 'center');
 
   useEffect(() => {

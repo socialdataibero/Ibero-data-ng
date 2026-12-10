@@ -88,3 +88,40 @@
     justify-content: center;
   }
 }
+
+/* Encabezado atenuado («Mapeada en 3 ediciones»). */
+.overflow-menu__heading {
+  padding: 8px 16px; /* spacing-1, spacing-2 */
+  font-size: 0.75rem; /* text-size-1 */
+  color: var(--text-secondary);
+}
+
+/* Lista larga: el ancho del panel de variables (20rem) y desplazamiento a partir de 20rem de alto;
+   las etiquetas largas se cortan y el nombre completo va en `title`. */
+.overflow-menu--scroll {
+  width: 20rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.overflow-menu--scroll .overflow-menu__item,
+.overflow-menu--scroll .overflow-menu__label {
+  max-width: 100%;
+}
+
+.overflow-menu--scroll .overflow-menu__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+/* Botón con texto («3 ediciones ▾»): el número en cifras de ancho fijo. */
+.overflow-menu__trigger--text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

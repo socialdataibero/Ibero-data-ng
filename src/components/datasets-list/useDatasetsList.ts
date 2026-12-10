@@ -61,7 +61,10 @@ export function useDatasetsList() {
   const [loading, setLoading] = useState(true);
 
   const filterTerms = useMemo(
-    () => activeFilters.map((id) => OPTIONS_BY_ID.get(id)?.label).filter((label): label is string => Boolean(label)),
+    () =>
+      activeFilters
+        .map((id) => OPTIONS_BY_ID.get(id)?.label)
+        .filter((label): label is string => Boolean(label)),
     [activeFilters],
   );
 

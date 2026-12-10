@@ -28,6 +28,7 @@ import type {
   HarmonizerSurveyOrganizationOption,
 } from '../models/harmonizer.model';
 import type { SurveySort, SurveyStatus } from '../utils/survey-list';
+import { appendApiSelection, type ViewSelection } from '../utils/variable-selection';
 
 export interface UploadDatasetPayload {
   name: string;
@@ -66,16 +67,16 @@ export interface ListSurveysResult {
   organizations: HarmonizerSurveyOrganizationOption[];
 }
 
-function variablesQuery(variables?: string[]): string {
-  if (!variables?.length) return '';
+function selectionQuery(selection: ViewSelection): string {
   const params = new URLSearchParams();
-  for (const v of variables) params.append('variables', v);
-  return `?${params.toString()}`;
+  appendApiSelection(params, selection);
+  const query = params.toString();
+  return query ? `?${query}` : '';
 }
 
-function pageQuery(variables: string[] | undefined, { limit, offset }: ViewPage): string {
+function pageQuery(selection: ViewSelection, { limit, offset }: ViewPage): string {
   const params = new URLSearchParams();
-  for (const v of variables ?? []) params.append('variables', v);
+  appendApiSelection(params, selection);
   params.set('limit', String(limit));
   params.set('offset', String(offset));
   return `?${params.toString()}`;
@@ -237,18 +238,19 @@ export const harmonizerService = {
 
   getDatasetHarmonized: (datasetId: string, page: ViewPage, signal?: AbortSignal) =>
     http.get<DatasetHarmonizedView>(
-      `/harmonizer/datasets/${datasetId}/harmonized${pageQuery(undefined, page)}`,
+      `/harmonizer/datasets/${datasetId}/harmonized${pageQuery(null, page)}`,
       signal,
     ),
 
+  /** Una página de la vista por encuesta; `selection`, las variables que entran (o las que no). */
   getSurveyHarmonized: (
     surveyId: string,
-    variables: string[] | undefined,
+    selection: ViewSelection,
     page: ViewPage,
     signal?: AbortSignal,
   ) =>
     http.get<SurveyHarmonizedView>(
-      `/harmonizer/surveys/${surveyId}/harmonized${pageQuery(variables, page)}`,
+      `/harmonizer/surveys/${surveyId}/harmonized${pageQuery(selection, page)}`,
       signal,
     ),
 
@@ -268,11 +270,11 @@ export const harmonizerService = {
   downloadSurveyExport: async (
     surveyId: string,
     fmt: ExportFormat,
-    variables?: string[],
+    selection: ViewSelection = null,
   ): Promise<void> => {
     await downloadPrepared(
       `/harmonizer/surveys/${surveyId}/harmonized.${fmt}`,
-      variablesQuery(variables),
+      selectionQuery(selection),
     );
   },
 };

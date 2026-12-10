@@ -35,11 +35,13 @@ export function DatasetsList() {
         title="Conjuntos de datos"
         intro="Catálogo de conjuntos de datos abiertos y privados. Explora, filtra y abre fichas para consultar recursos."
         crumbs={CRUMBS}
-        action={creationOrganizations && creationOrganizations.length > 0 ? (
-          <Button type="button" variant="primary" icon="pictogram-add" href="/datasets/new">
-            Agregar conjunto de datos
-          </Button>
-        ) : null}
+        action={
+          creationOrganizations && creationOrganizations.length > 0 ? (
+            <Button type="button" variant="primary" icon="pictogram-add" href="/datasets/new">
+              Agregar conjunto de datos
+            </Button>
+          ) : null
+        }
       />
 
       <section
@@ -100,10 +102,7 @@ export function DatasetsList() {
             {pageItems.map(
               ({ id, organizationId, createdAt: _createdAt, updatedAt: _updatedAt, ...card }) => (
                 <li key={id}>
-                  <HorizontalCard
-                    {...card}
-                    href={`/datasets/${organizationId}/${id}`}
-                  />
+                  <HorizontalCard {...card} href={`/datasets/${organizationId}/${id}`} />
                 </li>
               ),
             )}

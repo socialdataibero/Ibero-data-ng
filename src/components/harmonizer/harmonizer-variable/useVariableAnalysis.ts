@@ -86,7 +86,9 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
     role,
     universe: text(f.universe),
     universeRule:
-      f.universeVariable !== '' ? { variable: f.universeVariable, min: Number(f.universeMin) } : null,
+      f.universeVariable !== ''
+        ? { variable: f.universeVariable, min: Number(f.universeMin) }
+        : null,
     positiveValue: role === 'dichotomous' ? text(f.positiveValue) : null,
     geoLevel: role === 'geographic' && f.geoLevel !== '' ? f.geoLevel : null,
     unit: role === 'measure' ? text(f.unit) : null,
@@ -94,7 +96,9 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
       ? {
           summable: f.summable,
           ...(cuts.length > 0 ? { cuts } : {}),
-          ...(text(f.notApplicableLabel) ? { notApplicableLabel: text(f.notApplicableLabel)! } : {}),
+          ...(text(f.notApplicableLabel)
+            ? { notApplicableLabel: text(f.notApplicableLabel)! }
+            : {}),
           ...(role === 'geographic' && f.maxLevel !== '' ? { maxLevel: f.maxLevel } : {}),
         }
       : null,
@@ -106,7 +110,11 @@ function typeHint(role: VariableRole | '', dataType: ValueType | null): string |
   if (role === 'measure' && dataType !== 'integer' && dataType !== 'decimal') {
     return 'Para usarla como cantidad, primero confirma su tipo como Entero o Decimal en el mapeo de una edición.';
   }
-  if (role !== '' && CODED_ROLES.includes(role) && (dataType === 'integer' || dataType === 'decimal')) {
+  if (
+    role !== '' &&
+    CODED_ROLES.includes(role) &&
+    (dataType === 'integer' || dataType === 'decimal')
+  ) {
     return 'Su tipo está confirmado como número. Una variable con códigos debe ser Texto o quedar sin confirmar: cámbialo primero en el mapeo, o elige otro rol.';
   }
   return null;
@@ -144,8 +152,13 @@ export function useVariableAnalysis({
       .then((res) =>
         setNumericVariables(
           res.items
-            .filter((v) => v.id !== variableId && (v.dataType === 'integer' || v.dataType === 'decimal'))
-            .map((v) => ({ name: v.name, label: v.description ? `${v.name} · ${v.description}` : v.name })),
+            .filter(
+              (v) => v.id !== variableId && (v.dataType === 'integer' || v.dataType === 'decimal'),
+            )
+            .map((v) => ({
+              name: v.name,
+              label: v.description ? `${v.name} · ${v.description}` : v.name,
+            })),
         ),
       )
       .catch(() => setNumericVariables([]));
@@ -190,11 +203,15 @@ export function useVariableAnalysis({
       form.splits &&
       form.cuts.some((c) => !isNumber(c.from) || (c.to.trim() !== '' && !isNumber(c.to)))
     ) {
-      setError('Los límites de cada grupo deben ser números. Deja vacío el «hasta» del último para que quede abierto («y más»).');
+      setError(
+        'Los límites de cada grupo deben ser números. Deja vacío el «hasta» del último para que quede abierto («y más»).',
+      );
       return;
     }
     if (form.role !== '' && form.universeVariable !== '' && !isNumber(form.universeMin)) {
-      setError(`Escribe a partir de qué valor de ${form.universeVariable} se cuenta el universo (por ejemplo, 15).`);
+      setError(
+        `Escribe a partir de qué valor de ${form.universeVariable} se cuenta el universo (por ejemplo, 15).`,
+      );
       return;
     }
     setSaving(true);
@@ -210,7 +227,9 @@ export function useVariableAnalysis({
         );
         setEditVersion(result.editVersion);
         onSaved(result.analysis);
-        setNotice('Uso en análisis guardado. Las plantillas lo leerán cuando la variable llegue a un conjunto de datos.');
+        setNotice(
+          'Uso en análisis guardado. Las plantillas lo leerán cuando la variable llegue a un conjunto de datos.',
+        );
       } catch (err) {
         setError(errorMessage(err, 'No se pudo guardar el uso en análisis.'));
       } finally {

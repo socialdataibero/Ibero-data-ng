@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   NEW_OPTION,
@@ -11,7 +19,11 @@ import {
 } from '../../../core/models/harmonizer.model';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
-import { uploadEdition, waitForImport, type EditionUpload } from '../../../core/services/harmonizer-upload';
+import {
+  uploadEdition,
+  waitForImport,
+  type EditionUpload,
+} from '../../../core/services/harmonizer-upload';
 import { ApiError, errorMessage, fieldErrors } from '../../../core/api/http';
 import { SOURCE_INFO_MISSING } from '../../../core/api/harmonizer-error-messages';
 import { isValidYear } from '../../../core/utils/validation';
@@ -36,11 +48,16 @@ export function useHarmonizerUpload() {
   const [searchParams] = useSearchParams();
   const [selectedSurveyId, setUploadSurveyId] = useState(() => searchParams.get('survey') ?? '');
   const surveys = allSurveys.filter(access.isSurveyEditable);
-  const uploadSurveyId = selectedSurveyId === NEW_OPTION || surveys.some((survey) => survey.id === selectedSurveyId)
-    ? selectedSurveyId : (surveys[0]?.id ?? NEW_OPTION);
-  const canUploadToSurvey = !access.loading && !access.error && (uploadSurveyId === NEW_OPTION
-    ? access.editableOrganizations.some((organization) => organization.id === organizationId)
-    : surveys.some((survey) => survey.id === uploadSurveyId));
+  const uploadSurveyId =
+    selectedSurveyId === NEW_OPTION || surveys.some((survey) => survey.id === selectedSurveyId)
+      ? selectedSurveyId
+      : (surveys[0]?.id ?? NEW_OPTION);
+  const canUploadToSurvey =
+    !access.loading &&
+    !access.error &&
+    (uploadSurveyId === NEW_OPTION
+      ? access.editableOrganizations.some((organization) => organization.id === organizationId)
+      : surveys.some((survey) => survey.id === uploadSurveyId));
   const [newSurveyName, setNewSurveyName] = useState('');
   const [file, setFile] = useState<File | null>(null);
   // When the server started processing the uploaded file (for the elapsed time on screen).
@@ -53,7 +70,10 @@ export function useHarmonizerUpload() {
   const [stage, setStage] = useState<'idle' | 'uploading' | 'processing'>('idle');
   const uploading = stage !== 'idle';
   const [progress, setProgress] = useState({ sent: 0, total: 0 });
-  const [processing, setProcessing] = useState<{ phase: HarmonizerImportPhase | null; rowsRead: number }>({
+  const [processing, setProcessing] = useState<{
+    phase: HarmonizerImportPhase | null;
+    rowsRead: number;
+  }>({
     phase: null,
     rowsRead: 0,
   });
@@ -100,8 +120,14 @@ export function useHarmonizerUpload() {
     invalid?.focus({ preventScroll: true });
     invalid?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [
-    uploading, validationAttempts, errorDatasetName, errorDatasetYear,
-    errorNewSurveyName, errorFile, errorDesign, errorUnit,
+    uploading,
+    validationAttempts,
+    errorDatasetName,
+    errorDatasetYear,
+    errorNewSurveyName,
+    errorFile,
+    errorDesign,
+    errorUnit,
   ]);
 
   useEffect(() => {
@@ -126,7 +152,16 @@ export function useHarmonizerUpload() {
     if (!canUploadToSurvey || !file || !datasetName.trim() || datasetYear === '') return false;
     if (!design || !unit) return false;
     return uploadSurveyId !== NEW_OPTION || newSurveyName.trim() !== '';
-  }, [canUploadToSurvey, file, datasetName, datasetYear, design, unit, uploadSurveyId, newSurveyName]);
+  }, [
+    canUploadToSurvey,
+    file,
+    datasetName,
+    datasetYear,
+    design,
+    unit,
+    uploadSurveyId,
+    newSurveyName,
+  ]);
 
   // El servidor elige el lector por la extensión; la codificación solo aplica a DBF.
   const isDbf = !!file && /\.dbf$/i.test(file.name);

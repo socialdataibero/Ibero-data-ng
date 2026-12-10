@@ -46,7 +46,9 @@ export function ImportProgress({ phase, rowsRead, fileSize, startedAt }: Props) 
       <p>
         Archivo recibido.{' '}
         {current ? `Paso ${current.step} de 3: ${current.text}…` : 'En espera de procesarse…'}
-        {phase === 'reading' && rowsRead > 0 ? ` ${rowsRead.toLocaleString('es-MX')} filas leídas.` : ''}
+        {phase === 'reading' && rowsRead > 0
+          ? ` ${rowsRead.toLocaleString('es-MX')} filas leídas.`
+          : ''}
       </p>
       <progress aria-label="Procesando el archivo" />
       <p className="form-help">

@@ -1,0 +1,50 @@
+/* Aviso de una línea: los colores de alerta del tema (claro y oscuro). */
+.alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-alert);
+  border-radius: 8px;
+  background-color: var(--bg-alert);
+  color: var(--text-primary);
+}
+
+.alert-banner__text {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.alert-banner__icon {
+  flex: 0 0 auto;
+  color: var(--text-alert);
+}
+
+.alert-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Pantallas angostas: el texto arriba y los botones abajo, repartidos a lo ancho. */
+@media screen and (max-width: 767px) {
+  .alert-banner__actions {
+    flex: 1 1 100%;
+  }
+
+  .alert-banner__actions > * {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  }
+}
+
+.alert-banner strong {
+  font-variant-numeric: tabular-nums;
+}

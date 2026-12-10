@@ -15,7 +15,10 @@ export function SurveySavedNotice() {
   // Shown once: drop it from history so a reload or "back" does not confirm it again.
   useEffect(() => {
     if (saved) {
-      void navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+      void navigate(
+        { pathname: location.pathname, search: location.search },
+        { replace: true, state: null },
+      );
     }
   }, [saved, navigate, location.pathname, location.search]);
 

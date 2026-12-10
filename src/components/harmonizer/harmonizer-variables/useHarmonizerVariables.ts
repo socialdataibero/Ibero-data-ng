@@ -1,6 +1,6 @@
 import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
 import { errorMessage } from '../../../core/api/http';
@@ -13,6 +13,23 @@ import {
 } from '../../../core/models/harmonizer.model';
 import { canonicalNameProblem, sameCanonicalName } from '../../../core/utils/validation';
 import type { Crumb } from '../../shared/page-header/PageHeader';
+import {
+  EMPTY_VARIABLE_FILTERS,
+  activeVariableFilterCount,
+  filterIdsFromVariableFilters,
+  filterVariables,
+  isFilteringVariables,
+  paramsFromVariableFilters,
+  sortVariables,
+  variableFilterSections,
+  variableFiltersFromIds,
+  variableFiltersFromParams,
+  type VariableListFilters,
+  type VariableSort,
+} from '../../../core/utils/variable-list';
+
+/** Variables por página: la tabla tiene filas de una línea. */
+const PAGE_SIZE = 50;
 
 export function useHarmonizerVariables() {
   const { surveyId = '' } = useParams();
@@ -156,15 +173,57 @@ export function useHarmonizerVariables() {
   const warningCount = data?.items.filter((v) => v.comparison.status === 'warning').length ?? 0;
   const hasCatalog = data?.items.some((v) => v.categories.length > 0) ?? false;
 
-  // Variables sin «Uso en análisis», para completarlas en bloque (plan de plantillas, fase 1).
-  const [onlyUndescribed, setOnlyUndescribed] = useState(false);
-  // Las de rol muestral (factor, estrato, UPM) ya tienen su uso, marcado en el mapeo.
-  const undescribed = (v: SurveyCanonicalVariable) => v.analysis.role === null && v.sampleRole === null;
-  const undescribedCount = data?.items.filter(undescribed).length ?? 0;
-  const visibleItems = useMemo(
-    () => (data?.items ?? []).filter((v) => !onlyUndescribed || undescribed(v)),
-    [data, onlyUndescribed],
+  // Búsqueda, filtros, orden y página: en la URL, como la lista de encuestas.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = useMemo(() => variableFiltersFromParams(searchParams), [searchParams]);
+  /** Cambia filtros en la URL; cualquier cambio vuelve a la página 1 salvo que diga otra. */
+  const updateFilters = useCallback(
+    (change: Partial<VariableListFilters>, replace = false) =>
+      setSearchParams(
+        (prev) =>
+          paramsFromVariableFilters({ ...variableFiltersFromParams(prev), page: 1, ...change }),
+        { replace },
+      ),
+    [setSearchParams],
   );
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Casillas marcadas en el panel; se aplican con «Aplicar filtros».
+  const [draftFilterIds, setDraftFilterIds] = useState<string[]>([]);
+  const activeFilterIds = useMemo(() => filterIdsFromVariableFilters(filters), [filters]);
+  const activeFilterCount = activeVariableFilterCount(filters);
+  const items = useMemo(() => data?.items ?? [], [data]);
+  // Con el panel abierto, los conteos siguen a lo marcado; cerrado, a lo aplicado.
+  const filterSections = useMemo(
+    () => variableFilterSections(items, filters.q, filtersOpen ? draftFilterIds : activeFilterIds),
+    [items, filters.q, filtersOpen, draftFilterIds, activeFilterIds],
+  );
+  const openFilters = () => {
+    setDraftFilterIds(activeFilterIds);
+    setFiltersOpen(true);
+  };
+  const closeFilters = () => setFiltersOpen(false);
+  const applyFilters = (ids: string[]) => updateFilters(variableFiltersFromIds(ids));
+  const clearPanelFilters = () => {
+    setDraftFilterIds([]);
+    updateFilters(EMPTY_VARIABLE_FILTERS);
+  };
+  const clearFilters = () => updateFilters({ ...EMPTY_VARIABLE_FILTERS, q: '' });
+  const onSearch = (text: string) => updateFilters({ q: text });
+  const setSort = (sort: VariableSort) => updateFilters({ sort });
+  /** «Ver las N»: solo el filtro de diferencias sin revisar, para que salgan exactamente N. */
+  const showWarnings = () =>
+    updateFilters({ ...EMPTY_VARIABLE_FILTERS, q: '', codes: ['warning'] });
+
+  const results = useMemo(
+    () => sortVariables(filterVariables(items, filters), filters.sort),
+    [items, filters],
+  );
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const page = Math.min(filters.page, totalPages);
+  const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const goTo = (target: number) =>
+    updateFilters({ page: Math.min(Math.max(1, target), totalPages) });
 
   return {
     canEdit,
@@ -173,10 +232,26 @@ export function useHarmonizerVariables() {
     data,
     warningCount,
     hasCatalog,
-    onlyUndescribed,
-    setOnlyUndescribed,
-    undescribedCount,
-    visibleItems,
+    filters,
+    filtering: isFilteringVariables(filters),
+    onSearch,
+    setSort,
+    clearFilters,
+    showWarnings,
+    filtersOpen,
+    openFilters,
+    closeFilters,
+    filterSections,
+    activeFilterCount,
+    draftFilterIds,
+    setDraftFilterIds,
+    applyFilters,
+    clearPanelFilters,
+    results,
+    pageItems,
+    page,
+    totalPages,
+    goTo,
     variableRoleLabel: VARIABLE_ROLE_LABEL,
     sourceRoleLabel: SOURCE_ROLE_LABEL,
     downloadCatalog,

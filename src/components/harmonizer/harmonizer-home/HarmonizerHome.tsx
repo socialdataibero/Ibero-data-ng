@@ -120,7 +120,7 @@ export function HarmonizerHome() {
         >
           Encuestas
           {hasLoaded && !loadError ? (
-            <span className="c-harmonizer-home__count" aria-live="polite">
+            <span className="cards-section__count" aria-live="polite">
               {filtering ? `${total} de ${unfilteredTotal}` : total}
             </span>
           ) : null}
@@ -170,7 +170,9 @@ export function HarmonizerHome() {
                     <Button
                       type="button"
                       variant="secondary"
-                      icon={allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'}
+                      icon={
+                        allExpanded ? 'pictogram-angle-double-up' : 'pictogram-angle-double-down'
+                      }
                       className="c-harmonizer-home__toolbar-button"
                       onClick={() => setAllExpanded(!allExpanded)}
                     >
@@ -199,7 +201,11 @@ export function HarmonizerHome() {
           </div>
         ) : null}
 
-        {accessError ? <p className="c-harmonizer-home__error" role="alert">{accessError}</p> : null}
+        {accessError ? (
+          <p className="c-harmonizer-home__error" role="alert">
+            {accessError}
+          </p>
+        ) : null}
 
         {deleteError ? (
           <p className="c-harmonizer-home__error" role="alert">
@@ -283,7 +289,6 @@ export function HarmonizerHome() {
         )}
 
         <Paginator page={page} totalPages={totalPages} onChange={handlePageChange} />
-
       </section>
 
       <Filters

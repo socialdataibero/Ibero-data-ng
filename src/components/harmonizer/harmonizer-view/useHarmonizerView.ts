@@ -13,8 +13,11 @@ import { resourcesService } from '../../../core/services/resources.service';
 import { errorMessage } from '../../../core/api/http';
 import type { Dataset } from '../../../core/models/dataset.model';
 import type { Crumb } from '../../shared/page-header/PageHeader';
+import { responseKey, useVariableSelection } from './useVariableSelection';
 
 const ATTACH_RESULTS_LIMIT = 8;
+/** La selección de variables se aplica en el servidor: se espera a que el usuario deje de marcar. */
+const SELECTION_DEBOUNCE_MS = 400;
 
 // Columnas que agrega el servidor a la vista por encuesta. En las descargas se
 // llaman igual (`_dataset`, `_year`, `_row`); en pantalla se muestran con
@@ -45,6 +48,8 @@ function pageSizeFrom(value: string | null): number {
   return PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE;
 }
 
+const NO_WARNINGS: SurveyHarmonizedView['codeWarnings'] = [];
+
 export function useHarmonizerView() {
   const { datasetId, surveyId } = useParams<{ datasetId?: string; surveyId?: string }>();
   const listHref = useHarmonizerListHref();
@@ -54,7 +59,9 @@ export function useHarmonizerView() {
   const [surveyView, setSurveyView] = useState<SurveyHarmonizedView | null>(null);
   const { canEdit } = useHarmonizerAccess({
     surveyId: datasetId
-      ? (datasetView?.dataset.id === datasetId ? datasetView.dataset.surveyId : undefined)
+      ? datasetView?.dataset.id === datasetId
+        ? datasetView.dataset.surveyId
+        : undefined
       : surveyId,
   });
   // `loading` es la primera carga (esqueleto); `refreshing`, un cambio de página o de
@@ -63,11 +70,17 @@ export function useHarmonizerView() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const loadedFor = useRef<string | null>(null);
+  /** Lo último que se cargó (destino, página y columnas), para no pedirlo dos veces. */
+  const lastFetch = useRef<string | null>(null);
 
-  const [selectedVariables, setSelectedVariables] = useState<string[]>(() =>
-    searchParams.getAll('variables'),
+  const selection = useVariableSelection(
+    surveyView?.availableVariables ?? null,
+    surveyView?.codeWarnings ?? NO_WARNINGS,
   );
-  const selectionKey = selectedVariables.join('\u0000');
+  const requestRef = useRef(selection.request);
+  requestRef.current = selection.request;
+  // La tabla pide las columnas cuando el usuario deja de marcar (y vuelve a la página 1).
+  const [requestKey, setRequestKey] = useState(selection.requestKey);
   const [pageSize, setPageSizeState] = useState(() => pageSizeFrom(searchParams.get('limit')));
   const [page, setPage] = useState(1);
 
@@ -83,12 +96,28 @@ export function useHarmonizerView() {
   const [attachError, setAttachError] = useState<string | null>(null);
   const [attachedTo, setAttachedTo] = useState<Dataset | null>(null);
 
+  useEffect(() => {
+    if (selection.requestKey === requestKey) return undefined;
+    const timer = window.setTimeout(() => {
+      setRequestKey(selection.requestKey);
+      setPage(1);
+    }, SELECTION_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [selection.requestKey, requestKey]);
+
   // El servidor manda solo la página pedida (SDI-93). Las variables elegidas también se
   // aplican en el servidor, así que la tabla coincide con la descarga.
   useEffect(() => {
+    const target = datasetId ?? surveyId ?? null;
+    const fetchId = `${target}|${page}|${pageSize}|${datasetId ? '' : requestKey}`;
+    // La primera respuesta da las variables de la encuesta y la clave cambia de forma, no de
+    // columnas: no se vuelve a pedir.
+    if (lastFetch.current === fetchId) {
+      setRefreshing(false);
+      return undefined;
+    }
     let active = true;
     const controller = new AbortController();
-    const target = datasetId ?? surveyId ?? null;
     if (loadedFor.current === target) setRefreshing(true);
     else setLoading(true);
     setLoadError(null);
@@ -104,16 +133,18 @@ export function useHarmonizerView() {
           if (!active) return;
           setDatasetView(view);
           setSurveyView(null);
+          lastFetch.current = fetchId;
         } else if (surveyId) {
           const view = await harmonizerService.getSurveyHarmonized(
             surveyId,
-            selectedVariables,
+            requestRef.current,
             request,
             controller.signal,
           );
           if (!active) return;
           setSurveyView(view);
           setDatasetView(null);
+          lastFetch.current = `${target}|${page}|${pageSize}|${responseKey(view)}`;
         }
         loadedFor.current = target;
       } catch (err) {
@@ -130,9 +161,8 @@ export function useHarmonizerView() {
       active = false;
       controller.abort();
     };
-    // `selectionKey` representa a `selectedVariables`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [datasetId, surveyId, page, pageSize, selectionKey]);
+    // `requestKey` representa a `requestRef.current` (la selección ya esperada).
+  }, [datasetId, surveyId, page, pageSize, requestKey]);
 
   const headers = useMemo(() => {
     if (datasetView) return datasetView.headers;
@@ -174,38 +204,6 @@ export function useHarmonizerView() {
     ? `${datasetView.dataset.name} (${datasetView.dataset.year})`
     : (surveyView?.survey.name ?? '');
 
-  const isSelected = useCallback(
-    (variable: string) =>
-      selectedVariables.length === 0 || selectedVariables.includes(variable),
-    [selectedVariables],
-  );
-
-  const toggleVariable = useCallback(
-    (variable: string) => {
-      if (!surveyView) return;
-      const current =
-        selectedVariables.length === 0
-          ? [...surveyView.availableVariables]
-          : [...selectedVariables];
-      // Al volver a marcar una variable, regresa a su lugar en vez de irse al final (H-14).
-      const next = current.includes(variable)
-        ? current.filter((v) => v !== variable)
-        : surveyView.availableVariables.filter((v) => v === variable || current.includes(v));
-      setSelectedVariables(next);
-      setPage(1);
-      setSearchParams(
-        (prev) => {
-          const params = new URLSearchParams(prev);
-          params.delete('variables');
-          for (const value of next) params.append('variables', value);
-          return params;
-        },
-        { replace: true },
-      );
-    },
-    [surveyView, selectedVariables, setSearchParams],
-  );
-
   const download = useCallback(
     (format: ExportFormat) => {
       setDownloading(format);
@@ -215,7 +213,7 @@ export function useHarmonizerView() {
           if (datasetId) {
             await harmonizerService.downloadDatasetExport(datasetId, format);
           } else if (surveyId) {
-            await harmonizerService.downloadSurveyExport(surveyId, format, selectedVariables);
+            await harmonizerService.downloadSurveyExport(surveyId, format, selection.request);
           }
         } catch (err) {
           setDownloadError(errorMessage(err, 'No se pudo descargar el archivo.'));
@@ -224,7 +222,7 @@ export function useHarmonizerView() {
         }
       })();
     },
-    [datasetId, surveyId, selectedVariables],
+    [datasetId, surveyId, selection.request],
   );
 
   useEffect(() => {
@@ -278,10 +276,14 @@ export function useHarmonizerView() {
         const source = datasetId
           ? { editionId: datasetId }
           : surveyId
-            ? { surveyId, variables: selectedVariables }
+            ? { surveyId, ...selection.request }
             : null;
         if (!source) throw new Error('missing source');
-        await resourcesService.attachHarmonized(attachTarget.organizationId, attachTarget.id, source);
+        await resourcesService.attachHarmonized(
+          attachTarget.organizationId,
+          attachTarget.id,
+          source,
+        );
 
         setAttachedTo(attachTarget);
         setAttachOpen(false);
@@ -294,7 +296,7 @@ export function useHarmonizerView() {
         setAttaching(false);
       }
     })();
-  }, [attachTarget, datasetId, surveyId, selectedVariables]);
+  }, [attachTarget, datasetId, surveyId, selection.request]);
 
   const crumbs: Crumb[] = [
     { label: 'Inicio', href: '/dashboard' },
@@ -326,8 +328,7 @@ export function useHarmonizerView() {
     pageSize,
     setPageSize,
     title,
-    isSelected,
-    toggleVariable,
+    selection,
     download,
     attachOpen,
     attachQuery,

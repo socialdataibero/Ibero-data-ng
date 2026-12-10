@@ -75,7 +75,10 @@ export function HarmonizerUpload() {
       restoreSubmitFocus.current = false;
       submitRef.current?.focus();
     }
-    if (stage === 'uploading' || (stage === 'processing' && document.activeElement === document.body)) {
+    if (
+      stage === 'uploading' ||
+      (stage === 'processing' && document.activeElement === document.body)
+    ) {
       progressRef.current?.focus({ preventScroll: true });
     }
     if (stage !== 'idle') {
@@ -98,9 +101,11 @@ export function HarmonizerUpload() {
   const header = (
     <PageHeader
       title="Subir archivo"
-      intro={canCreate
-        ? 'Sube una edición (CSV o DBF) a una encuesta existente o crea una encuesta nueva al mismo tiempo.'
-        : undefined}
+      intro={
+        canCreate
+          ? 'Sube una edición (CSV o DBF) a una encuesta existente o crea una encuesta nueva al mismo tiempo.'
+          : undefined
+      }
       crumbs={CRUMBS}
       action={
         <Button
@@ -123,9 +128,13 @@ export function HarmonizerUpload() {
           {accessLoading ? (
             <p role="status">Cargando organizaciones…</p>
           ) : accessError ? (
-            <p className="c-harmonizer-upload__error" role="alert">{accessError}</p>
+            <p className="c-harmonizer-upload__error" role="alert">
+              {accessError}
+            </p>
           ) : (
-            <p role="status">Necesitas el rol Administrador o Editor en una organización para subir archivos.</p>
+            <p role="status">
+              Necesitas el rol Administrador o Editor en una organización para subir archivos.
+            </p>
           )}
         </div>
       </div>
@@ -218,16 +227,21 @@ export function HarmonizerUpload() {
                   onChange={(event) => setOrganizationId(event.target.value)}
                   required
                   disabled={organizations.length === 0}
-                  aria-describedby={organizations.length === 0 ? 'upload-organization-help' : undefined}
+                  aria-describedby={
+                    organizations.length === 0 ? 'upload-organization-help' : undefined
+                  }
                 >
                   <option value="">Selecciona una organización</option>
                   {organizations.map((organization) => (
-                    <option key={organization.id} value={organization.id}>{organization.name}</option>
+                    <option key={organization.id} value={organization.id}>
+                      {organization.name}
+                    </option>
                   ))}
                 </select>
                 {organizations.length === 0 ? (
                   <p id="upload-organization-help" role="status">
-                    Necesitas el rol Administrador o Editor en una organización para crear encuestas.
+                    Necesitas el rol Administrador o Editor en una organización para crear
+                    encuestas.
                   </p>
                 ) : null}
               </div>
@@ -311,7 +325,9 @@ export function HarmonizerUpload() {
                 aria-required="true"
                 aria-invalid={!!fieldErrors.design}
                 aria-describedby={
-                  fieldErrors.design ? 'dataset-design-help dataset-design-error' : 'dataset-design-help'
+                  fieldErrors.design
+                    ? 'dataset-design-help dataset-design-error'
+                    : 'dataset-design-help'
                 }
               >
                 <option value="">Selecciona el diseño</option>
@@ -322,8 +338,8 @@ export function HarmonizerUpload() {
                 ))}
               </select>
               <p id="dataset-design-help" className="form-help">
-                «Censal» si se enumeró a toda la población (como el Censo de Población). «Muestral» si
-                cada registro representa a varias unidades (como la ENOE o la ENIGH): en el mapeo
+                «Censal» si se enumeró a toda la población (como el Censo de Población). «Muestral»
+                si cada registro representa a varias unidades (como la ENOE o la ENIGH): en el mapeo
                 tendrás que marcar la columna del factor de expansión.
               </p>
               {fieldErrors.design ? (
@@ -377,16 +393,27 @@ export function HarmonizerUpload() {
                 icon="pictogram-file-upload"
                 disabled={uploading || !canUpload}
               >
-                {stage === 'processing' ? 'Procesando…' : uploading ? 'Subiendo…' : 'Subir y mapear'}
+                {stage === 'processing'
+                  ? 'Procesando…'
+                  : uploading
+                    ? 'Subiendo…'
+                    : 'Subir y mapear'}
               </Button>
             </div>
           </fieldset>
 
           {stage === 'uploading' ? (
-            <div className="c-harmonizer-upload__progress" role="status" tabIndex={-1} ref={progressRef}>
+            <div
+              className="c-harmonizer-upload__progress"
+              role="status"
+              tabIndex={-1}
+              ref={progressRef}
+            >
               <label htmlFor="upload-progress">
                 Subiendo {formatBytes(progress.sent)} de {formatBytes(progress.total)}
-                {progress.total > 0 ? ` (${Math.floor((progress.sent / progress.total) * 100)} %)` : ''}
+                {progress.total > 0
+                  ? ` (${Math.floor((progress.sent / progress.total) * 100)} %)`
+                  : ''}
               </label>
               <progress id="upload-progress" max={progress.total || 1} value={progress.sent} />
               <p className="form-help">
@@ -400,7 +427,12 @@ export function HarmonizerUpload() {
           ) : null}
 
           {stage === 'processing' ? (
-            <div className="c-harmonizer-upload__progress" role="status" tabIndex={-1} ref={progressRef}>
+            <div
+              className="c-harmonizer-upload__progress"
+              role="status"
+              tabIndex={-1}
+              ref={progressRef}
+            >
               <ImportProgress
                 phase={processing.phase}
                 rowsRead={processing.rowsRead}
