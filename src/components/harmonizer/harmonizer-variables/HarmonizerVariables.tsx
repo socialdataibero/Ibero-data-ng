@@ -6,6 +6,7 @@ import { PageHeader } from '../../shared/page-header/PageHeader';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { StatusBadge } from '../../shared/status-badge/StatusBadge';
 import { AlertBanner } from '../../shared/alert-banner/AlertBanner';
+import { InfoPopover } from '../../shared/info-popover/InfoPopover';
 import { PopoverButton } from '../../shared/popover/Popover';
 import { OverflowMenu, type OverflowMenuItem } from '../../shared/overflow-menu/OverflowMenu';
 import { Filters } from '../../shared/filters/Filters';
@@ -100,30 +101,20 @@ export function HarmonizerVariables() {
             <>
               Variables de «{data.survey.name}». Su nombre es la columna en la vista armonizada y en
               los exportados.{' '}
-              <PopoverButton
-                label="Cómo funciona"
-                wide
-                className="c-harmonizer-variables__how"
-                content={
-                  <>
-                    <p>
-                      <strong>Códigos entre ediciones</strong> compara los valores de cada variable
-                      entre las ediciones que la usan, con las etiquetas de sus diccionarios. Avisa
-                      cuando un mismo código significa cosas distintas, cuando una misma categoría
-                      tiene otro código o cuando un código solo aparece en algunos años.
-                    </p>
-                    <p>
-                      En <strong>Revisar</strong> ves el detalle, recodificas a códigos comunes, la
-                      marcas como revisada o describes su uso en análisis (qué tipo de variable es y
-                      a quién se le preguntó).
-                    </p>
-                    <p>Solo se pueden eliminar las variables que no mapea ninguna edición.</p>
-                  </>
-                }
-              >
-                <span className="pictogram-info" aria-hidden="true" />
-                Cómo funciona
-              </PopoverButton>
+              <InfoPopover label="Cómo funciona">
+                <p>
+                  <strong>Códigos entre ediciones</strong> compara los valores de cada variable
+                  entre las ediciones que la usan, con las etiquetas de sus diccionarios. Avisa
+                  cuando un mismo código significa cosas distintas, cuando una misma categoría tiene
+                  otro código o cuando un código solo aparece en algunos años.
+                </p>
+                <p>
+                  En <strong>Revisar</strong> ves el detalle, recodificas a códigos comunes, la
+                  marcas como revisada o describes su uso en análisis (qué tipo de variable es y a
+                  quién se le preguntó).
+                </p>
+                <p>Solo se pueden eliminar las variables que no mapea ninguna edición.</p>
+              </InfoPopover>
             </>
           ) : undefined
         }
@@ -306,19 +297,16 @@ export function HarmonizerVariables() {
                             <th scope="col">
                               <span className="c-harmonizer-variables__th">
                                 Códigos entre ediciones
-                                <PopoverButton
-                                  label="Qué es Códigos entre ediciones"
+                                <InfoPopover
+                                  ariaLabel="Qué es Códigos entre ediciones"
                                   tooltip="Compara los códigos de la variable entre sus ediciones"
-                                  content={
-                                    <p>
-                                      Compara los códigos de la variable entre las ediciones que la
-                                      usan, con las etiquetas de sus diccionarios. Si difieren,
-                                      entra a Revisar.
-                                    </p>
-                                  }
                                 >
-                                  <span className="pictogram-info" aria-hidden="true" />
-                                </PopoverButton>
+                                  <p>
+                                    Compara los códigos de la variable entre las ediciones que la
+                                    usan, con las etiquetas de sus diccionarios. Si difieren, entra
+                                    a Revisar.
+                                  </p>
+                                </InfoPopover>
                               </span>
                             </th>
                             <th scope="col" className="c-harmonizer-variables__actions-cell">

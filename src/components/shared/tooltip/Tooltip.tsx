@@ -83,7 +83,8 @@ export function Tooltip({
       className={['tooltip-anchor', className].filter(Boolean).join(' ')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      // Solo con el foco del teclado: no al devolverlo al botón después de un clic.
+      onFocus={(event) => setFocused(event.target.matches(':focus-visible'))}
       onBlur={() => setFocused(false)}
     >
       {describe ? cloneElement(children, { 'aria-describedby': id }) : children}

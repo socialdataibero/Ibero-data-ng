@@ -1,0 +1,126 @@
+.file-dropzone {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px dashed var(--field-border);
+  border-radius: 8px;
+  background-color: var(--field-bg);
+  color: var(--field-color);
+}
+
+.file-dropzone--filled {
+  border-style: solid;
+}
+
+.file-dropzone--invalid {
+  border-color: var(--border-error);
+}
+
+.file-dropzone:not(.file-dropzone--disabled):hover,
+.file-dropzone--dragging {
+  background-color: var(--state-hover);
+}
+
+.file-dropzone--dragging {
+  border-color: var(--state-focus);
+}
+
+.file-dropzone:has(input:focus-visible) {
+  outline: 2px solid var(--state-focus);
+  outline-offset: 2px;
+}
+
+/* El ancho de los campos de la plataforma le gana a .a11y-sr-only y ensancharía la página. */
+.file-dropzone input[type='file'] {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
+.file-dropzone__pick {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px; /* spacing-1 */
+  min-width: 0;
+  min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  margin: 0;
+  padding: 8px 16px; /* spacing-1, spacing-2 */
+  font-weight: 400;
+  color: inherit;
+  cursor: pointer;
+}
+
+.file-dropzone--filled .file-dropzone__pick {
+  padding-right: 8px; /* spacing-1 */
+}
+
+/* En un campo angosto, los formatos o el tamaño bajan a otra línea. */
+.file-dropzone__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px; /* spacing-1 */
+  min-width: 0;
+}
+
+.file-dropzone--disabled .file-dropzone__pick {
+  color: var(--field-disabled-color);
+  cursor: default;
+}
+
+.file-dropzone__link {
+  color: var(--text-accent);
+  text-decoration: underline;
+}
+
+.file-dropzone--disabled .file-dropzone__link {
+  color: inherit;
+}
+
+.file-dropzone__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-dropzone__note {
+  flex: none;
+  font-size: 0.875rem; /* text-size-2 */
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* A la derecha si cabe en la misma línea; si no, debajo del texto. */
+.file-dropzone__text > :first-child:not(.file-dropzone__name) {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.file-dropzone__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+}
+
+.file-dropzone__remove:hover {
+  background-color: var(--state-hover);
+}
+
+.file-dropzone__remove:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: -2px;
+}

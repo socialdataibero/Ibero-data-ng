@@ -13,10 +13,23 @@ const EDGE = 8;
  */
 const HIDDEN: CSSProperties = { position: 'fixed', top: 0, left: 0, opacity: 0, pointerEvents: 'none' };
 
+/** Hasta dónde se puede subir: la barra superior fija (`AdminMainNav`) va encima de lo flotante. */
+function topEdge(): number {
+  const nav = document.querySelector('.admin-main-nav');
+  return Math.max(0, nav?.getBoundingClientRect().bottom ?? 0) + EDGE;
+}
+
+/** Si algo de ese alto cabe en la ventana, arriba o abajo del ancla. */
+export function fitsBeside(anchor: HTMLElement, height: number): boolean {
+  const { top, bottom } = anchor.getBoundingClientRect();
+  return top - GAP - height >= topEdge() || bottom + GAP + height <= window.innerHeight - EDGE;
+}
+
 /**
  * Coloca un elemento flotante (tooltip, menú) junto a su ancla con `position: fixed`, así no lo
- * recorta un contenedor con `overflow`. Va del lado pedido si cabe y si no, del otro, y nunca se
- * sale de la ventana por los lados. Se recoloca al desplazar la página o cambiar su tamaño.
+ * recorta un contenedor con `overflow`. Va del lado pedido si cabe y si no, del otro; si no cabe en
+ * ninguno, se sube lo necesario para que se vea completo. Nunca se sale de la ventana por los
+ * lados. Se recoloca al desplazar la página o cambiar su tamaño.
  */
 export function useAnchoredPosition(
   anchorRef: RefObject<HTMLElement | null>,
@@ -45,9 +58,14 @@ export function useAnchoredPosition(
 
       const above = a.top - GAP - height;
       const below = a.bottom + GAP;
-      const fitsAbove = above >= EDGE;
+      const highest = topEdge();
+      const fitsAbove = above >= highest;
       const fitsBelow = below + height <= viewportHeight - EDGE;
-      const top = side === 'top' ? (fitsAbove || !fitsBelow ? above : below) : fitsBelow || !fitsAbove ? below : above;
+      const beside = side === 'top' ? (fitsAbove || !fitsBelow ? above : below) : fitsBelow || !fitsAbove ? below : above;
+      const top =
+        fitsAbove || fitsBelow
+          ? beside
+          : Math.max(highest, Math.min(beside, viewportHeight - EDGE - height));
 
       const wanted =
         align === 'center' ? a.left + a.width / 2 - width / 2 : align === 'end' ? a.right - width : a.left;

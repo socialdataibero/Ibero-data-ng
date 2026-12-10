@@ -3,9 +3,14 @@ import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
+import { EmptyState } from '../../shared/empty-state/EmptyState';
+import { FileDropzone } from '../../shared/file-dropzone/FileDropzone';
+import { InfoPopover } from '../../shared/info-popover/InfoPopover';
+import { OverflowMenu } from '../../shared/overflow-menu/OverflowMenu';
 import { HarmonizerCodebooksSkeleton } from './HarmonizerCodebooksSkeleton';
 import { useHarmonizerCodebooks } from './useHarmonizerCodebooks';
 import { VALUE_TYPE_LABEL, type CodebookCategory } from '../../../core/models/harmonizer.model';
+import '../../shared/cards-section/cards-section.css';
 import './harmonizer-codebooks.css';
 
 const KIND_LABEL: Record<CodebookCategory['kind'], string> = {
@@ -32,6 +37,9 @@ function CategoryList({ categories }: { categories: CodebookCategory[] }) {
   );
 }
 
+const variablesLabel = (n: number) =>
+  `${n.toLocaleString('es-MX')} ${n === 1 ? 'variable' : 'variables'}`;
+
 export function HarmonizerCodebooks() {
   const {
     canEdit,
@@ -44,8 +52,8 @@ export function HarmonizerCodebooks() {
     listHref,
     name,
     setName,
+    file,
     chooseFile,
-    fileInputKey,
     fieldErrors,
     uploading,
     uploadError,
@@ -73,17 +81,53 @@ export function HarmonizerCodebooks() {
         intro={
           data ? (
             <>
-              Diccionarios de la encuesta «{data.survey.name}». Un diccionario describe cada columna
-              de un archivo y el significado de sus códigos; se sube una vez y sirve para todas las
-              ediciones que tengan esas columnas.
+              {/* En el celular no hay ruta de navegación, que es donde está el nombre. */}
+              <p className="hidden-desktop c-harmonizer-codebooks__survey">{data.survey.name}</p>
+              Describen cada columna de un archivo y el significado de sus códigos.{' '}
+              <InfoPopover label="Cómo funciona">
+                <ul>
+                  <li>
+                    Un diccionario se sube una vez y sirve para todas las ediciones que tengan esas
+                    columnas.
+                  </li>
+                  <li>
+                    Después de subirlo, en el mapeo de cada edición eliges qué diccionario le
+                    corresponde.
+                  </li>
+                  <li>
+                    Borrar un diccionario deja sin diccionario a las ediciones que lo usan; sus
+                    mapeos y recodificaciones no cambian.
+                  </li>
+                </ul>
+                <p>
+                  <Link
+                    to={`/harmonizer/surveys/${surveyId}/variables`}
+                    className="hyperlink popover__action"
+                  >
+                    Ver las variables de la encuesta
+                  </Link>
+                </p>
+              </InfoPopover>
             </>
           ) : undefined
         }
         crumbs={crumbs}
         action={
-          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href={listHref}>
-            Encuestas
-          </Button>
+          <>
+            {data && canEdit ? (
+              <Button
+                type="button"
+                variant="secondary"
+                icon="pictogram-file-download"
+                onClick={downloadTemplate}
+              >
+                Plantilla CSV
+              </Button>
+            ) : null}
+            <Button type="button" variant="secondary" icon="pictogram-arrow-left" href={listHref}>
+              Encuestas
+            </Button>
+          </>
         }
       />
 
@@ -103,13 +147,56 @@ export function HarmonizerCodebooks() {
                 <h2 id="codebook-upload-title" className="c-harmonizer-codebooks__title">
                   Subir un diccionario
                 </h2>
-                <p className="text-color-secondary">
-                  Acepta el <strong>descriptor del INEGI</strong> tal como se descarga (.xls o
-                  .xlsx, una hoja por tabla: VIVIENDAS, PERSONAS…) o la{' '}
-                  <strong>plantilla CSV</strong> de la plataforma, para otras encuestas o para
-                  descriptores que solo existen en PDF. Después, en el mapeo de cada edición elige
-                  el diccionario que le corresponde.
-                </p>
+                <div className="text-color-secondary">
+                  Descriptor del INEGI o plantilla CSV de la plataforma.{' '}
+                  <InfoPopover label="Qué formatos acepta" size="large">
+                    <p>
+                      <strong>Descriptor del INEGI</strong>
+                    </p>
+                    <p>
+                      El .xls o .xlsx tal como se descarga, con una hoja por tabla (VIVIENDAS,
+                      PERSONAS…).
+                    </p>
+                    <p>
+                      <strong>Plantilla CSV</strong>
+                    </p>
+                    <p>
+                      Para otras encuestas o descriptores que solo existen en PDF. Una fila por
+                      variable o por categoría:
+                    </p>
+                    <dl className="c-harmonizer-codebooks__columns">
+                      <dt>
+                        <code>tipo</code>
+                      </dt>
+                      <dd>
+                        Texto, entero o decimal. Va en la primera fila de cada variable, junto con
+                        su descripción.
+                      </dd>
+                      <dt>
+                        <code>codigo</code> y <code>etiqueta</code>
+                      </dt>
+                      <dd>Cada fila con ellos agrega una categoría.</dd>
+                      <dt>
+                        <code>faltante</code>
+                      </dt>
+                      <dd>Con «sí», marca la categoría como «No especificado».</dd>
+                      <dt>
+                        <code>tabla</code>
+                      </dt>
+                      <dd>Opcional. Separa archivos distintos (viviendas, personas).</dd>
+                    </dl>
+                    <p>
+                      <button
+                        type="button"
+                        className="hyperlink popover__action"
+                        onClick={downloadTemplate}
+                      >
+                        Descargar plantilla CSV
+                        <span className="pictogram-file-download" aria-hidden="true" />
+                      </button>
+                    </p>
+                  </InfoPopover>
+                </div>
                 <form className="c-harmonizer-codebooks__form" onSubmit={submit} noValidate>
                   <div className="c-harmonizer-codebooks__field">
                     <label htmlFor="codebook-name">Nombre</label>
@@ -118,7 +205,7 @@ export function HarmonizerCodebooks() {
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="ej. Censo 2010"
+                      placeholder="Censo 2010"
                       aria-required="true"
                       aria-invalid={!!fieldErrors.name}
                       aria-describedby={fieldErrors.name ? 'codebook-name-error' : undefined}
@@ -134,17 +221,18 @@ export function HarmonizerCodebooks() {
                     ) : null}
                   </div>
                   <div className="c-harmonizer-codebooks__field">
-                    <label htmlFor="codebook-file">Archivo (.xls, .xlsx o .csv)</label>
-                    <input
-                      key={fileInputKey}
+                    <label htmlFor="codebook-file">Archivo</label>
+                    <FileDropzone
                       id="codebook-file"
-                      type="file"
+                      file={file}
+                      onChange={chooseFile}
                       accept=".xls,.xlsx,.csv"
-                      onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
-                      aria-required="true"
-                      aria-invalid={!!fieldErrors.file}
-                      aria-describedby={
-                        fieldErrors.file ? 'codebook-file-error' : 'codebook-file-help'
+                      required
+                      invalid={!!fieldErrors.file}
+                      describedBy={
+                        fieldErrors.file
+                          ? 'codebook-file-error codebook-file-help'
+                          : 'codebook-file-help'
                       }
                     />
                     {fieldErrors.file ? (
@@ -155,33 +243,20 @@ export function HarmonizerCodebooks() {
                       >
                         {fieldErrors.file}
                       </p>
-                    ) : (
-                      <p id="codebook-file-help" className="form-help">
-                        Máximo 20 MB. El CSV debe estar en UTF-8.
-                      </p>
-                    )}
+                    ) : null}
                   </div>
-                  <div className="c-harmonizer-codebooks__form-actions">
-                    <Button type="submit" variant="primary" disabled={uploading}>
-                      {uploading ? 'Subiendo…' : 'Subir diccionario'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      icon="pictogram-file-download"
-                      onClick={downloadTemplate}
-                    >
-                      Plantilla CSV
-                    </Button>
-                  </div>
+                  <p id="codebook-file-help" className="form-help c-harmonizer-codebooks__help">
+                    Hasta 20 MB. Los CSV deben estar en UTF-8.
+                  </p>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    className="c-harmonizer-codebooks__submit"
+                    disabled={uploading}
+                  >
+                    {uploading ? 'Subiendo…' : 'Subir diccionario'}
+                  </Button>
                 </form>
-                <p className="form-help">
-                  Plantilla: una fila por variable o por categoría. La primera fila de cada variable
-                  lleva su descripción y su <code>tipo</code> (texto, entero o decimal); cada fila
-                  con <code>codigo</code> y <code>etiqueta</code> agrega una categoría, y{' '}
-                  <code>faltante = sí</code> la marca como «No especificado». <code>tabla</code> es
-                  opcional y separa archivos distintos (viviendas, personas).
-                </p>
                 {uploadError ? (
                   <p className="c-harmonizer-codebooks__error" role="alert">
                     {uploadError}
@@ -191,8 +266,10 @@ export function HarmonizerCodebooks() {
                   <p className="c-harmonizer-codebooks__success" role="status">
                     Se subió «{uploaded.name}»:{' '}
                     {uploaded.tables
-                      .map((t) => `${t.name ? `${t.name}, ` : ''}${t.variableCount} variables`)
-                      .join(' · ')}
+                      .map(
+                        (t) => `${t.name ? `${t.name}, ` : ''}${variablesLabel(t.variableCount)}`,
+                      )
+                      .join('; ')}
                     .
                   </p>
                 ) : null}
@@ -205,94 +282,113 @@ export function HarmonizerCodebooks() {
               </p>
             ) : null}
 
-            {data.items.length === 0 ? (
-              <p className="text-color-secondary">Esta encuesta todavía no tiene diccionarios.</p>
-            ) : (
-              <TableScroll label="Diccionarios de la encuesta">
-                <table className="table-condensed c-harmonizer-codebooks__table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Nombre</th>
-                      <th scope="col">Tablas</th>
-                      <th scope="col">Ediciones que lo usan</th>
-                      <th scope="col">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.items.map((codebook) => (
-                      <tr key={codebook.id}>
-                        <td>
-                          <strong>{codebook.name}</strong>
-                          <div className="text-color-secondary c-harmonizer-codebooks__meta">
-                            {codebook.fileName} ·{' '}
-                            {codebook.format === 'inegi' ? 'descriptor del INEGI' : 'plantilla CSV'}
-                          </div>
-                        </td>
-                        <td>
-                          <ul className="c-harmonizer-codebooks__list">
-                            {codebook.tables.map((t) => (
-                              <li key={t.name}>
-                                {t.name || 'sin tabla'}: {t.variableCount} variables
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                        <td>
-                          {codebook.datasets.length === 0 ? (
-                            <span className="text-color-secondary">Ninguna</span>
-                          ) : (
+            <section aria-labelledby="codebooks-title">
+              <h2 id="codebooks-title" className="cards-section__subtitle">
+                Diccionarios
+                <span className="cards-section__count">
+                  {data.items.length.toLocaleString('es-MX')}
+                </span>
+              </h2>
+              {data.items.length === 0 ? (
+                <EmptyState
+                  icon="pictogram-document"
+                  title="Esta encuesta todavía no tiene diccionarios"
+                >
+                  {canEdit
+                    ? 'Sube uno arriba. Después elige qué diccionario usa cada edición al mapearla.'
+                    : null}
+                </EmptyState>
+              ) : (
+                <TableScroll label="Diccionarios de la encuesta">
+                  <table className="table-condensed c-harmonizer-codebooks__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Tablas</th>
+                        <th scope="col">Ediciones que lo usan</th>
+                        <th scope="col">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.items.map((codebook) => (
+                        <tr key={codebook.id}>
+                          <td>
+                            <strong>{codebook.name}</strong>
+                            <div className="text-color-secondary c-harmonizer-codebooks__meta">
+                              {codebook.fileName} (
+                              {codebook.format === 'inegi'
+                                ? 'descriptor del INEGI'
+                                : 'plantilla CSV'}
+                              )
+                            </div>
+                          </td>
+                          <td>
                             <ul className="c-harmonizer-codebooks__list">
-                              {codebook.datasets.map((d) => (
-                                <li key={d.id}>
-                                  <Link
-                                    to={`/harmonizer/datasets/${d.id}/${canEdit ? 'mapping' : 'harmonized'}`}
-                                    className="hyperlink"
-                                  >
-                                    {d.name}
-                                  </Link>{' '}
-                                  <span className="text-color-secondary">
-                                    ({d.year}
-                                    {d.table ? `, tabla ${d.table}` : ''})
-                                  </span>
+                              {codebook.tables.map((t) => (
+                                <li key={t.name}>
+                                  {t.name || 'Sin tabla'}: {variablesLabel(t.variableCount)}
                                 </li>
                               ))}
                             </ul>
-                          )}
-                        </td>
-                        <td>
-                          <nav
-                            className="c-harmonizer-codebooks__actions"
-                            aria-label={`Acciones de ${codebook.name}`}
-                          >
-                            <button
-                              type="button"
-                              className="hyperlink"
-                              aria-expanded={openId === codebook.id}
-                              aria-controls={`codebook-detail-${codebook.id}`}
-                              onClick={() => toggleDetail(codebook)}
-                            >
-                              {openId === codebook.id ? 'Ocultar' : 'Ver variables'}
-                            </button>
-                            <span className="c-harmonizer-codebooks__separator" aria-hidden="true">
-                              |
-                            </span>
-                            <button
-                              type="button"
-                              className="hyperlink"
-                              aria-label={`Eliminar diccionario ${codebook.name}`}
-                              disabled={!canEdit || removingId === codebook.id}
-                              onClick={() => requestRemove(codebook)}
-                            >
-                              Eliminar
-                            </button>
-                          </nav>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableScroll>
-            )}
+                          </td>
+                          <td>
+                            {codebook.datasets.length === 0 ? (
+                              <span className="text-color-secondary">Ninguna</span>
+                            ) : (
+                              <ul className="c-harmonizer-codebooks__list">
+                                {codebook.datasets.map((d) => (
+                                  <li key={d.id}>
+                                    <Link
+                                      to={`/harmonizer/datasets/${d.id}/${canEdit ? 'mapping' : 'harmonized'}`}
+                                      className="hyperlink"
+                                    >
+                                      {d.name}
+                                    </Link>{' '}
+                                    <span className="text-color-secondary">
+                                      ({d.year}
+                                      {d.table ? `, tabla ${d.table}` : ''})
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </td>
+                          <td>
+                            <div className="c-harmonizer-codebooks__actions">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                aria-label={`${openId === codebook.id ? 'Ocultar' : 'Ver'} variables de ${codebook.name}`}
+                                aria-expanded={openId === codebook.id}
+                                aria-controls={`codebook-detail-${codebook.id}`}
+                                onClick={() => toggleDetail(codebook)}
+                              >
+                                {openId === codebook.id ? 'Ocultar variables' : 'Ver variables'}
+                              </Button>
+                              {canEdit ? (
+                                <OverflowMenu
+                                  label={`Más acciones de ${codebook.name}`}
+                                  items={[
+                                    {
+                                      id: 'delete',
+                                      label: 'Eliminar',
+                                      danger: true,
+                                      disabled: removingId === codebook.id,
+                                      onSelect: () => requestRemove(codebook),
+                                    },
+                                  ]}
+                                />
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableScroll>
+              )}
+            </section>
 
             {openId ? (
               <section
@@ -315,7 +411,7 @@ export function HarmonizerCodebooks() {
                   detail.tables.map((table) => (
                     <div key={table.name}>
                       <h3 className="c-harmonizer-codebooks__subtitle">
-                        {table.name || 'Sin tabla'} · {table.variableCount} variables
+                        {table.name || 'Sin tabla'}: {variablesLabel(table.variableCount)}
                       </h3>
                       <TableScroll label={`Diccionario de ${table.name || 'Sin tabla'}`}>
                         <table className="table-condensed c-harmonizer-codebooks__table">
@@ -367,15 +463,6 @@ export function HarmonizerCodebooks() {
                 )}
               </section>
             ) : null}
-
-            <p className="text-color-secondary c-harmonizer-codebooks__note">
-              Borrar un diccionario deja sin diccionario a las ediciones que lo usan; sus mapeos y
-              recodificaciones no cambian. Ver también las{' '}
-              <Link to={`/harmonizer/surveys/${surveyId}/variables`} className="hyperlink">
-                variables de la encuesta
-              </Link>
-              .
-            </p>
           </>
         ) : null}
       </div>
@@ -386,10 +473,10 @@ export function HarmonizerCodebooks() {
         message={
           pendingDelete ? (
             <>
-              ¿Borrar el diccionario «{pendingDelete.name}»?
+              ¿Borrar el diccionario «{pendingDelete.name}»?{' '}
               {pendingDelete.datasets.length > 0
-                ? ` ${pendingDelete.datasets.length === 1 ? 'Una edición lo usa y quedará' : `${pendingDelete.datasets.length} ediciones lo usan y quedarán`} sin diccionario.`
-                : ''}{' '}
+                ? 'Las ediciones que usan este diccionario se quedarán sin él. Sus mapeos y recodificaciones no cambian.'
+                : 'Ninguna edición lo usa.'}{' '}
               Esto no se puede deshacer.
             </>
           ) : null

@@ -1,16 +1,21 @@
 .c-harmonizer-codebooks {
-  --field-bg: var(--bg, #fff);
-  --field-border: var(--border, #e4e4e7);
-  --field-color: var(--ink, #18181b);
+  --field-bg: var(--bg);
+  --field-border: var(--border);
+  --field-color: var(--ink);
 
   display: block;
   margin: 0;
 }
 
+.c-harmonizer-codebooks__survey {
+  margin: 0 0 4px; /* spacing-min */
+  font-weight: 500;
+}
+
 .c-harmonizer-codebooks__body {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.5rem; /* spacing-3 */
   padding-block: 1.5rem;
 }
 
@@ -20,18 +25,17 @@
   }
 }
 
+.c-harmonizer-codebooks__body > * {
+  min-width: 0;
+}
+
 .c-harmonizer-codebooks__panel {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 8px; /* spacing-1 */
   padding: 1rem;
-  border: 1px solid var(--border, #e4e4e7);
+  border: 1px solid var(--border);
   border-radius: 8px;
-}
-
-.c-harmonizer-codebooks__panel > p {
-  max-width: 52rem;
-  margin: 0;
 }
 
 .c-harmonizer-codebooks__title {
@@ -44,30 +48,89 @@
   font-size: 1rem;
 }
 
+/* Columnas de la plantilla en «Qué formatos acepta»: nombre y explicación. */
+.c-harmonizer-codebooks__columns {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 16px; /* spacing-1, spacing-2 */
+  margin: 8px 0; /* spacing-1 */
+}
+
+.c-harmonizer-codebooks__columns :is(dt, dd) {
+  margin: 0;
+  font-weight: 400;
+}
+
+.c-harmonizer-codebooks__columns dt {
+  max-width: 6rem;
+}
+
+.c-harmonizer-codebooks code {
+  font-family: var(--typography-code);
+}
+
+.c-harmonizer-codebooks__columns code {
+  font-family: var(--typography-code);
+  color: var(--text-primary);
+}
+
+/* Formulario: apilado y, desde 1024 px, en una fila. Cada campo reparte su etiqueta, su control y
+   su error en las mismas tres filas, así los controles y el botón quedan alineados por abajo
+   aunque un campo tenga error y el otro no. */
 .c-harmonizer-codebooks__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
   gap: 1rem;
   margin: 0;
 }
 
 .c-harmonizer-codebooks__field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: min(18rem, 100%);
+  display: grid;
+  gap: 4px; /* spacing-min */
+  min-width: 0;
 }
 
-.c-harmonizer-codebooks__field p {
+.c-harmonizer-codebooks__field label {
   margin: 0;
 }
 
-.c-harmonizer-codebooks__form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-self: flex-end;
+.c-harmonizer-codebooks__field > input {
+  width: 100%;
+  min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  margin: 0;
+}
+
+.c-harmonizer-codebooks__help {
+  margin: 0;
+}
+
+.c-harmonizer-codebooks__submit {
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .c-harmonizer-codebooks__form {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    grid-template-rows: auto auto auto auto;
+    gap: 4px 1rem; /* spacing-min */
+  }
+
+  .c-harmonizer-codebooks__field {
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .c-harmonizer-codebooks__field > input {
+    height: 100%;
+  }
+
+  .c-harmonizer-codebooks__submit {
+    grid-area: 2 / 3;
+  }
+
+  .c-harmonizer-codebooks__help {
+    grid-area: 4 / 1 / auto / -1;
+  }
 }
 
 .c-harmonizer-codebooks__table td {
@@ -75,7 +138,7 @@
 }
 
 .c-harmonizer-codebooks__meta {
-  font-size: 0.8rem;
+  font-size: 0.75rem; /* text-size-1 */
 }
 
 .c-harmonizer-codebooks__list,
@@ -84,6 +147,10 @@
   padding: 0;
   list-style: none;
   font-size: 0.875rem;
+}
+
+.c-harmonizer-codebooks__list li {
+  margin: 0;
 }
 
 .c-harmonizer-codebooks__categories {
@@ -97,25 +164,22 @@
   white-space: nowrap;
 }
 
-.c-harmonizer-codebooks__separator {
-  color: var(--text-secondary, var(--color-secondary-7));
-  user-select: none;
-}
-
-.c-harmonizer-codebooks__note {
-  max-width: 48rem;
-  margin: 0;
-  font-size: 0.875rem;
-}
-
 .c-harmonizer-codebooks__error {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--error, #b00020);
+  color: var(--text-error);
 }
 
 .c-harmonizer-codebooks__success {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--success, #166534);
+  color: var(--text-confirm);
+}
+
+/* Táctil: 44 px para «Ver variables» y «⋯», como en Variables. */
+@media (pointer: coarse), screen and (max-width: 767px) {
+  .c-harmonizer-codebooks__actions :is(.overflow-menu__trigger, .button-small) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }

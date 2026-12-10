@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
 import { errorMessage } from '../../../core/api/http';
+import { sizeInMegabytes } from '../../../core/utils/file-size';
 import { downloadCsv } from '../../../core/utils/csv';
 import type {
   CodebookDetail,
@@ -13,6 +14,20 @@ import type {
 import type { Crumb } from '../../shared/page-header/PageHeader';
 
 const CODEBOOK_FILE = /\.(xlsx?|csv)$/i;
+
+/** El límite del servidor (`MAX_CODEBOOK_BYTES`). */
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+/** Por qué no se puede subir el archivo, o `undefined` si se puede. */
+function fileProblem(file: File): string | undefined {
+  if (!CODEBOOK_FILE.test(file.name)) {
+    return 'El diccionario debe ser un libro de Excel (.xls o .xlsx) o un archivo CSV (.csv).';
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return `El archivo pesa ${sizeInMegabytes(file.size)} y el máximo es 20 MB.`;
+  }
+  return undefined;
+}
 
 /** Plantilla CSV del diccionario, con un ejemplo de cada tipo de fila. */
 const TEMPLATE: string[][] = [
@@ -59,8 +74,6 @@ export function useHarmonizerCodebooks() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<CodebookSummary | null>(null);
-  // El input de archivo no se controla con `value`: se reinicia cambiando su `key`.
-  const [fileInputKey, setFileInputKey] = useState(0);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [detail, setDetail] = useState<CodebookDetail | null>(null);
@@ -103,7 +116,7 @@ export function useHarmonizerCodebooks() {
 
   const chooseFile = (chosen: File | null) => {
     setFile(chosen);
-    setFieldErrors((prev) => ({ ...prev, file: undefined }));
+    setFieldErrors((prev) => ({ ...prev, file: chosen ? fileProblem(chosen) : undefined }));
     // El nombre del archivo, sin extensión, es un buen nombre por defecto.
     if (chosen && name.trim() === '') setName(chosen.name.replace(/\.[^.]+$/, ''));
   };
@@ -114,11 +127,8 @@ export function useHarmonizerCodebooks() {
       if (!canEdit || uploading) return;
       const errors: { name?: string; file?: string } = {};
       if (name.trim() === '') errors.name = 'Escribe un nombre para el diccionario.';
-      if (!file) errors.file = 'Elige el archivo del diccionario.';
-      else if (!CODEBOOK_FILE.test(file.name)) {
-        errors.file =
-          'El diccionario debe ser un libro de Excel (.xls o .xlsx) o un archivo CSV (.csv).';
-      }
+      const problem = file ? fileProblem(file) : 'Elige el archivo del diccionario.';
+      if (problem) errors.file = problem;
       setFieldErrors(errors);
       setUploadError(null);
       setUploaded(null);
@@ -130,7 +140,6 @@ export function useHarmonizerCodebooks() {
           setUploaded(created);
           setName('');
           setFile(null);
-          setFileInputKey((k) => k + 1);
           setRefreshKey((k) => k + 1);
         } catch (err) {
           setUploadError(errorMessage(err, 'No se pudo subir el diccionario.'));
@@ -190,8 +199,8 @@ export function useHarmonizerCodebooks() {
       setName(value);
       setFieldErrors((prev) => ({ ...prev, name: undefined }));
     },
+    file,
     chooseFile,
-    fileInputKey,
     fieldErrors,
     uploading,
     uploadError,

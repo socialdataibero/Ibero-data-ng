@@ -1,0 +1,6 @@
+/* «ⓘ Cómo funciona», dentro de una línea de texto, que puede ir atenuada. Con las dos clases, para
+   ganarle a `.popover-button` sin depender del orden en que se cargan los estilos. */
+.popover-button.info-popover--labeled {
+  color: var(--ink);
+  vertical-align: baseline;
+}

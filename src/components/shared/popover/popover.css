@@ -9,9 +9,16 @@
   border-radius: 8px;
 }
 
+/* Recibe el foco al abrirse, pero no es un control: su marco ya dice dónde está. */
+.popover:focus {
+  outline: none;
+}
+
 /* Una nota corta (ⓘ, ⚠): el ancho de lectura del tooltip. */
 .popover--note {
   max-width: min(16rem, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--admin-nav-height) - 16px);
+  overflow-y: auto;
   padding: 8px 16px; /* spacing-1, spacing-2 */
   font-size: 0.875rem; /* text-size-2 */
   font-weight: 400;
@@ -25,12 +32,56 @@
   max-width: min(20rem, calc(100vw - 16px));
 }
 
-.popover--note p {
+/* Una explicación con listas. */
+.popover--large {
+  max-width: min(26rem, calc(100vw - 16px));
+}
+
+/* El mismo contenido en el panel y en el diálogo. */
+:is(.popover--note, .popover-sheet__body) :is(p, ul) {
   margin: 0;
 }
 
-.popover--note p + p {
+:is(.popover--note, .popover-sheet__body) :is(p, ul) + :is(p, ul) {
   margin-top: 8px; /* spacing-1 */
+}
+
+:is(.popover--note, .popover-sheet__body) ul {
+  padding-left: 16px; /* spacing-2 */
+}
+
+:is(.popover--note, .popover-sheet__body) li {
+  margin: 0;
+}
+
+:is(.popover--note, .popover-sheet__body) li + li {
+  margin-top: 4px; /* spacing-min */
+}
+
+/* Un enlace o botón que va solo en su línea. */
+.popover__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+  font-size: inherit;
+}
+
+.popover__title {
+  font-size: 1rem; /* text-size-3 */
+  font-weight: 600;
+}
+
+.popover-sheet__body {
+  font-size: 0.875rem; /* text-size-2 */
+  line-height: 1.4;
+}
+
+.popover-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 
 /* El ícono que lo abre: sin marco, del color del texto que lo rodea. */
@@ -60,7 +111,8 @@
 
 /* En pantallas táctiles y angostas, al menos 44×44 px (como el botón de OverflowMenu). */
 @media (pointer: coarse), screen and (max-width: 767px) {
-  .popover-button {
+  .popover-button,
+  .popover__action {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }

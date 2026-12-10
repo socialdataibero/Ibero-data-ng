@@ -10,14 +10,8 @@ import { useDatasetDetail } from './useDatasetDetail';
 import './dataset-detail.css';
 import { SourceMetadataSummary } from './SourceMetadataSummary';
 import type { Resource } from '../../core/models/resource.model';
+import { sizeInMegabytes } from '../../core/utils/file-size';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
-
-/** A resource's size in MB (1 MB = 1024 × 1024 bytes, as in the upload limits), one decimal. */
-function sizeInMegabytes(bytes: number): string {
-  const mb = bytes / 1024 ** 2;
-  if (bytes > 0 && mb < 0.1) return '< 0.1 MB';
-  return `${mb.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
-}
 
 /**
  * Whether the templates can use a resource: they read its source metadata from the harmonizer

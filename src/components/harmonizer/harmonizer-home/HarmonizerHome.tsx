@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { Button } from 'sectei-library';
+import { EmptyState } from '../../shared/empty-state/EmptyState';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { SurveyModule } from '../../shared/survey-module/SurveyModule';
@@ -220,7 +221,7 @@ export function HarmonizerHome() {
         ) : null}
 
         {loadError ? (
-          <p className="c-harmonizer-home__empty-text" role="alert">
+          <p className="c-harmonizer-home__load-error" role="alert">
             {loadError}
           </p>
         ) : !hasLoaded ? (
@@ -240,27 +241,26 @@ export function HarmonizerHome() {
             </button>
           </p>
         ) : surveys.length === 0 ? (
-          <div className="c-harmonizer-home__empty">
-            <div className="c-harmonizer-home__empty-icon" aria-hidden="true">
-              <span className="pictogram-layers" />
-            </div>
-            <p className="c-harmonizer-home__empty-title">Todavía no hay encuestas</p>
-            <p className="c-harmonizer-home__empty-text">
-              {canCreate
-                ? 'Crea una encuesta o sube un archivo CSV o DBF para empezar a armonizar variables entre ediciones.'
-                : 'Aquí verás las encuestas de tus organizaciones. Para crear una necesitas el rol de Administrador o Editor en alguna; pídeselo a quien la administra.'}
-            </p>
-            {canCreate ? (
-              <div className="c-harmonizer-home__header-actions">
-                <Button type="button" variant="secondary" href="/harmonizer/new-survey">
-                  Nueva encuesta
-                </Button>
-                <Button type="button" variant="primary" href="/harmonizer/upload">
-                  Subir archivo
-                </Button>
-              </div>
-            ) : null}
-          </div>
+          <EmptyState
+            icon="pictogram-layers"
+            title="Todavía no hay encuestas"
+            actions={
+              canCreate ? (
+                <div className="c-harmonizer-home__header-actions">
+                  <Button type="button" variant="secondary" href="/harmonizer/new-survey">
+                    Nueva encuesta
+                  </Button>
+                  <Button type="button" variant="primary" href="/harmonizer/upload">
+                    Subir archivo
+                  </Button>
+                </div>
+              ) : null
+            }
+          >
+            {canCreate
+              ? 'Crea una encuesta o sube un archivo CSV o DBF para empezar a armonizar variables entre ediciones.'
+              : 'Aquí verás las encuestas de tus organizaciones. Para crear una necesitas el rol de Administrador o Editor en alguna; pídeselo a quien la administra.'}
+          </EmptyState>
         ) : (
           <div
             className={`c-harmonizer-home__list${loading ? ' c-harmonizer-home__list--loading' : ''}`}

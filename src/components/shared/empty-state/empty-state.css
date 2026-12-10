@@ -1,0 +1,27 @@
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.empty-state__icon {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1rem;
+  border-radius: 16px;
+  background-color: var(--bg-accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+}
+
+.empty-state__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.empty-state__text {
+  margin: 0 auto 1.4rem;
+  max-width: 26rem;
+  color: var(--text-secondary);
+}

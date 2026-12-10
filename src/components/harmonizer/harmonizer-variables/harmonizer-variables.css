@@ -33,12 +33,6 @@
   gap: 0.5rem;
 }
 
-/* «ⓘ Cómo funciona», dentro de la línea de descripción. */
-.c-harmonizer-variables__how {
-  color: var(--text-accent);
-  vertical-align: baseline;
-}
-
 .c-harmonizer-variables__error {
   margin: 0.25rem 0 0.5rem;
   font-size: 0.875rem;

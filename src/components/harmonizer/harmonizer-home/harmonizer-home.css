@@ -101,32 +101,10 @@
   margin: 1.5rem 0 0;
 }
 
-.c-harmonizer-home__empty {
-  text-align: center;
-  padding: 3rem 1.5rem;
-}
-
-.c-harmonizer-home__empty-icon {
-  width: 4rem;
-  height: 4rem;
-  margin: 0 auto 1rem;
-  border-radius: 16px;
-  background-color: var(--bg-accent, var(--color-secondary-2));
-  display: grid;
-  place-items: center;
-  font-size: 1.8rem;
-}
-
-.c-harmonizer-home__empty-title {
-  margin: 0 0 0.4rem;
-  font-size: 1.25rem;
-  color: var(--text-primary, var(--ink));
-}
-
-.c-harmonizer-home__empty-text {
+.c-harmonizer-home__load-error {
   margin: 0 auto 1.4rem;
   max-width: 26rem;
-  color: var(--text-secondary, var(--color-secondary-7));
+  color: var(--text-secondary);
 }
 
 /* Error de una acción (borrar, descargar): la lista sigue visible debajo (SDI-100). */
