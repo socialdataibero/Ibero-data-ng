@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { OverflowMenu } from '../../shared/overflow-menu/OverflowMenu';
+import { InfoPopover } from '../../shared/info-popover/InfoPopover';
 import { PopoverButton } from '../../shared/popover/Popover';
 import { AlertBanner } from '../../shared/alert-banner/AlertBanner';
 import { isLastVisible } from '../../../core/utils/variable-selection';
@@ -227,19 +228,16 @@ export function HarmonizerView() {
                 {warnings.length === 1
                   ? 'variable tiene códigos distintos entre ediciones'
                   : 'variables tienen códigos distintos entre ediciones'}{' '}
-                <PopoverButton
-                  label="Por qué importan las diferencias de códigos"
+                <InfoPopover
+                  ariaLabel="Por qué importan las diferencias de códigos"
                   tooltip="Por qué importa"
-                  content={
-                    <p>
-                      Contar o filtrar por un código puede mezclar categorías distintas de cada año.
-                      Revísalas: recodifícalas a códigos comunes o márcalas como revisadas si la
-                      diferencia es correcta.
-                    </p>
-                  }
                 >
-                  <span className="pictogram-info" aria-hidden="true" />
-                </PopoverButton>
+                  <p>
+                    Contar o filtrar por un código puede mezclar categorías distintas de cada año.
+                    Revísalas: recodifícalas a códigos comunes o márcalas como revisadas si la
+                    diferencia es correcta.
+                  </p>
+                </InfoPopover>
               </AlertBanner>
             ) : null}
 
@@ -457,27 +455,19 @@ export function HarmonizerView() {
                               <span className="c-harmonizer-view__th">
                                 {SURVEY_ORIGIN_COLUMNS[header]?.label ?? header}
                                 {header === '_dataset' ? (
-                                  <PopoverButton
-                                    label="Cómo se identifica cada fila"
+                                  <InfoPopover
+                                    ariaLabel="Cómo se identifica cada fila"
                                     tooltip="Cómo se identifica cada fila"
-                                    content={
-                                      <>
-                                        <p>
-                                          Cada fila se identifica por{' '}
-                                          <strong>Edición + Fila</strong>. Los identificadores del
-                                          archivo (por ejemplo{' '}
-                                          <code className="c-harmonizer-view__code">
-                                            id_persona
-                                          </code>
-                                          ) pueden repetirse entre ediciones: para unir estos datos
-                                          con otra fuente, usa también la columna Edición.
-                                        </p>
-                                        <p>{SURVEY_ORIGIN_COLUMNS._dataset.title}</p>
-                                      </>
-                                    }
                                   >
-                                    <span className="pictogram-info" aria-hidden="true" />
-                                  </PopoverButton>
+                                    <p>
+                                      Cada fila se identifica por <strong>Edición + Fila</strong>.
+                                      Los identificadores del archivo (por ejemplo{' '}
+                                      <code className="c-harmonizer-view__code">id_persona</code>)
+                                      pueden repetirse entre ediciones: para unir estos datos con
+                                      otra fuente, usa también la columna Edición.
+                                    </p>
+                                    <p>{SURVEY_ORIGIN_COLUMNS._dataset.title}</p>
+                                  </InfoPopover>
                                 ) : null}
                               </span>
                             </th>
