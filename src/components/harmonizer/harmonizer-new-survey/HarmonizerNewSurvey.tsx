@@ -1,8 +1,9 @@
 import { Button } from 'sectei-library';
+import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { useHarmonizerNewSurvey } from './useHarmonizerNewSurvey';
 import { HarmonizerNewSurveySkeleton } from './HarmonizerNewSurveySkeleton';
-import './harmonizer-new-survey.css';
+import '../../dataset-create/dataset-create.css';
 
 export function HarmonizerNewSurvey() {
   const {
@@ -27,6 +28,9 @@ export function HarmonizerNewSurvey() {
     submit,
   } = useHarmonizerNewSurvey();
 
+  const listHref = useHarmonizerListHref();
+  const readOnly = isEdit && !canSubmit;
+
   const submitLabel = isEdit
     ? saving
       ? 'Guardando…'
@@ -38,144 +42,159 @@ export function HarmonizerNewSurvey() {
   if (loading) return <HarmonizerNewSurveySkeleton />;
 
   return (
-    <div className="c-harmonizer-new-survey">
+    <div className="c-dataset-create">
       <PageHeader
         title={isEdit ? 'Editar encuesta' : 'Nueva encuesta'}
         intro={
-          isEdit
-            ? 'Cambia el nombre, la descripción o el nombre corto de la encuesta. Sus ediciones y mapeos no se modifican.'
-            : 'Crea una encuesta para agrupar ediciones (CSV o DBF) y armonizar sus variables.'
+          !isEdit ? (
+            'Crea una encuesta para agrupar ediciones (CSV o DBF) y armonizar sus variables.'
+          ) : readOnly && !loadError ? (
+            <p role="status">Solo lectura. No tienes permiso para modificar esta encuesta.</p>
+          ) : (
+            'Cambia el nombre, la descripción o el nombre corto de la encuesta. Sus ediciones y mapeos no se modifican.'
+          )
         }
         crumbs={crumbs}
-        action={
-          <Button type="button" variant="secondary" icon="pictogram-arrow-left" href="/harmonizer">
-            Encuestas
-          </Button>
-        }
       />
 
       {loadError ? (
-        <div className="container width-fixed c-harmonizer-new-survey__body">
-          <p className="c-harmonizer-new-survey__error" role="alert">
+        <div className="container width-fixed c-dataset-create__body">
+          <p className="c-dataset-create__error" role="alert">
             {loadError}
           </p>
         </div>
       ) : !isEdit && organizations.length === 0 ? (
         // Say it before the form, not after someone has filled it in.
-        <div className="container width-fixed c-harmonizer-new-survey__body">
+        <div className="container width-fixed c-dataset-create__body">
           <p role="status">
             Para crear encuestas necesitas el rol de Administrador o Editor en alguna organización.
             Pídeselo a quien la administra.
           </p>
         </div>
       ) : (
-        <div className="container width-fixed c-harmonizer-new-survey__body">
-          <form className="c-harmonizer-new-survey__form" onSubmit={submit} noValidate>
-            <fieldset
-              className="c-harmonizer-new-survey__section"
-              disabled={saving || (isEdit && !canSubmit)}
-            >
-              <legend className="c-harmonizer-new-survey__legend">Datos de la encuesta</legend>
+        <div className="container width-fixed c-dataset-create__body">
+          <form className="c-dataset-create__form" onSubmit={submit} aria-busy={saving} noValidate>
+            <div className="c-dataset-create__columns">
+              <div className="c-dataset-create__column">
+                <fieldset className="c-dataset-create__section" disabled={saving || readOnly}>
+                  <legend className="c-dataset-create__legend">Identificación</legend>
 
-              {isEdit && !canSubmit ? (
-                <p role="status">Solo lectura. No tienes permiso para modificar esta encuesta.</p>
-              ) : null}
-              {!isEdit ? (
-                <div className="c-harmonizer-new-survey__field">
-                  <label htmlFor="survey-organization">Organización *</label>
-                  <select
-                    id="survey-organization"
-                    name="organizationId"
-                    value={organizationId}
-                    onChange={(event) => setOrganizationId(event.target.value)}
-                    required
-                    aria-invalid={!!errorOrganization}
-                    aria-describedby={errorOrganization ? 'survey-organization-error' : undefined}
-                  >
-                    <option value="">Selecciona una organización</option>
-                    {organizations.map((organization) => (
-                      <option key={organization.id} value={organization.id}>
-                        {organization.name}
-                      </option>
-                    ))}
-                  </select>
-                  {errorOrganization ? (
-                    <p
-                      id="survey-organization-error"
-                      className="c-harmonizer-new-survey__error"
-                      role="alert"
-                    >
-                      {errorOrganization}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
+                  <div className="c-dataset-create__field">
+                    <label htmlFor="survey-name">Nombre *</label>
+                    <input
+                      id="survey-name"
+                      type="text"
+                      value={surveyName}
+                      onChange={(e) => setSurveyName(e.target.value)}
+                      name="surveyName"
+                      placeholder="Ej: Socioeconómica"
+                      aria-required="true"
+                      aria-invalid={!!errorName}
+                      aria-describedby={errorName ? 'survey-name-error' : undefined}
+                    />
+                    {errorName ? (
+                      <p id="survey-name-error" className="c-dataset-create__error" role="alert">
+                        {errorName}
+                      </p>
+                    ) : null}
+                  </div>
 
-              <div className="c-harmonizer-new-survey__field">
-                <label htmlFor="survey-name">Nombre *</label>
-                <input
-                  id="survey-name"
-                  type="text"
-                  value={surveyName}
-                  onChange={(e) => setSurveyName(e.target.value)}
-                  name="surveyName"
-                  placeholder="Ej: Socioeconómica"
-                  required
-                  aria-invalid={!!errorName}
-                  aria-describedby={errorName ? 'survey-name-error' : undefined}
-                />
-                {errorName ? (
-                  <p id="survey-name-error" className="c-harmonizer-new-survey__error" role="alert">
-                    {errorName}
-                  </p>
+                  <div className="c-dataset-create__field">
+                    <label htmlFor="survey-description">Descripción</label>
+                    <textarea
+                      id="survey-description"
+                      rows={3}
+                      value={surveyDescription}
+                      onChange={(e) => setSurveyDescription(e.target.value)}
+                      name="surveyDescription"
+                      placeholder="Qué mide la encuesta, a quién se aplica y cada cuánto se levanta."
+                    />
+                  </div>
+                </fieldset>
+              </div>
+
+              <div className="c-dataset-create__column">
+                {!isEdit ? (
+                  <fieldset className="c-dataset-create__section" disabled={saving}>
+                    <legend className="c-dataset-create__legend">Organización</legend>
+
+                    <div className="c-dataset-create__field">
+                      <label htmlFor="survey-organization">Organización *</label>
+                      <select
+                        id="survey-organization"
+                        name="organizationId"
+                        value={organizationId}
+                        onChange={(event) => setOrganizationId(event.target.value)}
+                        aria-required="true"
+                        aria-invalid={!!errorOrganization}
+                        aria-describedby={
+                          errorOrganization ? 'survey-organization-error' : undefined
+                        }
+                      >
+                        <option value="">— Selecciona —</option>
+                        {organizations.map((organization) => (
+                          <option key={organization.id} value={organization.id}>
+                            {organization.name}
+                          </option>
+                        ))}
+                      </select>
+                      {errorOrganization ? (
+                        <p
+                          id="survey-organization-error"
+                          className="c-dataset-create__error"
+                          role="alert"
+                        >
+                          {errorOrganization}
+                        </p>
+                      ) : null}
+                    </div>
+                  </fieldset>
                 ) : null}
+
+                <fieldset className="c-dataset-create__section" disabled={saving || readOnly}>
+                  <legend className="c-dataset-create__legend">Fuente</legend>
+
+                  <div className="c-dataset-create__field">
+                    <label htmlFor="survey-short-name">Nombre corto de la fuente</label>
+                    <input
+                      id="survey-short-name"
+                      type="text"
+                      value={surveyShortName}
+                      onChange={(e) => setSurveyShortName(e.target.value)}
+                      name="surveyShortName"
+                      placeholder="Ej: Censo 2000"
+                      aria-describedby="survey-short-name-help"
+                    />
+                    <p id="survey-short-name-help" className="form-help">
+                      Aparece en las notas y los resultados de los análisis. Vacío, se usa el nombre
+                      de la encuesta.
+                    </p>
+                  </div>
+                </fieldset>
               </div>
+            </div>
 
-              <div className="c-harmonizer-new-survey__field">
-                <label htmlFor="survey-description">Descripción</label>
-                <input
-                  id="survey-description"
-                  type="text"
-                  value={surveyDescription}
-                  onChange={(e) => setSurveyDescription(e.target.value)}
-                  name="surveyDescription"
-                />
-              </div>
+            {error ? (
+              <p className="c-dataset-create__error" role="alert">
+                {error}
+              </p>
+            ) : null}
 
-              <div className="c-harmonizer-new-survey__field">
-                <label htmlFor="survey-short-name">Nombre corto de la fuente</label>
-                <input
-                  id="survey-short-name"
-                  type="text"
-                  value={surveyShortName}
-                  onChange={(e) => setSurveyShortName(e.target.value)}
-                  name="surveyShortName"
-                  placeholder="Ej: Censo 2000"
-                  aria-describedby="survey-short-name-help"
-                />
-                <p id="survey-short-name-help" className="form-help">
-                  Opcional. Aparece en las notas de los análisis y en la columna «fuente» de sus
-                  resultados. Si se deja vacío, se usa el nombre de la encuesta.
-                </p>
-              </div>
-
-              {error ? (
-                <p className="c-harmonizer-new-survey__error" role="alert">
-                  {error}
-                </p>
-              ) : null}
-
-              <div className="c-harmonizer-new-survey__actions">
+            <div className="c-dataset-create__footer">
+              <div className="c-dataset-create__actions">
+                <Button type="button" variant="secondary" href={listHref}>
+                  Cancelar
+                </Button>
                 <Button
                   type="submit"
                   variant="primary"
-                  icon={isEdit ? 'pictogram-edit' : 'pictogram-add'}
-                  disabled={saving || (isEdit && !canSubmit)}
+                  icon={isEdit ? undefined : 'pictogram-add'}
+                  disabled={saving || readOnly}
                 >
                   {submitLabel}
                 </Button>
               </div>
-            </fieldset>
+            </div>
           </form>
         </div>
       )}

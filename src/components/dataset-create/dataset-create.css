@@ -156,6 +156,14 @@
   resize: vertical;
 }
 
+/* Los campos de texto ya toman estos colores de Sisdai; a estos dos se los quita la regla de arriba. */
+.c-dataset-create__field > select:disabled,
+.c-dataset-create__field > textarea:disabled {
+  background-color: var(--field-disabled-bg);
+  border-color: var(--field-disabled-border);
+  color: var(--field-disabled-color);
+}
+
 .c-dataset-create__field > input:not(:disabled):hover,
 .c-dataset-create__field > select:not(:disabled):hover,
 .c-dataset-create__field > textarea:not(:disabled):hover {

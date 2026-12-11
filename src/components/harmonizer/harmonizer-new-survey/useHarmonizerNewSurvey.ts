@@ -55,10 +55,6 @@ export function useHarmonizerNewSurvey() {
 
       // Validate on submit (the button stays enabled) and send focus to the first field to fix.
       const invalid: string[] = [];
-      if (!isEdit && !organizationId) {
-        setErrorOrganization('Elige la organización de la encuesta.');
-        invalid.push('survey-organization');
-      }
       const name = surveyName.trim();
       if (!name) {
         setErrorName('El nombre de la encuesta es obligatorio.');
@@ -66,6 +62,10 @@ export function useHarmonizerNewSurvey() {
       } else if (name.length < 2) {
         setErrorName('El nombre debe tener al menos 2 caracteres.');
         invalid.push('survey-name');
+      }
+      if (!isEdit && !organizationId) {
+        setErrorOrganization('Elige la organización de la encuesta.');
+        invalid.push('survey-organization');
       }
       if (invalid.length > 0) {
         document.getElementById(invalid[0])?.focus();
