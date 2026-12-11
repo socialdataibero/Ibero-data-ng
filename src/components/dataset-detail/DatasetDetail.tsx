@@ -8,6 +8,7 @@ import { DatasetNotFound } from '../shared/dataset-not-found/DatasetNotFound';
 import { DatasetResourcesSkeleton } from './DatasetDetailSkeleton';
 import { useDatasetDetail } from './useDatasetDetail';
 import './dataset-detail.css';
+import { ResourceTitleEditor } from './ResourceTitleEditor';
 import { SourceMetadataSummary } from './SourceMetadataSummary';
 import { resourceName, type Resource } from '../../core/models/resource.model';
 import { sizeInMegabytes } from '../../core/utils/file-size';
@@ -62,6 +63,7 @@ export function DatasetDetail() {
     editingAnalysis,
     setEditingAnalysis,
     onFileSelected,
+    saveResourceTitle,
     onRequestEditResource,
     openInVistrace,
   } = useDatasetDetail();
@@ -280,6 +282,13 @@ export function DatasetDetail() {
                   </option>
                 ))}
               </select>
+              {canEdit && selectedResource ? (
+                <ResourceTitleEditor
+                  key={selectedResource.id}
+                  resource={selectedResource}
+                  onSave={saveResourceTitle}
+                />
+              ) : null}
               {isMember ? (
                 <>
                   <Button

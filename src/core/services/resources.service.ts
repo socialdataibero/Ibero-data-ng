@@ -29,6 +29,10 @@ export const resourcesService = {
     },
   ) => http.post<Resource>(`${base(organizationId, datasetId)}/from-harmonizer`, source),
 
+  /** Changes the title it is shown by; blank takes it away and leaves the filename. */
+  updateTitle: (organizationId: string, datasetId: string, resourceId: string, title: string) =>
+    http.patch<Resource>(`${base(organizationId, datasetId)}/${resourceId}`, { title }),
+
   /** Whether the harmonizer changed after the resource was saved from it. */
   sourceStatus: (organizationId: string, datasetId: string, resourceId: string) =>
     http.get<SourceStatus>(`${base(organizationId, datasetId)}/${resourceId}/source-status`),

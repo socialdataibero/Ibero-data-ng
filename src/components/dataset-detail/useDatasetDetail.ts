@@ -78,6 +78,15 @@ export function useDatasetDetail() {
     }
   };
 
+  const saveResourceTitle = async (resourceId: string, title: string) => {
+    const updated = await resourcesService.updateTitle(
+      organizationId,
+      datasetId,
+      resourceId,
+      title,
+    );
+    setResources((list) => list.map((r) => (r.id === resourceId ? updated : r)));
+  };
 
   const onRequestEditResource = (analysis: Analysis) => {
     setSelectedResourceId(analysis.sourceResourceId);
@@ -132,6 +141,7 @@ export function useDatasetDetail() {
     editingAnalysis,
     setEditingAnalysis,
     onFileSelected,
+    saveResourceTitle,
     onRequestEditResource,
     openInVistrace,
   };
