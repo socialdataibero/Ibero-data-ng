@@ -123,15 +123,21 @@ export function SourceMetadataSummary({
       </h3>
       {status?.stale ? (
         <div className="c-dataset-detail__source-stale" role="status">
-          <p>
-            {status.reason === 'source_missing'
-              ? 'La encuesta o la edición de la que salió este recurso ya no existe en el armonizador.'
-              : 'El armonizador cambió después de crear este recurso (mapeo, códigos, recodificación, catálogo o uso en análisis): el archivo y estos datos son los de antes. Los análisis hechos con este recurso también.'}
-          </p>
+          {status.reason === 'source_missing' ? (
+            <p>
+              La encuesta o la edición de la que salió este recurso ya no existe en el armonizador.
+            </p>
+          ) : (
+            <p>
+              <strong>Este recurso tiene una versión anterior de los datos.</strong> Algo cambió en el
+              armonizador después de crearlo, y ni el archivo ni los análisis hechos con él incluyen
+              ese cambio.
+            </p>
+          )}
           {status.reason === 'changed' && link ? (
             <p>
-              Para tener lo de ahora, <Link to={link}>abre la vista en el armonizador</Link> y vuelve a
-              usarla en este conjunto de datos.
+              Para actualizarlos, <Link to={link}>abre la vista en el armonizador</Link>, adjúntala de
+              nuevo a este conjunto de datos y repite los análisis con el recurso nuevo.
             </p>
           ) : null}
         </div>

@@ -289,9 +289,9 @@ export function HarmonizerView() {
                 </header>
                 <div className="c-harmonizer-view__panel-body">
                   <p className="c-harmonizer-view__attach-intro text-color-secondary">
-                    Se adjuntará como un nuevo recurso del conjunto de datos que elijas. Es una
-                    copia: si después cambias el armonizador, el recurso no se actualiza, pero te
-                    avisa.
+                    Se guardará como un recurso nuevo del conjunto de datos que elijas. Es una
+                    copia: si después cambias el armonizador, el recurso conserva los datos de hoy y
+                    mostrará un aviso en el conjunto de datos.
                   </p>
                   <label htmlFor="attach-search">Buscar conjunto de datos</label>
                   <input
