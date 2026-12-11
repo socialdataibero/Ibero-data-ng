@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   NEW_OPTION,
@@ -35,29 +27,51 @@ export const CRUMBS: Crumb[] = [
   { label: 'Subir archivo' },
 ];
 
+const EDITION_FILE = /\.(csv|gz|dbf)$/i;
+
+/** Los campos con mensaje de error propio. */
+type Field =
+  | 'survey'
+  | 'organization'
+  | 'newSurveyName'
+  | 'file'
+  | 'datasetName'
+  | 'datasetYear'
+  | 'design'
+  | 'unit';
+
+type FieldErrors = Partial<Record<Field, string>>;
+
+/**
+ * Por qué no se puede subir el archivo, o `undefined` si se puede. El servidor lee como CSV lo que
+ * no es DBF ni gzip, así que un Excel fallaría hasta después de subirlo completo.
+ */
+function fileProblem(file: File): string | undefined {
+  return EDITION_FILE.test(file.name)
+    ? undefined
+    : 'El archivo debe ser CSV (.csv), CSV comprimido (.csv.gz) o DBF (.dbf).';
+}
+
 export function useHarmonizerUpload() {
   const navigate = useNavigate();
   const access = useHarmonizerAccess({ loadOrganizations: true });
   const [organizationId, setOrganizationId] = useState('');
   const [allSurveys, setSurveys] = useState<HarmonizerSurvey[]>([]);
+  const [surveysLoading, setSurveysLoading] = useState(true);
 
   const [datasetName, setDatasetName] = useState('');
-  const [datasetYear, setDatasetYear] = useState<number | ''>(new Date().getFullYear());
-  // `?survey=<id>`: llega desde «Subir archivo» de una encuesta y la deja elegida. Si no existe o
-  // la persona no puede editarla, se elige la primera editable, como sin el parámetro.
+  const [datasetYear, setDatasetYear] = useState<number | ''>('');
+  // `?survey=<id>`: llega desde «Subir archivo» de una encuesta y la deja elegida. Sin él, o si
+  // la persona no puede editarla, hay que elegirla: una preseleccionada llevaría archivos a otra.
   const [searchParams] = useSearchParams();
   const [selectedSurveyId, setUploadSurveyId] = useState(() => searchParams.get('survey') ?? '');
   const surveys = allSurveys.filter(access.isSurveyEditable);
   const uploadSurveyId =
     selectedSurveyId === NEW_OPTION || surveys.some((survey) => survey.id === selectedSurveyId)
       ? selectedSurveyId
-      : (surveys[0]?.id ?? NEW_OPTION);
-  const canUploadToSurvey =
-    !access.loading &&
-    !access.error &&
-    (uploadSurveyId === NEW_OPTION
-      ? access.editableOrganizations.some((organization) => organization.id === organizationId)
-      : surveys.some((survey) => survey.id === uploadSurveyId));
+      : !surveysLoading && surveys.length === 0
+        ? NEW_OPTION
+        : '';
   const [newSurveyName, setNewSurveyName] = useState('');
   const [file, setFile] = useState<File | null>(null);
   // When the server started processing the uploaded file (for the elapsed time on screen).
@@ -105,30 +119,26 @@ export function useHarmonizerUpload() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [stage]);
 
-  const [errorDatasetName, setErrorDatasetName] = useState('');
-  const [errorDatasetYear, setErrorDatasetYear] = useState('');
-  const [errorNewSurveyName, setErrorNewSurveyName] = useState('');
-  const [errorFile, setErrorFile] = useState('');
-  const [errorDesign, setErrorDesign] = useState('');
-  const [errorUnit, setErrorUnit] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const [validationAttempts, setValidationAttempts] = useState(0);
 
+  // Lleva al primer campo con error al enviar y cuando el servidor rechaza la subida; no al
+  // corregir un campo, que quitaría el foco de donde se escribe.
   useEffect(() => {
     if (uploading) return;
     const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:enabled');
     invalid?.focus({ preventScroll: true });
     invalid?.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }, [
-    uploading,
-    validationAttempts,
-    errorDatasetName,
-    errorDatasetYear,
-    errorNewSurveyName,
-    errorFile,
-    errorDesign,
-    errorUnit,
-  ]);
+  }, [uploading, validationAttempts]);
+
+  /** El cambio de un campo, que además quita su error. */
+  const changing =
+    <T>(field: Field, set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      setErrors((current) => ({ ...current, [field]: undefined }));
+    };
 
   useEffect(() => {
     let active = true;
@@ -140,6 +150,8 @@ export function useHarmonizerUpload() {
         setSurveys(list);
       } catch (err) {
         if (active) setError(errorMessage(err, 'No se pudieron cargar las encuestas.'));
+      } finally {
+        if (active) setSurveysLoading(false);
       }
     })();
     return () => {
@@ -148,77 +160,42 @@ export function useHarmonizerUpload() {
     };
   }, []);
 
-  const canUpload = useMemo(() => {
-    if (!canUploadToSurvey || !file || !datasetName.trim() || datasetYear === '') return false;
-    if (!design || !unit) return false;
-    return uploadSurveyId !== NEW_OPTION || newSurveyName.trim() !== '';
-  }, [
-    canUploadToSurvey,
-    file,
-    datasetName,
-    datasetYear,
-    design,
-    unit,
-    uploadSurveyId,
-    newSurveyName,
-  ]);
-
   // El servidor elige el lector por la extensión; la codificación solo aplica a DBF.
   const isDbf = !!file && /\.dbf$/i.test(file.name);
 
-  const onFileSelected = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setFile(event.target.files?.[0] ?? null);
-  }, []);
+  const chooseFile = (chosen: File | null) => {
+    setFile(chosen);
+    setErrors((current) => ({ ...current, file: chosen ? fileProblem(chosen) : undefined }));
+  };
 
-  const validate = useCallback((): boolean => {
-    let ok = true;
-
-    if (!datasetName.trim()) {
-      setErrorDatasetName('El nombre de la edición es obligatorio.');
-      ok = false;
+  const validate = useCallback((): FieldErrors => {
+    const found: FieldErrors = {};
+    if (!uploadSurveyId) found.survey = 'Selecciona una encuesta o crea una nueva.';
+    if (uploadSurveyId === NEW_OPTION) {
+      if (!organizationId) found.organization = 'Selecciona la organización de la encuesta.';
+      if (!newSurveyName.trim()) {
+        found.newSurveyName = 'El nombre de la nueva encuesta es obligatorio.';
+      }
     }
-
+    const problem = file ? fileProblem(file) : 'Selecciona un archivo CSV o DBF.';
+    if (problem) found.file = problem;
+    if (!datasetName.trim()) found.datasetName = 'El nombre de la edición es obligatorio.';
     if (datasetYear === '' || !isValidYear(String(datasetYear), 1900, 2100)) {
-      setErrorDatasetYear('Ingresa un año válido entre 1900 y 2100.');
-      ok = false;
+      found.datasetYear = 'Ingresa un año válido entre 1900 y 2100.';
     }
-
-    if (uploadSurveyId === NEW_OPTION && !newSurveyName.trim()) {
-      setErrorNewSurveyName('El nombre de la nueva encuesta es obligatorio.');
-      ok = false;
-    }
-
-    if (!file) {
-      setErrorFile('Selecciona un archivo CSV o DBF.');
-      ok = false;
-    }
-
-    if (!design) {
-      setErrorDesign(SOURCE_INFO_MISSING.design);
-      ok = false;
-    }
-
-    if (!unit) {
-      setErrorUnit(SOURCE_INFO_MISSING.unit);
-      ok = false;
-    }
-
-    return ok;
-  }, [datasetName, datasetYear, uploadSurveyId, newSurveyName, file, design, unit]);
+    if (!design) found.design = SOURCE_INFO_MISSING.design;
+    if (!unit) found.unit = SOURCE_INFO_MISSING.unit;
+    return found;
+  }, [datasetName, datasetYear, uploadSurveyId, organizationId, newSurveyName, file, design, unit]);
 
   const submit = useCallback(
     (event: FormEvent) => {
       event.preventDefault();
-      setErrorDatasetName('');
-      setErrorDatasetYear('');
-      setErrorNewSurveyName('');
-      setErrorFile('');
-      setErrorDesign('');
-      setErrorUnit('');
+      if (uploading) return;
       setError(null);
-
-      if (!canUploadToSurvey || uploading) return;
-      if (!validate()) {
+      const found = validate();
+      setErrors(found);
+      if (Object.keys(found).length > 0) {
         setValidationAttempts((attempts) => attempts + 1);
         return;
       }
@@ -264,24 +241,27 @@ export function useHarmonizerUpload() {
           // Cancelled by the user, or the page was left.
           if (err instanceof DOMException && err.name === 'AbortError') return;
           if (err instanceof ApiError && err.body?.code === 'survey_name_taken') {
-            setErrorNewSurveyName(
-              'Ya existe una encuesta con ese nombre. Elígela en la lista de encuestas.',
-            );
+            setErrors({
+              newSurveyName:
+                'Ya existe una encuesta con ese nombre. Elígela en la lista de encuestas.',
+            });
             return;
           }
           if (err instanceof ApiError && err.body?.code === 'source_info_required') {
             const missing = Array.isArray(err.body.params?.missing) ? err.body.params.missing : [];
-            if (missing.includes('design')) setErrorDesign(SOURCE_INFO_MISSING.design);
-            if (missing.includes('unit')) setErrorUnit(SOURCE_INFO_MISSING.unit);
+            setErrors({
+              design: missing.includes('design') ? SOURCE_INFO_MISSING.design : undefined,
+              unit: missing.includes('unit') ? SOURCE_INFO_MISSING.unit : undefined,
+            });
             return;
           }
           if (err instanceof ApiError && err.body?.code === 'dataset_name_taken') {
             const survey = surveys.find((s) => s.id === uploadSurveyId);
-            setErrorDatasetName(
-              `Ya existe una edición llamada «${datasetName.trim()}» en ${
+            setErrors({
+              datasetName: `Ya existe una edición llamada «${datasetName.trim()}» en ${
                 survey ? `la encuesta «${survey.name}»` : 'esta encuesta'
               }. Usa otro nombre.`,
-            );
+            });
             return;
           }
           if (
@@ -298,7 +278,7 @@ export function useHarmonizerUpload() {
               err.body?.code === 'gzip_invalid' ||
               err.body?.code === 'upload_too_large')
           ) {
-            setErrorFile(errorMessage(err, 'No se pudo leer el archivo.'));
+            setErrors({ file: errorMessage(err, 'No se pudo leer el archivo.') });
             return;
           }
           const matched = fieldErrors(err, [
@@ -311,14 +291,16 @@ export function useHarmonizerUpload() {
             'design',
             'unit',
           ]);
-          if (matched.organizationId) setError(matched.organizationId);
-          if (matched.surveyId) setError(matched.surveyId);
-          if (matched.name) setErrorDatasetName(matched.name);
-          if (matched.year) setErrorDatasetYear(matched.year);
-          if (matched.newSurvey) setErrorNewSurveyName(matched.newSurvey);
-          if (matched.encoding) setErrorFile(matched.encoding);
-          if (matched.design) setErrorDesign(matched.design);
-          if (matched.unit) setErrorUnit(matched.unit);
+          setErrors({
+            survey: matched.surveyId,
+            organization: matched.organizationId,
+            newSurveyName: matched.newSurvey,
+            file: matched.encoding,
+            datasetName: matched.name,
+            datasetYear: matched.year,
+            design: matched.design,
+            unit: matched.unit,
+          });
 
           if (Object.keys(matched).length === 0) {
             const fallback = pollRef.current
@@ -334,7 +316,6 @@ export function useHarmonizerUpload() {
       })();
     },
     [
-      canUploadToSurvey,
       uploading,
       organizationId,
       validate,
@@ -361,43 +342,37 @@ export function useHarmonizerUpload() {
     processingStartedAt,
     fileSize: file?.size ?? 0,
     surveys,
+    surveysLoading,
     organizations: access.editableOrganizations,
     organizationId,
-    setOrganizationId,
+    setOrganizationId: changing('organization', setOrganizationId),
     accessLoading: access.loading,
     accessError: access.error,
     canCreate: access.canCreate,
     datasetName,
-    setDatasetName,
+    setDatasetName: changing('datasetName', setDatasetName),
     datasetYear,
-    setDatasetYear,
+    setDatasetYear: changing('datasetYear', setDatasetYear),
     uploadSurveyId,
-    setUploadSurveyId,
+    setUploadSurveyId: changing('survey', setUploadSurveyId),
     newSurveyName,
-    setNewSurveyName,
-    onFileSelected,
+    setNewSurveyName: changing('newSurveyName', setNewSurveyName),
+    file,
+    chooseFile,
     isDbf,
     encoding,
     setEncoding,
     design,
-    setDesign,
+    setDesign: changing<SourceDesign>('design', setDesign),
     unit,
-    setUnit,
+    setUnit: changing<AnalysisUnit>('unit', setUnit),
     uploading,
     stage,
     progress,
     processing,
     cancelUpload,
     error,
-    fieldErrors: {
-      datasetName: errorDatasetName,
-      datasetYear: errorDatasetYear,
-      newSurveyName: errorNewSurveyName,
-      file: errorFile,
-      design: errorDesign,
-      unit: errorUnit,
-    },
-    canUpload,
+    fieldErrors: errors,
     submit,
     newOption: NEW_OPTION,
   };

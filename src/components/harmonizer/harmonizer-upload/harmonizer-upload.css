@@ -1,119 +1,25 @@
-.c-harmonizer-upload {
-  --field-label-color: var(--color-secondary-8, #444);
-  --field-bg: var(--bg, #fff);
-  --field-border: var(--border, #e4e4e7);
-  --field-color: var(--ink, #18181b);
-  --field-hover-bg: var(--color-secondary-2, #f5f5f5);
-  --field-hover-border: var(--color-secondary-8, #444);
-  --field-focus-bg: var(--bg, #fff);
-  --field-focus-border: var(--ink, #18181b);
+/* El formulario es el de `dataset-create.css`; aquí va solo lo propio de la subida. */
 
-  display: block;
-  margin: 0;
-}
-
-.c-harmonizer-upload__body {
-  padding-block: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .c-harmonizer-upload__body {
-    padding-block: 2.5rem;
-  }
-}
-
-.c-harmonizer-upload__form {
+/* La etiqueta de un campo y, a la derecha, su «ⓘ». */
+.c-harmonizer-upload__label-row {
   display: flex;
-  flex-direction: column;
-  max-width: 36rem;
-  margin: 0;
-}
-
-.c-harmonizer-upload__section {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.c-harmonizer-upload__legend {
-  display: block;
-  width: 100%;
-  margin: 0 0 1rem;
-  padding: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text-primary, var(--color-secondary-12));
-}
-
-.c-harmonizer-upload__field {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  margin: 0 0 1.5rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
   width: 100%;
 }
 
-.c-harmonizer-upload__field > label {
+.c-harmonizer-upload__label-row > label {
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
+  line-height: 1.5;
   color: var(--field-label-color);
 }
 
-.c-harmonizer-upload__field > input,
-.c-harmonizer-upload__field > select {
-  box-sizing: border-box;
+.c-harmonizer-upload .file-dropzone {
   width: 100%;
-  height: 40px;
-  margin: 0;
-  padding: 7px 16px;
-  font-family: var(--font-family, sans-serif);
-  font-size: 1rem;
-  color: var(--field-color);
-  background-color: var(--field-bg);
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
-}
-
-.c-harmonizer-upload__field > input[type='file'] {
-  height: auto;
-  padding: 0.5rem 0;
-  border: 0;
-  background: transparent;
-}
-
-.c-harmonizer-upload__field > input:not(:disabled):not([type='file']):hover,
-.c-harmonizer-upload__field > select:not(:disabled):hover {
-  background-color: var(--field-hover-bg);
-  border-color: var(--field-hover-border);
-}
-
-.c-harmonizer-upload__field > input:not(:disabled):focus,
-.c-harmonizer-upload__field > select:not(:disabled):focus {
-  outline: 3px solid var(--field-focus-border);
-  outline-offset: 2px;
-  background-color: var(--field-focus-bg);
-  border-color: var(--field-focus-border);
-}
-
-.c-harmonizer-upload__field > .form-help {
-  margin: 0.25rem 0 0;
-  color: var(--text-secondary, var(--color-secondary-7));
-}
-
-.c-harmonizer-upload__error {
-  margin: 0 0 1rem;
-  font-size: 0.875rem;
-  color: var(--error, #b00020);
-}
-
-.c-harmonizer-upload__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 .c-harmonizer-upload__progress {
@@ -121,7 +27,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
-  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .c-harmonizer-upload__progress progress {
@@ -129,15 +35,11 @@
   height: 0.75rem;
 }
 
-.c-harmonizer-upload__back:focus-visible,
-.c-harmonizer-upload__actions button:focus-visible,
-.c-harmonizer-upload__error[tabindex]:focus,
-.c-harmonizer-upload__progress:focus,
-.c-harmonizer-upload__progress button:focus-visible {
-  outline: 3px solid var(--field-focus-border);
-  outline-offset: 2px;
-}
-
 .c-harmonizer-upload__progress p {
   margin: 0;
+}
+
+.c-harmonizer-upload__progress:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }

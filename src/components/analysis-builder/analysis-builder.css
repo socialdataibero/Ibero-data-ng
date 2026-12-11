@@ -1,10 +1,7 @@
 .c-analysis-builder {
-  --field-label-color: var(--color-secondary-8, #444);
   --field-bg: var(--bg, #fff);
   --field-border: var(--border, #e4e4e7);
   --field-color: var(--ink, #18181b);
-  --field-hover-bg: var(--color-secondary-2, #f5f5f5);
-  --field-hover-border: var(--color-secondary-8, #444);
   --field-focus-bg: var(--bg, #fff);
   --field-focus-border: var(--state-focus, #005dff);
   --field-focus-shadow: var(--state-focus, #005dff);
