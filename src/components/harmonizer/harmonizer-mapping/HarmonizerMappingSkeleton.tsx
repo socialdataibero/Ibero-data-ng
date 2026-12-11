@@ -9,13 +9,9 @@ export function HarmonizerMappingContentSkeleton() {
     <div role="status" aria-busy="true">
       <span className="a11y-sr-only">Cargando mapeo…</span>
 
-      <Skeleton height="1rem" className="m-b-1" />
-      <Skeleton width="70%" height="1rem" className="m-b-3" />
-
-      <div className="c-harmonizer-mapping__summary m-b-3">
-        <Skeleton width="10rem" height="1.75rem" />
-        <Skeleton width="8rem" height="2rem" />
-      </div>
+      <Skeleton width="60%" height="1.5rem" className="m-b-2" />
+      <Skeleton height="7.5rem" className="m-b-2" />
+      <Skeleton width="16rem" height="4rem" className="m-b-2" />
 
       <div className="container-table" aria-hidden="true">
         <table className="table-condensed">
@@ -23,6 +19,8 @@ export function HarmonizerMappingContentSkeleton() {
             <tr>
               <th scope="col">Columna del archivo</th>
               <th scope="col">Variable canónica</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">No especificado</th>
               <th scope="col">Sugerencia</th>
             </tr>
           </thead>
@@ -36,6 +34,12 @@ export function HarmonizerMappingContentSkeleton() {
                   <Skeleton height="2.5rem" />
                 </td>
                 <td>
+                  <Skeleton width="7rem" height="2.5rem" />
+                </td>
+                <td>
+                  <Skeleton width="7rem" height="2.5rem" />
+                </td>
+                <td>
                   <Skeleton width="9rem" height="1.5rem" />
                 </td>
               </tr>
@@ -44,7 +48,7 @@ export function HarmonizerMappingContentSkeleton() {
         </table>
       </div>
 
-      <div className="c-harmonizer-mapping__actions">
+      <div className="c-harmonizer-mapping__save-bar">
         <Skeleton width="9rem" height="2.5rem" />
         <Skeleton width="10rem" height="2.5rem" />
       </div>

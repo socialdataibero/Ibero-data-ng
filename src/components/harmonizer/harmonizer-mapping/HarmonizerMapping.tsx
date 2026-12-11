@@ -1,31 +1,27 @@
-import { TableScroll } from '../../shared/table-scroll/TableScroll';
-import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment, type ReactNode } from 'react';
 import { Button } from 'sectei-library';
-import { PageHeader } from '../../shared/page-header/PageHeader';
-import { MappingStatusBadge } from '../../shared/mapping-status-badge/MappingStatusBadge';
-import { StatusBadge } from '../../shared/status-badge/StatusBadge';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
-import { HarmonizerMappingContentSkeleton } from './HarmonizerMappingSkeleton';
-import { useHarmonizerMapping } from './useHarmonizerMapping';
+import { InfoPopover } from '../../shared/info-popover/InfoPopover';
+import { PageHeader } from '../../shared/page-header/PageHeader';
+import { StatusBadge } from '../../shared/status-badge/StatusBadge';
+import { TableScroll } from '../../shared/table-scroll/TableScroll';
+import { COMPACT_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
 import {
-  ANALYSIS_UNIT_LABEL,
-  GEO_LEVELS,
-  GEO_LEVEL_LABEL,
-  SOURCE_DESIGN_LABEL,
   SOURCE_ROLE_LABEL,
   UPLOAD_ENCODING_LABEL,
-  type AnalysisUnit,
   type CodebookCategory,
   type ColumnValues,
-  type SourceDesign,
   type SourceRole,
   type ValueType,
-  type GeoLevel,
 } from '../../../core/models/harmonizer.model';
+import { HarmonizerMappingContentSkeleton } from './HarmonizerMappingSkeleton';
+import { MappingSettings } from './MappingSettings';
+import { MappingToolbar } from './MappingToolbar';
+import { useHarmonizerMapping } from './useHarmonizerMapping';
 import './harmonizer-mapping.css';
 
 export function HarmonizerMapping() {
+  const mapping = useHarmonizerMapping();
   const {
     canEdit,
     readOnlyMessage,
@@ -54,65 +50,28 @@ export function HarmonizerMapping() {
     setRole,
     setCertaintyCodes,
     isSample,
-    sourceDesign,
-    setSourceDesign,
-    sourceUnit,
-    setSourceUnit,
-    coverageLevel,
-    setCoverageLevel,
-    coverageCode,
-    setCoverageCode,
-    coverageLabel,
-    setCoverageLabel,
-    sourceChanged,
-    saveSource,
-    savingSource,
-    sourceError,
-    sourceNotice,
     typeHint,
     typeStatus,
     valueTypeLabel,
-    clearAll,
-    mapAllByName,
-    completeWithCodebook,
     codebook,
-    codebooks,
-    codebookChoice,
-    chooseCodebook,
-    tableChoice,
-    setTableChoice,
-    applyCodebook,
-    attachingCodebook,
-    codebookError,
-    otherEditions,
-    copySource,
-    setCopySource,
-    copyFromEdition,
-    copying,
-    exportMappingCsv,
-    importMappingCsv,
-    bulkNotice,
-    bulkError,
-    filter,
-    setFilter,
-    onlyUnmapped,
-    setOnlyUnmapped,
     visibleRows,
     save,
     crumbs,
     newOption,
     canonicalPrefix,
     suggestionLabel,
-  } = useHarmonizerMapping();
+  } = mapping;
+  // En pantallas angostas la barra fija solo lleva el avance y «Guardar mapeo».
+  const compact = useMediaQuery(COMPACT_QUERY);
+  const harmonizedButton = (
+    <Button type="button" variant="secondary" icon="pictogram-arrow-right" onClick={viewHarmonized}>
+      Ver armonizado
+    </Button>
+  );
   // El servidor nombra `columna_N` los encabezados vacíos y agrega sufijo a los repetidos.
   const unnamedColumns = renamedColumns.filter((r) => r.original.trim() === '');
   const repeatedColumns = renamedColumns.filter((r) => r.original.trim() !== '');
 
-  const chosenCodebook = codebooks.find((c) => c.id === codebookChoice);
-  const codebookChanged =
-    codebookChoice !== (codebook?.id ?? '') ||
-    (codebookChoice !== '' && tableChoice !== (codebook?.table ?? ''));
-  const filtering = filter.trim() !== '' || onlyUnmapped;
   const tableColumns = isSample ? 6 : 5;
 
   return (
@@ -122,8 +81,9 @@ export function HarmonizerMapping() {
         intro={
           dataset ? (
             <>
-              <strong>{dataset.name}</strong> ({dataset.year}) · encuesta{' '}
-              <strong>{dataset.surveyName}</strong>
+              <strong>{dataset.name}</strong> ({dataset.year}), encuesta{' '}
+              <strong>{dataset.surveyName}</strong>. {dataset.rowCount.toLocaleString('es-MX')}{' '}
+              {dataset.rowCount === 1 ? 'fila' : 'filas'}.
             </>
           ) : (
             'Asocia cada columna del archivo a una variable canónica.'
@@ -150,37 +110,28 @@ export function HarmonizerMapping() {
 
         {!loading && !loadError ? (
           <>
-            <p className="text-color-secondary">
-              Para cada columna del archivo elige la variable canónica a la que corresponde, crea
-              una nueva, o déjala sin mapear. Las sugerencias vienen del <em>histórico</em> (misma
-              columna mapeada en otra edición de esta encuesta), del <em>nombre</em> o, con
-              diccionario, de la <em>descripción</em> (una columna que cambió de nombre entre años,
-              como <code>PARENT</code> y <code>PARENTESCO</code>). Nada se guarda hasta pulsar
-              «Guardar mapeo».
-            </p>
-            <p className="text-color-secondary">
-              En <em>No especificado</em> escribe, separados por comas, los códigos que en esta
-              edición significan «no especificado» (ej. <code>9, 99</code>). En la vista armonizada
-              y en las descargas esos valores y las celdas vacías salen como valor faltante (nulo en
-              Parquet). El cero y cualquier otro valor se conservan.
-            </p>
-            <p className="text-color-secondary">
-              En <em>Tipo</em> elige cómo se guarda la variable al descargar el Parquet o usarlo en
-              un conjunto de datos: <em>Entero</em> o <em>Decimal</em> permiten sumar, promediar,
-              multiplicar por el factor de expansión y filtrar con «mayor que»; <em>Texto</em>{' '}
-              conserva el valor tal cual (útil para claves como <code>01</code>). Viene sugerido
-              según los valores de esta edición; al guardar queda confirmado para la variable en
-              todas las ediciones. Si algún valor no es número, el guardado lo indica para que lo
-              marques como no especificado o elijas Texto.
-            </p>
-            {isSample ? (
-              <p className="text-color-secondary">
-                Esta fuente es <em>muestral</em>: en <em>Rol muestral</em> marca la columna del{' '}
-                <em>factor de expansión</em> (obligatorio) y, si existen, la del <em>estrato</em> y
-                la de la <em>UPM</em> (unidad primaria de muestreo). Cada rol va en una sola columna
-                mapeada.
+            {canEdit ? (
+              <p className="c-harmonizer-mapping__intro">
+                Elige a qué variable corresponde cada columna.{' '}
+                <InfoPopover label="Cómo funciona">
+                  <ul>
+                    <li>
+                      Para cada columna elige la variable canónica a la que corresponde, crea una
+                      nueva o déjala sin mapear.
+                    </li>
+                    <li>
+                      Con «Mapear varias» asignas muchas a la vez: por nombre, desde otra edición o
+                      con un CSV.
+                    </li>
+                    <li>Nada se guarda hasta pulsar «Guardar mapeo».</li>
+                  </ul>
+                </InfoPopover>
               </p>
-            ) : null}
+            ) : (
+              <p className="c-harmonizer-mapping__intro">
+                A qué variable corresponde cada columna.
+              </p>
+            )}
 
             {uploadSource?.format === 'dbf' ? (
               <div className="c-harmonizer-mapping__notice" role="status">
@@ -243,351 +194,8 @@ export function HarmonizerMapping() {
               </div>
             ) : null}
 
-            <div className="c-harmonizer-mapping__summary">
-              <MappingStatusBadge mappedColumns={mappedCount} totalColumns={rows.length} />
-              {dataset ? (
-                <StatusBadge variant="neutral">
-                  Filas cargadas: {dataset.rowCount.toLocaleString('es-MX')}
-                </StatusBadge>
-              ) : null}
-              {dataset?.design ? (
-                <StatusBadge variant="neutral">
-                  Diseño: {SOURCE_DESIGN_LABEL[dataset.design]}
-                </StatusBadge>
-              ) : null}
-              {dataset?.unit ? (
-                <StatusBadge variant="neutral">
-                  Unidad: {ANALYSIS_UNIT_LABEL[dataset.unit]}
-                </StatusBadge>
-              ) : null}
-            </div>
-
-            <section className="c-harmonizer-mapping__tools" aria-labelledby="mapping-source-title">
-              <h2 id="mapping-source-title" className="c-harmonizer-mapping__tools-title">
-                Fuente de los datos
-              </h2>
-              {dataset && (!dataset.design || !dataset.unit) ? (
-                <p className="c-harmonizer-mapping__notice" role="status">
-                  Esta edición se subió antes de que se pidieran el diseño y la unidad de análisis.
-                  {canEdit ? ' Decláralos aquí para que acompañen a los datos.' : ''}
-                </p>
-              ) : null}
-              <p className="text-color-secondary c-harmonizer-mapping__tools-help">
-                <em>Censal</em>: se enumeró a toda la población. <em>Muestral</em>: cada registro
-                representa a varias unidades y en la tabla se marca el factor de expansión. Pasar a
-                censal quita los roles muestrales marcados.
-              </p>
-              <div className="c-harmonizer-mapping__tools-row">
-                <div className="c-harmonizer-mapping__tool">
-                  <label htmlFor="mapping-design">Diseño</label>
-                  <select
-                    id="mapping-design"
-                    value={sourceDesign}
-                    onChange={(e) => setSourceDesign(e.target.value as SourceDesign | '')}
-                    disabled={!canEdit || savingSource}
-                  >
-                    <option value="" disabled>
-                      Selecciona el diseño
-                    </option>
-                    {(Object.keys(SOURCE_DESIGN_LABEL) as SourceDesign[]).map((value) => (
-                      <option key={value} value={value}>
-                        {SOURCE_DESIGN_LABEL[value]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="c-harmonizer-mapping__tool">
-                  <label htmlFor="mapping-unit">Unidad de análisis</label>
-                  <select
-                    id="mapping-unit"
-                    value={sourceUnit}
-                    onChange={(e) => setSourceUnit(e.target.value as AnalysisUnit | '')}
-                    disabled={!canEdit || savingSource}
-                  >
-                    <option value="" disabled>
-                      Selecciona la unidad
-                    </option>
-                    {(Object.keys(ANALYSIS_UNIT_LABEL) as AnalysisUnit[]).map((value) => (
-                      <option key={value} value={value}>
-                        {ANALYSIS_UNIT_LABEL[value]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <p className="text-color-secondary c-harmonizer-mapping__tools-help">
-                <em>Lugar que cubre la edición</em> (opcional): lo que abarca el archivo completo,
-                para la fila del total de un análisis. Por ejemplo: entidad, clave <code>01</code>,
-                «Aguascalientes».
-              </p>
-              <div className="c-harmonizer-mapping__tools-row">
-                <div className="c-harmonizer-mapping__tool">
-                  <label htmlFor="mapping-coverage-level">Nivel</label>
-                  <select
-                    id="mapping-coverage-level"
-                    value={coverageLevel}
-                    onChange={(e) => setCoverageLevel(e.target.value as GeoLevel | '')}
-                    disabled={!canEdit || savingSource}
-                  >
-                    <option value="">— sin indicar —</option>
-                    {GEO_LEVELS.map((level) => (
-                      <option key={level} value={level}>
-                        {GEO_LEVEL_LABEL[level]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="c-harmonizer-mapping__tool">
-                  <label htmlFor="mapping-coverage-code">Clave</label>
-                  <input
-                    id="mapping-coverage-code"
-                    type="text"
-                    value={coverageCode}
-                    onChange={(e) => setCoverageCode(e.target.value)}
-                    disabled={!canEdit || savingSource}
-                    placeholder="01"
-                  />
-                </div>
-                <div className="c-harmonizer-mapping__tool">
-                  <label htmlFor="mapping-coverage-label">Nombre</label>
-                  <input
-                    id="mapping-coverage-label"
-                    type="text"
-                    value={coverageLabel}
-                    onChange={(e) => setCoverageLabel(e.target.value)}
-                    disabled={!canEdit || savingSource}
-                    placeholder="Aguascalientes"
-                  />
-                </div>
-                {canEdit ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={saveSource}
-                    disabled={savingSource || !sourceChanged || !sourceDesign || !sourceUnit}
-                  >
-                    {savingSource ? 'Guardando…' : 'Guardar fuente'}
-                  </Button>
-                ) : null}
-              </div>
-              {sourceNotice ? (
-                <p className="c-harmonizer-mapping__bulk-notice" role="status">
-                  {sourceNotice}
-                </p>
-              ) : null}
-              {sourceError ? (
-                <p className="c-harmonizer-mapping__error" role="alert">
-                  {sourceError}
-                </p>
-              ) : null}
-            </section>
-
-            <section
-              className="c-harmonizer-mapping__tools"
-              aria-labelledby="mapping-codebook-title"
-            >
-              <h2 id="mapping-codebook-title" className="c-harmonizer-mapping__tools-title">
-                Diccionario de variables
-              </h2>
-              <p className="text-color-secondary c-harmonizer-mapping__tools-help">
-                Un diccionario (descriptor del INEGI o plantilla CSV) dice qué significa cada
-                columna y cada código. Con él se muestran las etiquetas junto a los valores y se
-                puede completar el mapeo de todas las columnas de una vez.{' '}
-                {dataset ? (
-                  <Link
-                    to={`/harmonizer/surveys/${dataset.surveyId}/codebooks`}
-                    className="hyperlink"
-                  >
-                    {canEdit ? 'Subir o ver diccionarios' : 'Ver diccionarios'}
-                  </Link>
-                ) : null}
-              </p>
-              {codebooks.length === 0 ? (
-                <p className="text-color-secondary">Esta encuesta todavía no tiene diccionarios.</p>
-              ) : (
-                <div className="c-harmonizer-mapping__tools-row">
-                  <div className="c-harmonizer-mapping__tool">
-                    <label htmlFor="mapping-codebook">Diccionario</label>
-                    <select
-                      disabled={!canEdit}
-                      id="mapping-codebook"
-                      value={codebookChoice}
-                      onChange={(e) => chooseCodebook(e.target.value)}
-                    >
-                      <option value="">— sin diccionario —</option>
-                      {codebooks.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {chosenCodebook && chosenCodebook.tables.length > 1 ? (
-                    <div className="c-harmonizer-mapping__tool">
-                      <label htmlFor="mapping-codebook-table">Tabla</label>
-                      <select
-                        disabled={!canEdit}
-                        id="mapping-codebook-table"
-                        value={tableChoice}
-                        onChange={(e) => setTableChoice(e.target.value)}
-                      >
-                        <option value="">Elegir automáticamente</option>
-                        {chosenCodebook.tables.map((t) => (
-                          <option key={t} value={t}>
-                            {t || '(sin tabla)'}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={applyCodebook}
-                    disabled={!canEdit || attachingCodebook || !codebookChanged}
-                  >
-                    {attachingCodebook
-                      ? 'Aplicando…'
-                      : codebookChoice
-                        ? 'Usar este diccionario'
-                        : 'Quitar diccionario'}
-                  </Button>
-                </div>
-              )}
-              {codebook ? (
-                <p className="c-harmonizer-mapping__tools-status">
-                  Usa <strong>{codebook.name}</strong>
-                  {codebook.table ? (
-                    <>
-                      , tabla <strong>{codebook.table}</strong>
-                    </>
-                  ) : null}
-                  : describe {codebook.matchedColumns.toLocaleString('es-MX')} de{' '}
-                  {rows.length.toLocaleString('es-MX')} columnas.
-                </p>
-              ) : null}
-              {codebookError ? (
-                <p className="c-harmonizer-mapping__error" role="alert">
-                  {codebookError}
-                </p>
-              ) : null}
-            </section>
-
-            {canEdit ? (
-              <section className="c-harmonizer-mapping__tools" aria-labelledby="mapping-bulk-title">
-                <h2 id="mapping-bulk-title" className="c-harmonizer-mapping__tools-title">
-                  Mapear varias columnas a la vez
-                </h2>
-                <div className="c-harmonizer-mapping__tools-row">
-                  {codebook ? (
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="small"
-                      onClick={completeWithCodebook}
-                    >
-                      Completar con el diccionario
-                    </Button>
-                  ) : null}
-                  <Button type="button" variant="secondary" size="small" onClick={mapAllByName}>
-                    Mapear todas por nombre
-                  </Button>
-                  <Button type="button" variant="secondary" size="small" onClick={clearAll}>
-                    Desmapear todas
-                  </Button>
-                </div>
-                {otherEditions.length > 0 ? (
-                  <div className="c-harmonizer-mapping__tools-row">
-                    <div className="c-harmonizer-mapping__tool">
-                      <label htmlFor="mapping-copy">Copiar el mapeo guardado de</label>
-                      <select
-                        id="mapping-copy"
-                        value={copySource}
-                        onChange={(e) => setCopySource(e.target.value)}
-                      >
-                        <option value="">— elige una edición —</option>
-                        {otherEditions.map((e) => (
-                          <option key={e.id} value={e.id} disabled={e.mappedColumns === 0}>
-                            {e.name} ({e.year}) · {e.mappedColumns} mapeadas
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="small"
-                      onClick={copyFromEdition}
-                      disabled={!copySource || copying}
-                    >
-                      {copying ? 'Copiando…' : 'Copiar'}
-                    </Button>
-                  </div>
-                ) : null}
-                <div className="c-harmonizer-mapping__tools-row">
-                  <Button type="button" variant="secondary" size="small" onClick={exportMappingCsv}>
-                    Exportar mapeo (CSV)
-                  </Button>
-                  <label className="c-harmonizer-mapping__file-button">
-                    <input
-                      type="file"
-                      accept=".csv,text/csv"
-                      className="a11y-sr-only"
-                      onChange={importMappingCsv}
-                    />
-                    <span aria-hidden="true">Importar mapeo (CSV)</span>
-                    <span className="a11y-sr-only">Importar mapeo desde un archivo CSV</span>
-                  </label>
-                </div>
-                <p className="form-help c-harmonizer-mapping__tools-help">
-                  El CSV tiene las columnas <code>columna, variable, tipo, no_especificado</code>:
-                  exporta el mapeo, edítalo en una hoja de cálculo y vuelve a importarlo. Ninguna de
-                  estas acciones guarda: revisa la tabla y pulsa «Guardar mapeo».
-                </p>
-                {bulkNotice ? (
-                  <p className="c-harmonizer-mapping__bulk-notice" role="status">
-                    {bulkNotice}
-                  </p>
-                ) : null}
-                {bulkError ? (
-                  <p className="c-harmonizer-mapping__error" role="alert">
-                    {bulkError}
-                  </p>
-                ) : null}
-              </section>
-            ) : null}
-
-            <div className="c-harmonizer-mapping__filter">
-              <div className="c-harmonizer-mapping__tool">
-                <label htmlFor="mapping-filter">Buscar columna</label>
-                <input
-                  id="mapping-filter"
-                  type="search"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Nombre, descripción o variable"
-                />
-              </div>
-              <div className="c-harmonizer-mapping__check">
-                <input
-                  id="mapping-only-unmapped"
-                  type="checkbox"
-                  checked={onlyUnmapped}
-                  onChange={(e) => setOnlyUnmapped(e.target.checked)}
-                />
-                <label htmlFor="mapping-only-unmapped">Solo sin mapear</label>
-              </div>
-              <p
-                className="text-color-secondary c-harmonizer-mapping__filter-count"
-                aria-live="polite"
-              >
-                {filtering
-                  ? `Mostrando ${visibleRows.length.toLocaleString('es-MX')} de ${rows.length.toLocaleString('es-MX')} columnas`
-                  : `${rows.length.toLocaleString('es-MX')} columnas`}
-              </p>
-            </div>
+            <MappingSettings mapping={mapping} />
+            <MappingToolbar mapping={mapping} />
 
             <form ref={formRef} onSubmit={save} noValidate>
               <TableScroll label="Mapeo de columnas">
@@ -596,10 +204,66 @@ export function HarmonizerMapping() {
                     <tr>
                       <th scope="col">Columna del archivo</th>
                       <th scope="col">Variable canónica</th>
-                      <th scope="col">Tipo</th>
-                      <th scope="col">No especificado</th>
-                      {isSample ? <th scope="col">Rol muestral</th> : null}
-                      <th scope="col">Sugerencia</th>
+                      <HelpHeader title="Tipo" help="Qué tipo elegir">
+                        <p>Cómo se guarda la variable en el Parquet y en un conjunto de datos.</p>
+                        <ul>
+                          <li>
+                            <strong>Entero o Decimal:</strong> permiten sumar, promediar,
+                            multiplicar por el factor de expansión y filtrar con «mayor que».
+                          </li>
+                          <li>
+                            <strong>Texto:</strong> conserva el valor tal cual, útil para claves
+                            como <code>01</code>.
+                          </li>
+                        </ul>
+                        <p>
+                          «Sugerido» viene de los valores de esta edición. Al guardar queda
+                          confirmado para la variable en todas las ediciones. Si algún valor no es
+                          número, el guardado te lo indica.
+                        </p>
+                      </HelpHeader>
+                      <HelpHeader title="No especificado" help="Qué códigos van aquí">
+                        <p>
+                          Los códigos que en esta edición significan «no especificado», separados
+                          por comas (por ejemplo, <code>9, 99</code>).
+                        </p>
+                        <p>
+                          En la vista armonizada y en las descargas, esos valores y las celdas
+                          vacías salen como valor faltante (nulo en Parquet). El cero y cualquier
+                          otro valor se conservan.
+                        </p>
+                      </HelpHeader>
+                      {isSample ? (
+                        <HelpHeader title="Rol muestral" help="Qué roles marcar">
+                          <p>Esta fuente es muestral. Marca la columna de:</p>
+                          <ul>
+                            <li>
+                              <strong>Factor de expansión:</strong> obligatorio.
+                            </li>
+                            <li>
+                              <strong>Estrato y UPM</strong> (unidad primaria de muestreo): si
+                              existen.
+                            </li>
+                          </ul>
+                          <p>Cada rol va en una sola columna mapeada.</p>
+                        </HelpHeader>
+                      ) : null}
+                      <HelpHeader title="Sugerencia" help="De dónde vienen las sugerencias">
+                        <ul>
+                          <li>
+                            <strong>Histórico:</strong> la misma columna, mapeada en otra edición de
+                            esta encuesta.
+                          </li>
+                          <li>
+                            <strong>Por nombre:</strong> una variable que se llama parecido.
+                          </li>
+                          <li>
+                            <strong>Por descripción:</strong> con diccionario, una columna que
+                            cambió de nombre entre años, como <code>PARENT</code> y{' '}
+                            <code>PARENTESCO</code>.
+                          </li>
+                        </ul>
+                      </HelpHeader>
                     </tr>
                   </thead>
                   <tbody>
@@ -850,22 +514,27 @@ export function HarmonizerMapping() {
                 </table>
               </TableScroll>
 
-              {saveError ? <p className="c-harmonizer-mapping__error">{saveError}</p> : null}
-
-              <div className="c-harmonizer-mapping__actions">
-                <Button type="submit" variant="primary" disabled={!canEdit || saving}>
-                  {saving ? 'Guardando…' : 'Guardar mapeo'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  icon="pictogram-arrow-right"
-                  onClick={viewHarmonized}
-                >
-                  Ver armonizado
-                </Button>
+              <div className="c-harmonizer-mapping__save-bar">
+                {saveError ? (
+                  <p className="c-harmonizer-mapping__error" role="alert">
+                    {saveError}
+                  </p>
+                ) : null}
+                <p className="c-harmonizer-mapping__progress" aria-live="polite">
+                  <strong>
+                    {mappedCount.toLocaleString('es-MX')} de {rows.length.toLocaleString('es-MX')}
+                  </strong>{' '}
+                  columnas mapeadas
+                </p>
+                <div className="c-harmonizer-mapping__save-actions">
+                  {compact ? null : harmonizedButton}
+                  <Button type="submit" variant="primary" disabled={!canEdit || saving}>
+                    {saving ? 'Guardando…' : 'Guardar mapeo'}
+                  </Button>
+                </div>
               </div>
             </form>
+            {compact ? harmonizedButton : null}
           </>
         ) : null}
       </div>
@@ -889,6 +558,28 @@ export function HarmonizerMapping() {
         onCancel={cancelLeave}
       />
     </div>
+  );
+}
+
+/** Encabezado de columna con su explicación en un «ⓘ». */
+function HelpHeader({
+  title,
+  help,
+  children,
+}: {
+  title: string;
+  help: string;
+  children: ReactNode;
+}) {
+  return (
+    <th scope="col">
+      <span className="c-harmonizer-mapping__th">
+        {title}
+        <InfoPopover ariaLabel={help} tooltip={help} title={help} size="wide">
+          {children}
+        </InfoPopover>
+      </span>
+    </th>
   );
 }
 
@@ -950,7 +641,7 @@ function ColumnValuesSummary({
           </li>
         ) : null}
       </ul>
-      <p className="form-help c-harmonizer-mapping__values-meta">{meta.join(' · ')}</p>
+      <p className="form-help c-harmonizer-mapping__values-meta">{meta.join(', ')}</p>
     </>
   );
 }

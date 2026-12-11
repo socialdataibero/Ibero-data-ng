@@ -16,13 +16,6 @@
   }
 }
 
-.c-harmonizer-mapping__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .c-harmonizer-mapping__notice {
   padding: 0.75rem 1rem;
   border: 1px solid #fde68a;
@@ -40,13 +33,6 @@ body[data-theme='dark'] .c-harmonizer-mapping__notice {
 .c-harmonizer-mapping__notice p,
 .c-harmonizer-mapping__notice ul {
   margin: 0.25rem 0;
-}
-
-.c-harmonizer-mapping__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1rem;
 }
 
 .c-harmonizer-mapping__field {
@@ -137,24 +123,130 @@ body[data-theme='dark'] .c-harmonizer-mapping__type-hint--changed {
   color: #fde68a;
 }
 
-.c-harmonizer-mapping__tools {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1rem;
-  border: 1px solid var(--border, #e4e4e7);
+.c-harmonizer-mapping__intro,
+.c-harmonizer-mapping__progress {
+  margin: 0;
+}
+
+/* Fuente y diccionario: un renglón cada uno, que se abre para cambiarlo. */
+.c-harmonizer-mapping__settings {
+  border: 1px solid var(--border-secondary);
   border-radius: 8px;
 }
 
-.c-harmonizer-mapping__tools-title {
-  margin: 0;
-  font-size: 1rem;
+.c-harmonizer-mapping__setting {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* spacing-2 */
+  padding: 8px 16px; /* spacing-1, spacing-2 */
 }
 
-.c-harmonizer-mapping__tools-help,
-.c-harmonizer-mapping__tools-status {
+.c-harmonizer-mapping__setting + .c-harmonizer-mapping__setting {
+  border-top: 1px solid var(--border-secondary);
+}
+
+.c-harmonizer-mapping__setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px; /* spacing-min, spacing-2 */
+  min-height: 2.75rem; /* 44px: igual de alto con botón o sin él. */
+}
+
+.c-harmonizer-mapping__setting-title {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+}
+
+.c-harmonizer-mapping__setting-title h2,
+.c-harmonizer-mapping__setting-title h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.c-harmonizer-mapping__setting-title h3 {
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+.c-harmonizer-mapping__setting-summary {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.c-harmonizer-mapping__setting-actions,
+.c-harmonizer-mapping__form-actions,
+.c-harmonizer-mapping__bulk,
+.c-harmonizer-mapping__save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px; /* spacing-1, spacing-2 */
+}
+
+.c-harmonizer-mapping__setting-form,
+.c-harmonizer-mapping__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* spacing-2 */
+}
+
+.c-harmonizer-mapping__setting-form {
+  padding-bottom: 8px; /* spacing-1 */
+}
+
+.c-harmonizer-mapping__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* spacing-1 */
+}
+
+.c-harmonizer-mapping__tools-help {
   margin: 0;
   font-size: 0.875rem;
+}
+
+/* Los botones de mapear varias, al final del renglón del buscador. */
+.c-harmonizer-mapping__bulk {
+  margin-left: auto;
+}
+
+/* El «ⓘ» no se separa del nombre de su columna. */
+.c-harmonizer-mapping__th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* spacing-min */
+  white-space: nowrap;
+}
+
+/* El avance y «Guardar mapeo», a la vista aunque la tabla sea larga. */
+.c-harmonizer-mapping__save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2; /* Encima de la tabla; debajo de los menús y paneles (1002). */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px; /* spacing-1, spacing-2 */
+  padding-block: 16px; /* spacing-2 */
+  padding-inline-end: 32px; /* spacing-4: libre para el botón flotante de accesibilidad. */
+  background-color: var(--bg);
+  border-top: 1px solid var(--border-secondary);
+}
+
+.c-harmonizer-mapping__save-bar > .c-harmonizer-mapping__error {
+  flex-basis: 100%;
+  max-height: 25dvh;
+  overflow-y: auto;
+}
+
+/* Al recorrer la tabla con el teclado, la barra no tapa el campo que tiene el foco. */
+html:has(.c-harmonizer-mapping__save-bar) {
+  scroll-padding-bottom: 8rem;
 }
 
 .c-harmonizer-mapping__tools-row,
@@ -184,43 +276,20 @@ body[data-theme='dark'] .c-harmonizer-mapping__type-hint--changed {
 }
 
 .c-harmonizer-mapping__filter-count {
-  margin: 0 0 0.6rem;
+  flex-basis: 100%;
+  margin: 0;
   font-size: 0.875rem;
 }
 
-/* Etiqueta del input de archivo con el aspecto de un botón secundario pequeño. */
-.c-harmonizer-mapping__file-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0.3rem 0.5rem;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* input[type='file'] outranks Sisdai's file-input width: 100% over .a11y-sr-only, which otherwise widens the page. */
-.c-harmonizer-mapping__file-button input[type='file'] {
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  border: 0;
-}
-
-.c-harmonizer-mapping__file-button:focus-within {
-  outline: 2px solid var(--state-focus, #005dff);
-  outline-offset: 2px;
+.c-harmonizer-mapping__filter-count:empty {
+  position: absolute; /* Sin ocupar un renglón; sigue ahí para anunciar el resultado. */
 }
 
 .c-harmonizer-mapping__bulk-notice {
   margin: 0;
   padding: 0.6rem 0.9rem;
   border-radius: 8px;
-  background: var(--bg-secondary, #f4f4f5);
+  background: var(--bg-accent);
   font-size: 0.875rem;
 }
 
@@ -241,4 +310,37 @@ body[data-theme='dark'] .c-harmonizer-mapping__type-hint--changed {
 
 .c-harmonizer-mapping__value-label {
   color: var(--text-secondary, #52525b);
+}
+
+@media (max-width: 767px) {
+  .c-harmonizer-mapping__bulk {
+    margin-left: 0;
+  }
+
+  .c-harmonizer-mapping__tool {
+    width: 100%;
+  }
+
+  .c-harmonizer-mapping__save-bar {
+    padding-block: 8px; /* spacing-1 */
+  }
+
+  /* Junto al botón, en dos renglones si hace falta. */
+  .c-harmonizer-mapping__progress {
+    flex: 1 1 0;
+    font-size: 0.875rem; /* text-size-2 */
+  }
+
+  .c-harmonizer-mapping__setting-actions .hyperlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .c-harmonizer-mapping__setting-actions .button,
+  .c-harmonizer-mapping__form-actions .button,
+  .c-harmonizer-mapping__bulk .button,
+  .c-harmonizer-mapping__save-actions .button {
+    min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  }
 }

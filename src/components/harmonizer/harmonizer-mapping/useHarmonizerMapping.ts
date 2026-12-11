@@ -73,7 +73,7 @@ function typeStatus(row: ColumnRow, canonicals: CanonicalVariable[]): TypeStatus
   return row.dataType === row.column.inferredType ? 'suggested' : 'changed';
 }
 
-/** Texto bajo el selector de tipo: de dónde viene y qué pasa al guardar. */
+/** Texto bajo el selector de tipo: de dónde viene. Qué pasa al guardar lo dice el «ⓘ» de Tipo. */
 function typeHint(row: ColumnRow, canonicals: CanonicalVariable[]): string {
   const inferred = VALUE_TYPE_LABEL[row.column.inferredType];
   const differs = row.dataType !== row.column.inferredType;
@@ -81,13 +81,13 @@ function typeHint(row: ColumnRow, canonicals: CanonicalVariable[]): string {
     case 'confirmed':
       return differs
         ? `Confirmado. Los valores de esta edición sugieren ${inferred}.`
-        : 'Confirmado.';
+        : 'Confirmado';
     case 'suggested':
-      return 'Sugerido por los valores. Se confirma al guardar.';
+      return 'Sugerido';
     case 'changed':
       return confirmedType(row.choice, canonicals) !== null
         ? 'Cambia el tipo de esta variable en todas las ediciones.'
-        : `Los valores sugieren ${inferred}. Se confirma al guardar.`;
+        : `Los valores sugieren ${inferred}.`;
   }
 }
 
@@ -245,6 +245,8 @@ export function useHarmonizerMapping() {
   const [codebookError, setCodebookError] = useState<string | null>(null);
   const [copySource, setCopySource] = useState('');
   const [copying, setCopying] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [codebookToggled, setCodebookToggled] = useState(false);
   // Resultado de la última acción masiva, para que el usuario sepa qué cambió.
   const [bulkNotice, setBulkNotice] = useState<string | null>(null);
   const [bulkError, setBulkError] = useState<string | null>(null);
@@ -420,6 +422,25 @@ export function useHarmonizerMapping() {
       coverageChanged);
   const isSample = dataset?.design === 'sample';
 
+  // La fuente y el diccionario se muestran en un renglón y se abren para cambiarlos. Una edición
+  // sin diseño o unidad (anterior a que se pidieran) abre la fuente sola, hasta que se cancele.
+  const [sourceToggled, setSourceToggled] = useState<boolean | null>(null);
+  const sourceMissing = !!dataset && (!dataset.design || !dataset.unit);
+  const sourceOpen = canEdit && (sourceToggled ?? sourceMissing);
+  const openSource = useCallback(() => {
+    setSourceNotice(null);
+    setSourceToggled(true);
+  }, []);
+  const cancelSource = useCallback(() => {
+    setSourceDesign(dataset?.design ?? '');
+    setSourceUnit(dataset?.unit ?? '');
+    setCoverageLevel(dataset?.coverage?.level ?? '');
+    setCoverageCode(dataset?.coverage?.code ?? '');
+    setCoverageLabel(dataset?.coverage?.label ?? '');
+    setSourceError(null);
+    setSourceToggled(false);
+  }, [dataset]);
+
   const saveSource = useCallback(() => {
     if (!canEdit || !dataset || savingSource || !sourceDesign || !sourceUnit) return;
     const parts = [coverageLevel, coverageCode.trim(), coverageLabel.trim()];
@@ -451,6 +472,7 @@ export function useHarmonizerMapping() {
             : {}),
         });
         setDataset(updated);
+        setSourceToggled(false);
         if (updated.design === 'census') {
           // El servidor quitó los roles guardados: lo guardado y la pantalla quedan sin roles.
           setRows((prev) =>
@@ -653,6 +675,7 @@ export function useHarmonizerMapping() {
           return row;
         });
         setRows(next);
+        setCopyOpen(false);
         const missing = saved.columns
           .filter((c) => !rows.some((r) => r.column.name === c.column))
           .map((c) => c.column);
@@ -809,6 +832,7 @@ export function useHarmonizerMapping() {
         setCodebook(info.codebook);
         setCodebooks(info.codebooks);
         setTableChoice(info.codebook?.table ?? '');
+        setCodebookToggled(false);
         setRows((prev) => {
           const previous = new Map(prev.map((row) => [row.column.name, row]));
           return info.columns.map((column) => {
@@ -844,6 +868,14 @@ export function useHarmonizerMapping() {
     setTableChoice('');
     setCodebookError(null);
   }, []);
+
+  const openCodebook = useCallback(() => setCodebookToggled(true), []);
+  const cancelCodebook = useCallback(() => {
+    setCodebookChoice(codebook?.id ?? '');
+    setTableChoice(codebook?.table ?? '');
+    setCodebookError(null);
+    setCodebookToggled(false);
+  }, [codebook]);
 
   // Filas visibles con su posición en `rows`, que es la que usan los setters.
   const visibleRows = useMemo(() => {
@@ -1042,6 +1074,9 @@ export function useHarmonizerMapping() {
     setCoverageCode,
     coverageLabel,
     setCoverageLabel,
+    sourceOpen,
+    openSource,
+    cancelSource,
     sourceChanged,
     saveSource,
     savingSource,
@@ -1062,7 +1097,12 @@ export function useHarmonizerMapping() {
     applyCodebook,
     attachingCodebook,
     codebookError,
+    codebookOpen: canEdit && codebookToggled,
+    openCodebook,
+    cancelCodebook,
     otherEditions,
+    copyOpen,
+    setCopyOpen,
     copySource,
     setCopySource,
     copyFromEdition,
@@ -1083,3 +1123,5 @@ export function useHarmonizerMapping() {
     suggestionLabel: SUGGESTION_LABEL,
   };
 }
+
+export type HarmonizerMappingState = ReturnType<typeof useHarmonizerMapping>;
