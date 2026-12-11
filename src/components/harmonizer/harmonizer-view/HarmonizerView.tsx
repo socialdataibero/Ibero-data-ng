@@ -89,6 +89,9 @@ export function HarmonizerView() {
     attachResults,
     attachSearching,
     attachTarget,
+    attachTitle,
+    setAttachTitle,
+    attachTitleExample,
     attaching,
     attachError,
     attachedTo,
@@ -245,9 +248,11 @@ export function HarmonizerView() {
 
             {attachedTo ? (
               <p className="c-harmonizer-view__success">
-                Se adjuntó como recurso de{' '}
-                <Link to={`/organizations/${attachedTo.organizationId}/datasets/${attachedTo.id}`}>
-                  {attachedTo.title}
+                Se adjuntó {attachedTo.title ? `«${attachedTo.title}» ` : ''}como recurso de{' '}
+                <Link
+                  to={`/organizations/${attachedTo.dataset.organizationId}/datasets/${attachedTo.dataset.id}`}
+                >
+                  {attachedTo.dataset.title}
                 </Link>
                 .
               </p>
@@ -309,6 +314,21 @@ export function HarmonizerView() {
                       )}
                     </ul>
                   )}
+
+                  <label htmlFor="attach-name">Título del recurso (opcional)</label>
+                  <input
+                    id="attach-name"
+                    type="text"
+                    value={attachTitle}
+                    onChange={(e) => setAttachTitle(e.target.value)}
+                    maxLength={200}
+                    placeholder={attachTitleExample}
+                    aria-describedby="attach-name-help"
+                  />
+                  <p id="attach-name-help" className="form-help">
+                    Sirve para distinguirlo de otros recursos de la misma fuente. Sin título, se
+                    muestra el nombre del archivo.
+                  </p>
 
                   {attachError ? (
                     <p className="c-harmonizer-view__error" role="alert">

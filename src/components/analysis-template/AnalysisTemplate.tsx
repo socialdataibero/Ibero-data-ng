@@ -3,6 +3,7 @@ import { Button } from 'sectei-library';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { PageHeaderSkeleton } from '../shared/page-header/PageHeaderSkeleton';
 import { DatasetNotFound } from '../shared/dataset-not-found/DatasetNotFound';
+import { resourceName } from '../../core/models/resource.model';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/models/analysis-template.model';
 import { translateApiError } from '../../core/api/error-messages';
@@ -151,7 +152,7 @@ export function AnalysisTemplate() {
               >
                 {resources.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.filename}
+                    {resourceName(r)}
                     {hasTemplateMetadata(r.sourceMetadata) ? '' : ' (sin uso en análisis de sus variables)'}
                   </option>
                 ))}

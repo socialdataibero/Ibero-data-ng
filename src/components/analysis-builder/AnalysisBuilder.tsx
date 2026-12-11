@@ -6,7 +6,7 @@ import {
   type Analysis,
   type Step,
 } from '../../core/models/analysis.model';
-import type { Resource, ResourceColumn } from '../../core/models/resource.model';
+import { resourceName, type Resource, type ResourceColumn } from '../../core/models/resource.model';
 import type { DatasetVisibility } from '../../core/models/dataset.model';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import {
@@ -88,7 +88,7 @@ export function AnalysisBuilder({
               <option value="">recurso a cruzar…</option>
               {b.otherResources.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.filename}
+                  {resourceName(r)}
                 </option>
               ))}
             </select>

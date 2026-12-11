@@ -9,7 +9,7 @@ import { DatasetResourcesSkeleton } from './DatasetDetailSkeleton';
 import { useDatasetDetail } from './useDatasetDetail';
 import './dataset-detail.css';
 import { SourceMetadataSummary } from './SourceMetadataSummary';
-import type { Resource } from '../../core/models/resource.model';
+import { resourceName, type Resource } from '../../core/models/resource.model';
 import { sizeInMegabytes } from '../../core/utils/file-size';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 
@@ -276,7 +276,7 @@ export function DatasetDetail() {
               >
                 {resources.map((resource) => (
                   <option key={resource.id} value={resource.id}>
-                    {resource.filename} ({sizeInMegabytes(resource.sizeBytes)})
+                    {resourceName(resource)} ({sizeInMegabytes(resource.sizeBytes)})
                   </option>
                 ))}
               </select>

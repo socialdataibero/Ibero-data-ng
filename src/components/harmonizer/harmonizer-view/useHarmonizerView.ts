@@ -48,6 +48,13 @@ function pageSizeFrom(value: string | null): number {
   return PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE;
 }
 
+/** Ejemplo para el título del recurso: con una o dos variables ocultas, las nombra. */
+function titleExample(source: string, available: string[], visible: string[]): string {
+  const shown = new Set(visible);
+  const left = available.filter((name) => !shown.has(name));
+  return left.length === 1 || left.length === 2 ? `${source} sin ${left.join(' ni ')}` : source;
+}
+
 const NO_WARNINGS: SurveyHarmonizedView['codeWarnings'] = [];
 
 export function useHarmonizerView() {
@@ -92,9 +99,12 @@ export function useHarmonizerView() {
   const [attachResults, setAttachResults] = useState<Dataset[]>([]);
   const [attachSearching, setAttachSearching] = useState(false);
   const [attachTarget, setAttachTarget] = useState<Dataset | null>(null);
+  const [attachTitle, setAttachTitle] = useState('');
   const [attaching, setAttaching] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
-  const [attachedTo, setAttachedTo] = useState<Dataset | null>(null);
+  const [attachedTo, setAttachedTo] = useState<{ dataset: Dataset; title: string | null } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (selection.requestKey === requestKey) return undefined;
@@ -262,6 +272,7 @@ export function useHarmonizerView() {
     setAttachQuery('');
     setAttachResults([]);
     setAttachTarget(null);
+    setAttachTitle('');
     setAttachError(null);
   }, []);
 
@@ -279,24 +290,22 @@ export function useHarmonizerView() {
             ? { surveyId, ...selection.request }
             : null;
         if (!source) throw new Error('missing source');
-        await resourcesService.attachHarmonized(
+        const name = attachTitle.trim();
+        const resource = await resourcesService.attachHarmonized(
           attachTarget.organizationId,
           attachTarget.id,
-          source,
+          name ? { ...source, title: name } : source,
         );
 
-        setAttachedTo(attachTarget);
-        setAttachOpen(false);
-        setAttachQuery('');
-        setAttachResults([]);
-        setAttachTarget(null);
+        setAttachedTo({ dataset: attachTarget, title: resource.title });
+        closeAttach();
       } catch (err) {
         setAttachError(errorMessage(err, 'No se pudo adjuntar al conjunto de datos.'));
       } finally {
         setAttaching(false);
       }
     })();
-  }, [attachTarget, datasetId, surveyId, selection.request]);
+  }, [attachTarget, attachTitle, closeAttach, datasetId, surveyId, selection.request]);
 
   const crumbs: Crumb[] = [
     { label: 'Inicio', href: '/dashboard' },
@@ -336,6 +345,13 @@ export function useHarmonizerView() {
     attachResults,
     attachSearching,
     attachTarget,
+    attachTitle,
+    setAttachTitle,
+    attachTitleExample: titleExample(
+      title,
+      surveyView?.availableVariables ?? [],
+      selection.visible,
+    ),
     attaching,
     attachError,
     attachedTo,

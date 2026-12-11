@@ -3,6 +3,8 @@
 const MESSAGES: Record<string, string> = {
   'name must be a string.': 'name debe ser texto.',
   'name must not be empty.': 'name no puede quedar vacío.',
+  'title must be a string.': 'El título debe ser texto.',
+  'title must be at most 200 characters long.': 'El título puede tener como máximo 200 caracteres.',
   'description must be a string.': 'description debe ser texto.',
   'column must be a string.': 'column debe ser texto.',
   'choice must be a string.': 'choice debe ser texto.',

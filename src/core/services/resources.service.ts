@@ -22,7 +22,11 @@ export const resourcesService = {
   attachHarmonized: (
     organizationId: string,
     datasetId: string,
-    source: { editionId: string } | { surveyId: string; variables?: string[]; hidden?: string[] },
+    source: (
+      { editionId: string } | { surveyId: string; variables?: string[]; hidden?: string[] }
+    ) & {
+      title?: string;
+    },
   ) => http.post<Resource>(`${base(organizationId, datasetId)}/from-harmonizer`, source),
 
   /** Whether the harmonizer changed after the resource was saved from it. */

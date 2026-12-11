@@ -100,6 +100,8 @@ export interface SourceStatus {
 export interface Resource {
   id: string;
   datasetId: string;
+  /** Name given when it was saved from the harmonizer; `null` if none (see `resourceName`). */
+  title: string | null;
   filename: string;
   format: string;
   sizeBytes: number;
@@ -108,6 +110,11 @@ export interface Resource {
   /** `null` for uploaded files and for resources created before 2026-11-13. */
   sourceMetadata: SourceMetadata | null;
   createdAt: string;
+}
+
+/** How a resource is shown: its title, or its filename when it has none. */
+export function resourceName(resource: Pick<Resource, 'title' | 'filename'>): string {
+  return resource.title ?? resource.filename;
 }
 
 export interface QueryResult {
