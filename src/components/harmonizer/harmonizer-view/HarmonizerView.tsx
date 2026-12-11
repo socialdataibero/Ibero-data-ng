@@ -264,18 +264,34 @@ export function HarmonizerView() {
                   <h2 id="attach-title" className="c-harmonizer-view__panel-title">
                     Usar en un conjunto de datos
                   </h2>
+                  <InfoPopover label="Qué se guarda" title="Qué se guarda en el recurso">
+                    <p>
+                      El armonizado en formato Parquet y una copia de lo que hoy dice el
+                      armonizador.
+                    </p>
+                    <p>
+                      <strong>De la fuente:</strong>
+                    </p>
+                    <ul>
+                      <li>ediciones, diseño y unidad de análisis</li>
+                      <li>lugar que cubre</li>
+                      <li>roles muestrales</li>
+                    </ul>
+                    <p>
+                      <strong>De cada variable:</strong>
+                    </p>
+                    <ul>
+                      <li>su uso en análisis</li>
+                      <li>a quién se le preguntó</li>
+                      <li>sus categorías y sus códigos de «No especificado»</li>
+                    </ul>
+                  </InfoPopover>
                 </header>
                 <div className="c-harmonizer-view__panel-body">
-                  <p className="text-color-secondary">
-                    Se adjuntará este armonizado (Parquet) como un nuevo recurso del conjunto de
-                    datos que elijas.
-                  </p>
-                  <p className="text-color-secondary">
-                    El recurso guarda una copia de los datos de la fuente tal como están ahora:
-                    ediciones, diseño, unidad de análisis, lugar que cubre, roles muestrales y, por
-                    variable, su uso en análisis, a quién se le preguntó, sus categorías y sus
-                    códigos de «No especificado». Si después cambias el armonizador, el recurso
-                    conserva lo que se copió y avisa que está desactualizado.
+                  <p className="c-harmonizer-view__attach-intro text-color-secondary">
+                    Se adjuntará como un nuevo recurso del conjunto de datos que elijas. Es una
+                    copia: si después cambias el armonizador, el recurso no se actualiza, pero te
+                    avisa.
                   </p>
                   <label htmlFor="attach-search">Buscar conjunto de datos</label>
                   <input
@@ -306,8 +322,14 @@ export function HarmonizerView() {
                               aria-pressed={attachTarget?.id === d.id}
                               onClick={() => selectAttachTarget(d)}
                             >
-                              {d.title}{' '}
-                              <span className="text-color-secondary">— {d.organization?.name}</span>
+                              <span className="c-harmonizer-view__attach-option-title">
+                                {d.title}
+                              </span>
+                              {d.organization ? (
+                                <span className="c-harmonizer-view__attach-option-org">
+                                  {d.organization.name}
+                                </span>
+                              ) : null}
                             </button>
                           </li>
                         ))
