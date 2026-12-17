@@ -144,15 +144,18 @@ export function HarmonizerView() {
                 Editar mapeo
               </Button>
             ) : null}
-            <Button
-              type="button"
-              variant="primary"
-              icon="pictogram-arrow-right"
-              onClick={openAttach}
-              disabled={headers.length === 0}
-            >
-              Usar en un conjunto de datos
-            </Button>
+            {/* Guardarla en otro lado pide poder editar la encuesta, no solo verla. */}
+            {canEdit ? (
+              <Button
+                type="button"
+                variant="primary"
+                icon="pictogram-arrow-right"
+                onClick={openAttach}
+                disabled={headers.length === 0}
+              >
+                Usar en un conjunto de datos
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="secondary"
@@ -262,7 +265,7 @@ export function HarmonizerView() {
               </p>
             ) : null}
 
-            {attachOpen ? (
+            {canEdit && attachOpen ? (
               <section className="c-harmonizer-view__panel" aria-labelledby="attach-title">
                 <header className="c-harmonizer-view__panel-heading">
                   <h2 id="attach-title" className="c-harmonizer-view__panel-title">
@@ -293,9 +296,9 @@ export function HarmonizerView() {
                 </header>
                 <div className="c-harmonizer-view__panel-body">
                   <p className="c-harmonizer-view__attach-intro text-color-secondary">
-                    Se guardará como un recurso nuevo del conjunto de datos que elijas. Es una
-                    copia: si después cambias el armonizador, el recurso conserva los datos de hoy y
-                    mostrará un aviso en el conjunto de datos.
+                    Se guardará como un recurso nuevo del conjunto de datos que elijas; solo aparecen
+                    los que puedes editar. Es una copia: si después cambias el armonizador, el
+                    recurso conserva los datos de hoy y mostrará un aviso en el conjunto de datos.
                   </p>
                   <label htmlFor="attach-search">Buscar conjunto de datos</label>
                   <input
@@ -312,7 +315,9 @@ export function HarmonizerView() {
                   ) : (
                     <ul className="c-harmonizer-view__attach-results">
                       {attachResults.length === 0 ? (
-                        <li className="text-color-secondary">Sin resultados.</li>
+                        <li className="text-color-secondary">
+                          Sin resultados entre los conjuntos de datos que puedes editar.
+                        </li>
                       ) : (
                         attachResults.map((d) => (
                           <li key={d.id}>

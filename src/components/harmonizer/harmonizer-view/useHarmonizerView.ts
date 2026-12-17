@@ -248,6 +248,7 @@ export function useHarmonizerView() {
         const { items } = await datasetsService.listAllPaged({
           q: attachQuery,
           limit: ATTACH_RESULTS_LIMIT,
+          editable: true,
         });
         if (!active) return;
         setAttachResults(items);

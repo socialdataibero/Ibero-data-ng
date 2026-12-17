@@ -30,6 +30,8 @@ export interface ListDatasetsParams {
   sort?: DatasetSort;
   limit?: number;
   offset?: number;
+  /** Solo los que el usuario puede editar. Solo lo entiende la lista global. */
+  editable?: boolean;
 }
 
 export interface ListDatasetsResult {
@@ -44,6 +46,7 @@ function buildQuery(params: ListDatasetsParams): string {
   if (params.sort) qs.set('sort', params.sort);
   if (params.limit !== undefined) qs.set('limit', String(params.limit));
   if (params.offset !== undefined) qs.set('offset', String(params.offset));
+  if (params.editable) qs.set('editable', 'true');
   const query = qs.toString();
   return query ? `?${query}` : '';
 }

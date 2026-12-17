@@ -238,6 +238,8 @@ const MESSAGES: Record<string, (b: ApiErrorBody) => string> = {
   survey_not_editable: () => 'Necesitas el rol Administrador o Editor en la organización de esta encuesta para modificarla. Las encuestas sin organización solo pueden ser modificadas por el administrador del sistema.',
   survey_not_deletable: () =>
     'Necesitas el rol Administrador en la organización de esta encuesta para borrarla. Las encuestas sin organización solo puede borrarlas el administrador del sistema.',
+  survey_view_role_required: () =>
+    'Necesitas el rol Administrador o Editor en la organización de esta encuesta para usarla en un conjunto de datos.',
   survey_org_role_required: () => 'Necesitas el rol Administrador o Editor en la organización para crear encuestas.',
   survey_organization_sysadmin_only: () =>
     'Solo el administrador del sistema puede asignar la organización de una encuesta.',
