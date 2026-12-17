@@ -90,6 +90,15 @@ export function useOrganizationDetail() {
     };
   }, [organizationId, query, filterTerms, sortOrder, page, refreshKey]);
 
+  /** Vuelve a leer la organización (sus miembros) sin quitarla de la pantalla mientras llega. */
+  const reloadOrganization = async () => {
+    try {
+      setOrganization(await organizationsService.get(organizationId));
+    } catch {
+      setError('No se pudo actualizar la organización. Recarga la página.');
+    }
+  };
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const goTo = (target: number) => setPage(Math.min(Math.max(1, target), totalPages));
@@ -134,6 +143,7 @@ export function useOrganizationDetail() {
   return {
     organizationId,
     organization,
+    reloadOrganization,
     organizationNotFound,
     datasets,
     page,

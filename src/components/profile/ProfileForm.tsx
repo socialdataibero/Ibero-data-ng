@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from 'sectei-library';
 import { ApiError, errorMessage } from '../../core/api/http';
 import './profile-form.css';
@@ -16,7 +16,8 @@ export interface ProfileFormProps {
   className?: string;
 }
 
-function PasswordField({
+/** Campo de contraseña con botón para mostrarla. También lo usa el alta de personas en una organización. */
+export function PasswordField({
   id,
   label,
   value,
@@ -28,7 +29,7 @@ function PasswordField({
   autoComplete = 'new-password',
 }: {
   id: string;
-  label: string;
+  label: ReactNode;
   hint?: string;
   autoComplete?: 'current-password' | 'new-password';
   value: string;

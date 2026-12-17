@@ -1,6 +1,6 @@
 import { http } from '../api/http';
 import type { Organization } from '../models/dataset.model';
-import type { OrganizationMembership } from '../models/user.model';
+import type { OrganizationMember, OrganizationMembership, OrgRole } from '../models/user.model';
 
 export type OrganizationSort = 'recent' | 'name-asc' | 'name-desc' | 'datasets-desc' | 'members-desc';
 
@@ -28,6 +28,14 @@ function buildQuery(params: ListOrganizationsParams): string {
   return query ? `?${query}` : '';
 }
 
+/** Una persona por su correo; `fullName` y `password` solo si el correo todavía no tiene cuenta. */
+export interface AddMemberByEmailPayload {
+  email: string;
+  role: OrgRole;
+  fullName?: string;
+  password?: string;
+}
+
 export const organizationsService = {
   /** The signed-in user's memberships, with their role in each organization. */
   myMemberships: (signal?: AbortSignal) =>
@@ -48,6 +56,19 @@ export const organizationsService = {
 
   create: (name: string, slug: string, description?: string) =>
     http.post<Organization>('/organizations', { name, slug, description }),
+
+  /** Agrega a la persona; si el correo no tiene cuenta, la crea con la contraseña temporal. */
+  addMemberByEmail: (organizationId: string, payload: AddMemberByEmailPayload) =>
+    http.post<OrganizationMember & { accountCreated: boolean }>(
+      `/organizations/${organizationId}/members/by-email`,
+      payload,
+    ),
+
+  setMemberRole: (organizationId: string, userId: string, role: OrgRole) =>
+    http.post<OrganizationMember>(`/organizations/${organizationId}/members`, { userId, role }),
+
+  removeMember: (organizationId: string, userId: string) =>
+    http.delete<OrganizationMember>(`/organizations/${organizationId}/members/${userId}`),
 
   remove: (organizationId: string) => http.delete<void>(`/organizations/${organizationId}`),
 };

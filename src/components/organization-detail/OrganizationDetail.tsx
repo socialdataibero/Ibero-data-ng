@@ -25,6 +25,7 @@ export function OrganizationDetail() {
   const {
     organizationId,
     organization,
+    reloadOrganization,
     organizationNotFound,
     datasets,
     page,
@@ -47,7 +48,7 @@ export function OrganizationDetail() {
     confirmRemoveDataset,
     crumbs,
   } = useOrganizationDetail();
-  const { canEdit, canDelete } = useOrganizationRole(organizationId);
+  const { canEdit, canDelete, refresh: refreshRole } = useOrganizationRole(organizationId);
 
   if (organizationNotFound) return <OrganizationNotFound />;
 
@@ -188,7 +189,15 @@ export function OrganizationDetail() {
         <Paginator page={page} totalPages={totalPages} onChange={goTo} />
       </section>
 
-      {organization?.members ? <OrganizationMembers members={organization.members} /> : null}
+      {organization?.members ? (
+        <OrganizationMembers
+          organizationId={organizationId}
+          members={organization.members}
+          canManage={canDelete}
+          onChanged={reloadOrganization}
+          onOwnRoleChanged={refreshRole}
+        />
+      ) : null}
 
       <Filters
         open={filtersOpen}

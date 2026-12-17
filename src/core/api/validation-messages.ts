@@ -22,6 +22,11 @@ const MESSAGES: Record<string, string> = {
   'newSurvey must be a string.': 'newSurvey debe ser texto.',
   'fullName must be a string.': 'El nombre debe ser texto.',
   'fullName must be at least 2 characters long.': 'El nombre debe tener al menos 2 caracteres.',
+  'fullName must be longer than or equal to 2 characters': 'El nombre debe tener al menos 2 caracteres.',
+  'email must be an email': 'Escribe un correo válido.',
+  'password must be longer than or equal to 10 characters': 'La contraseña debe tener al menos 10 caracteres.',
+  'password must contain at least one letter and one digit.': 'La contraseña debe tener al menos una letra y un número.',
+  'password is too common.': 'Esa contraseña es demasiado común. Elige otra.',
   'newPassword must be at least 8 characters long.': 'La contraseña debe tener al menos 8 caracteres.',
 };
 

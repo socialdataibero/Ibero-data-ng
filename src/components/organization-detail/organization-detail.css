@@ -137,3 +137,126 @@ body[data-theme='dark'] .c-organization-detail__chip {
   background: var(--color-secondary-9, #333);
   color: var(--color-secondary-2, #eee);
 }
+
+/* Miembros: título con «Agregar persona» a la derecha. */
+.c-organization-detail__members-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.c-organization-detail__members-heading > .c-organization-detail__list-title {
+  margin: 0;
+}
+
+.c-organization-detail__success {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--success, #1a7f37);
+}
+
+/* Panel de alta: el mismo que «Usar en un conjunto de datos» de la vista armonizada. */
+.c-organization-detail__panel {
+  margin: 0 0 1.5rem;
+  overflow: hidden;
+  background-color: var(--bg, #fff);
+  border: 1px solid var(--color-secondary-3, #e6e6e6);
+  border-radius: 8px;
+}
+
+.c-organization-detail__panel-heading {
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--color-secondary-3, #e6e6e6);
+  background-color: var(--bg-accent, var(--color-secondary-2));
+}
+
+.c-organization-detail__panel-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.c-organization-detail__panel-body {
+  padding: 1rem 1.15rem;
+}
+
+.c-organization-detail__panel-intro {
+  margin: 0 0 1rem;
+}
+
+.c-organization-detail__fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  max-width: 36rem;
+}
+
+.c-organization-detail__fields-title {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.c-organization-detail__fields .profile-form__field > select {
+  width: 100%;
+}
+
+/* La etiqueta y «(Obligatorio)» siguen juntas aunque el panel sea angosto. */
+.c-organization-detail__fields .profile-form__field > label {
+  display: block;
+}
+
+.c-organization-detail__panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.c-organization-detail__actions-cell {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* En pantallas angostas la tabla se desliza: el «⋯» queda fijo a la derecha para no tener que buscarlo. */
+@media (max-width: 767px) {
+  .c-organization-detail__members .c-organization-detail__actions-cell {
+    position: sticky;
+    right: 0;
+    background-color: var(--bg, #fff);
+    box-shadow: -1px 0 0 var(--color-secondary-3, #e6e6e6);
+  }
+
+  body[data-theme='dark'] .c-organization-detail__members .c-organization-detail__actions-cell {
+    background-color: var(--color-secondary-11, #1a1a1a);
+  }
+}
+
+.c-organization-detail__dialog-field {
+  margin: 0;
+}
+
+.c-organization-detail__dialog-field > select {
+  width: 100%;
+}
+
+.c-organization-detail__dialog-error {
+  margin-top: 0.5rem;
+}
+
+body[data-theme='dark'] .c-organization-detail__panel {
+  background-color: var(--color-secondary-11, #1a1a1a);
+  border-color: var(--color-secondary-8, #555);
+}
+
+body[data-theme='dark'] .c-organization-detail__panel-heading {
+  background-color: var(--color-secondary-10, #242424);
+  border-bottom-color: var(--color-secondary-8, #555);
+}

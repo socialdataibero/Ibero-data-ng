@@ -12,6 +12,7 @@ export function useOrganizationRole(organizationId: string | undefined) {
   const { currentUser } = useAuth();
   const [role, setRole] = useState<OrgRole | null>(null);
   const [ready, setReady] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setRole(null);
@@ -32,11 +33,13 @@ export function useOrganizationRole(organizationId: string | undefined) {
         if (!controller.signal.aborted) setReady(true);
       });
     return () => controller.abort();
-  }, [currentUser, organizationId]);
+  }, [currentUser, organizationId, reloadKey]);
 
   const isSysadmin = Boolean(currentUser?.isSysadmin);
   return {
     ready,
+    /** Vuelve a leer el rol, por ejemplo después de cambiar el propio. */
+    refresh: () => setReloadKey((key) => key + 1),
     canEdit: ready && (isSysadmin || role === 'ADMIN' || role === 'EDITOR'),
     canDelete: ready && (isSysadmin || role === 'ADMIN'),
     /** Any role in the organization (or sysadmin): the API only lets members query, preview and open in vistrace. */
