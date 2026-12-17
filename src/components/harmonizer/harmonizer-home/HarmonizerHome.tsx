@@ -25,6 +25,7 @@ export function HarmonizerHome() {
   const {
     surveys,
     isSurveyEditable,
+    isSurveyDeletable,
     canCreate,
     accessError,
     total,
@@ -277,7 +278,7 @@ export function HarmonizerHome() {
                 onToggle={() => toggleExpanded(survey)}
                 showAllEditions={showsAllEditions(survey)}
                 onShowAllEditions={(showAll) => setShowAllEditions(survey, showAll)}
-                onDelete={requestRemoveSurvey}
+                onDelete={isSurveyDeletable(survey) ? requestRemoveSurvey : undefined}
                 deleting={removingId === survey.id}
                 onDeleteDataset={requestRemoveDataset}
                 deletingDatasetId={removingDatasetId}

@@ -5,7 +5,7 @@ import type { HarmonizerSurveyDetails } from '../models/harmonizer.model';
 import type { OrganizationMembership } from '../models/user.model';
 import { harmonizerService } from '../services/harmonizer.service';
 import { organizationsService } from '../services/organizations.service';
-import { canEditSurvey } from '../utils/survey-permissions';
+import { canDeleteSurvey, canEditSurvey } from '../utils/survey-permissions';
 
 type OrganizationOption = OrganizationMembership['organization'];
 
@@ -96,6 +96,8 @@ export function useHarmonizerAccess({
   const organizations = loaded ? access.organizations : [];
   const isSurveyEditable = (target: Pick<HarmonizerSurveyDetails, 'organizationId'> | null) =>
     canEditSurvey(currentUser, memberships, target);
+  const isSurveyDeletable = (target: Pick<HarmonizerSurveyDetails, 'organizationId'> | null) =>
+    canDeleteSurvey(currentUser, memberships, target);
   const editableOrganizations = organizations.filter((organization) =>
     isSurveyEditable({ organizationId: organization.id }),
   );
@@ -110,6 +112,7 @@ export function useHarmonizerAccess({
     surveyNotFound,
     canEdit,
     isSurveyEditable,
+    isSurveyDeletable,
     canCreate: !!currentUser?.isSysadmin || editableOrganizations.length > 0,
     organizations,
     editableOrganizations,

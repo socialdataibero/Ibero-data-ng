@@ -210,7 +210,7 @@ export function useHarmonizerHome() {
     setShowAllIds((ids) => toggled(ids, survey.id, showAll));
 
   const requestRemoveSurvey = (survey: HarmonizerSurvey) => {
-    if (!access.isSurveyEditable(survey)) return;
+    if (!access.isSurveyDeletable(survey)) return;
     setDeleteError(null);
     setPendingDelete(survey);
   };
@@ -218,7 +218,7 @@ export function useHarmonizerHome() {
   const cancelRemoveSurvey = () => setPendingDelete(null);
 
   const confirmRemoveSurvey = async () => {
-    if (!pendingDelete || !access.isSurveyEditable(pendingDelete)) return;
+    if (!pendingDelete || !access.isSurveyDeletable(pendingDelete)) return;
     const survey = pendingDelete;
     setRemovingId(survey.id);
     setDeleteError(null);
@@ -274,6 +274,7 @@ export function useHarmonizerHome() {
 
   return {
     isSurveyEditable: access.isSurveyEditable,
+    isSurveyDeletable: access.isSurveyDeletable,
     canCreate: access.canCreate,
     accessError: access.error,
     surveys,
