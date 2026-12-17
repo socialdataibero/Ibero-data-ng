@@ -8,6 +8,14 @@ export interface User {
 
 export type OrgRole = 'ADMIN' | 'EDITOR' | 'MEMBER';
 
+/** Una cuenta como la ve el administrador del sistema en «Usuarios». */
+export interface Account extends User {
+  isActive: boolean;
+  memberships: { role: OrgRole; organization: { id: string; name: string } }[];
+}
+
+export type AccountStatus = 'active' | 'inactive';
+
 export const ORG_ROLE_LABEL: Record<OrgRole, string> = {
   ADMIN: 'Administrador',
   EDITOR: 'Editor',

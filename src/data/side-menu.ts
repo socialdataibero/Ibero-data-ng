@@ -20,6 +20,12 @@ export const SIDE_MENU_ITEMS: SideMenuItem[] = [
     pictogram: 'pictogram-group',
   },
   {
+    id: 'users',
+    label: 'Usuarios',
+    href: '/users',
+    pictogram: 'pictogram-private',
+  },
+  {
     id: 'harmonizer',
     label: 'Armonizador',
     pictogram: 'pictogram-collaborate',

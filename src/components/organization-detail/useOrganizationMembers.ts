@@ -8,6 +8,7 @@ import {
   type OrgRole,
 } from '../../core/models/user.model';
 import { organizationsService } from '../../core/services/organizations.service';
+import { initialPasswordProblem as passwordProblem } from '../../core/utils/validation';
 
 /** Lo que deja el formulario de «Nueva organización» para confirmar qué pasó con su primer administrador. */
 export interface OrganizationCreatedState {
@@ -23,15 +24,6 @@ function createdNotice({ accountCreated, isMe }: OrganizationCreatedState['organ
 
 const ADD_FIELDS = ['email', 'fullName', 'password'] as const;
 type AddField = (typeof ADD_FIELDS)[number];
-
-/** Las mismas reglas que pide el servidor para la contraseña de una cuenta nueva. */
-function passwordProblem(password: string): string | null {
-  if (password.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
-  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    return 'La contraseña debe tener al menos una letra y un número.';
-  }
-  return null;
-}
 
 interface Options {
   organizationId: string;

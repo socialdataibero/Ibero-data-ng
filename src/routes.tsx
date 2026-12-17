@@ -22,6 +22,7 @@ import { HarmonizerCodebooksSkeleton } from './components/harmonizer/harmonizer-
 import { HomeSkeleton } from './components/home/HomeSkeleton';
 import { DatasetsListSkeleton } from './components/datasets-list/DatasetsListSkeleton';
 import { OrganizationsListSkeleton } from './components/organizations-list/OrganizationsListSkeleton';
+import { UsersListSkeleton } from './components/users-list/UsersListSkeleton';
 import { OrganizationDetailSkeleton } from './components/organization-detail/OrganizationDetailSkeleton';
 import { DatasetDetailSkeleton } from './components/dataset-detail/DatasetDetailSkeleton';
 import { PortalHomeSkeleton } from './components/portal/portal-home/PortalHomeSkeleton';
@@ -50,6 +51,9 @@ const OrganizationDetail = lazy(() =>
   import('./components/organization-detail/OrganizationDetail').then((m) => ({
     default: m.OrganizationDetail,
   })),
+);
+const UsersList = lazy(() =>
+  import('./components/users-list/UsersList').then((m) => ({ default: m.UsersList })),
 );
 const OrganizationCreate = lazy(() =>
   import('./components/organization-create/OrganizationCreate').then((m) => ({
@@ -197,6 +201,9 @@ export function AppRoutes() {
               <AnalysisTemplate />,
               <AnalysisTemplateSkeleton />,
             )}
+            <Route element={<RequireSysadmin redirectTo="/dashboard" />}>
+              {lazyRoute('/users', <UsersList />, <UsersListSkeleton />)}
+            </Route>
             {lazyRoute('/profile', <Profile />, <ProfileSkeleton />)}
             {lazyRoute('/harmonizer', <HarmonizerHome />, <HarmonizerHomeSkeleton />)}
             {lazyRoute(

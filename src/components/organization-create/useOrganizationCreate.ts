@@ -2,18 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { organizationsService } from '../../core/services/organizations.service';
 import { ApiError, errorMessage, fieldErrors } from '../../core/api/http';
-import { isValidSlug, looksLikeUrl } from '../../core/utils/validation';
+import {
+  initialPasswordProblem as passwordProblem,
+  isValidSlug,
+  looksLikeUrl,
+} from '../../core/utils/validation';
 import { useAuth } from '../../core/auth/useAuth';
 import type { OrganizationCreatedState } from '../organization-detail/useOrganizationMembers';
-
-/** Las mismas reglas que pide el servidor para la contraseña de una cuenta nueva. */
-function passwordProblem(password: string): string | null {
-  if (password.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
-  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    return 'La contraseña debe tener al menos una letra y un número.';
-  }
-  return null;
-}
 
 const ADMIN_FIELDS = ['firstAdmin.email', 'firstAdmin.fullName', 'firstAdmin.password'];
 

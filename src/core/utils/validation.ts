@@ -13,6 +13,18 @@ export function isValidEmail(value: string): boolean {
   return EMAIL_RE.test(value);
 }
 
+/**
+ * Lo que le falta a una contraseña temporal (cuenta nueva o restablecida), con las mismas reglas
+ * que el servidor, o null si está bien.
+ */
+export function initialPasswordProblem(password: string): string | null {
+  if (password.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'La contraseña debe tener al menos una letra y un número.';
+  }
+  return null;
+}
+
 export function isValidUrl(value: string): boolean {
   try {
     new URL(value);
