@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/useAuth';
 import { ApiError, errorMessage, fieldErrors } from '../../core/api/http';
 import {
@@ -7,6 +8,18 @@ import {
   type OrgRole,
 } from '../../core/models/user.model';
 import { organizationsService } from '../../core/services/organizations.service';
+
+/** Lo que deja el formulario de «Nueva organización» para confirmar qué pasó con su primer administrador. */
+export interface OrganizationCreatedState {
+  organizationCreated: { accountCreated: boolean; isMe: boolean };
+}
+
+function createdNotice({ accountCreated, isMe }: OrganizationCreatedState['organizationCreated']) {
+  if (isMe) return 'Organización creada. Tú eres su administrador.';
+  return accountCreated
+    ? 'Organización creada. Se creó la cuenta de su administrador: entrégale su correo y la contraseña temporal que escribiste; podrá cambiarla en su perfil.'
+    : 'Organización creada. Su administrador ya tenía cuenta, así que entra con su contraseña de siempre.';
+}
 
 const ADD_FIELDS = ['email', 'fullName', 'password'] as const;
 type AddField = (typeof ADD_FIELDS)[number];
@@ -38,7 +51,17 @@ export function useOrganizationMembers({
   onOwnRoleChanged,
 }: Options) {
   const { currentUser } = useAuth();
-  const [notice, setNotice] = useState<string | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [created] = useState(
+    () => (location.state as Partial<OrganizationCreatedState> | null)?.organizationCreated,
+  );
+  const [notice, setNotice] = useState<string | null>(created ? createdNotice(created) : null);
+
+  // Se muestra una vez: se quita del historial para que recargar o volver no lo repita.
+  useEffect(() => {
+    if (created) void navigate(location.pathname, { replace: true, state: null });
+  }, [created, navigate, location.pathname]);
 
   // Alta: primero correo y rol; si el correo no tiene cuenta, también nombre y contraseña.
   const [addOpen, setAddOpen] = useState(false);

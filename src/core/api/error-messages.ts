@@ -10,6 +10,7 @@ const GENERAL_MESSAGES: Record<string, string> = {
   insufficient_role: 'No tienes el rol necesario en esta organización para hacer esto.',
   last_admin:
     'La organización debe tener al menos una persona administradora. Nombra a otra antes de quitar o cambiar el rol de esta.',
+  organization_slug_taken: 'Ese identificador ya está en uso; prueba con otro.',
   already_member: 'Esa persona ya pertenece a la organización. Para cambiar su rol, usa «Cambiar rol» en la lista.',
   user_not_found: 'Esa persona ya no existe. Recarga la página.',
   rate_limited: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.',

@@ -2,7 +2,8 @@ import { http } from '../api/http';
 import type { Organization } from '../models/dataset.model';
 import type { OrganizationMember, OrganizationMembership, OrgRole } from '../models/user.model';
 
-export type OrganizationSort = 'recent' | 'name-asc' | 'name-desc' | 'datasets-desc' | 'members-desc';
+export type OrganizationSort =
+  'recent' | 'name-asc' | 'name-desc' | 'datasets-desc' | 'members-desc';
 
 export interface ListOrganizationsParams {
   q?: string;
@@ -36,13 +37,19 @@ export interface AddMemberByEmailPayload {
   password?: string;
 }
 
+/** Una organización recién creada y lo que pasó con su primer administrador. */
+export type CreatedOrganization = Organization & {
+  firstAdmin: { userId: string; accountCreated: boolean };
+};
+
 export const organizationsService = {
   /** The signed-in user's memberships, with their role in each organization. */
   myMemberships: (signal?: AbortSignal) =>
     http.get<OrganizationMembership[]>('/users/me/organizations', signal),
 
   /** Paginated, filtered listing — drives the real Organizations list UI. */
-  listPaged: (params: ListOrganizationsParams = {}, signal?: AbortSignal) => http.get<ListOrganizationsResult>(`/organizations${buildQuery(params)}`, signal),
+  listPaged: (params: ListOrganizationsParams = {}, signal?: AbortSignal) =>
+    http.get<ListOrganizationsResult>(`/organizations${buildQuery(params)}`, signal),
 
   recent: () => http.get<Organization[]>('/organizations/recent'),
 
@@ -54,8 +61,13 @@ export const organizationsService = {
 
   get: (organizationId: string) => http.get<Organization>(`/organizations/${organizationId}`),
 
-  create: (name: string, slug: string, description?: string) =>
-    http.post<Organization>('/organizations', { name, slug, description }),
+  /** La organización nace con su primer administrador: `firstAdmin` se busca o se crea por su correo. */
+  create: (payload: {
+    name: string;
+    slug: string;
+    description?: string;
+    firstAdmin: Omit<AddMemberByEmailPayload, 'role'>;
+  }) => http.post<CreatedOrganization>('/organizations', payload),
 
   /** Agrega a la persona; si el correo no tiene cuenta, la crea con la contraseña temporal. */
   addMemberByEmail: (organizationId: string, payload: AddMemberByEmailPayload) =>

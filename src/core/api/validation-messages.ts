@@ -9,7 +9,8 @@ const MESSAGES: Record<string, string> = {
   'column must be a string.': 'column debe ser texto.',
   'choice must be a string.': 'choice debe ser texto.',
   'newName must be a string.': 'newName debe ser texto.',
-  'dataType must be "text", "integer" or "decimal".': 'dataType debe ser "text", "integer" o "decimal".',
+  'dataType must be "text", "integer" or "decimal".':
+    'dataType debe ser "text", "integer" o "decimal".',
   'missingCodes must be a list.': 'missingCodes debe ser una lista.',
   'missingCodes can only contain strings.': 'missingCodes solo puede contener texto.',
   'columns must be a list.': 'columns debe ser una lista.',
@@ -22,12 +23,16 @@ const MESSAGES: Record<string, string> = {
   'newSurvey must be a string.': 'newSurvey debe ser texto.',
   'fullName must be a string.': 'El nombre debe ser texto.',
   'fullName must be at least 2 characters long.': 'El nombre debe tener al menos 2 caracteres.',
-  'fullName must be longer than or equal to 2 characters': 'El nombre debe tener al menos 2 caracteres.',
+  'fullName must be longer than or equal to 2 characters':
+    'El nombre debe tener al menos 2 caracteres.',
   'email must be an email': 'Escribe un correo válido.',
-  'password must be longer than or equal to 10 characters': 'La contraseña debe tener al menos 10 caracteres.',
-  'password must contain at least one letter and one digit.': 'La contraseña debe tener al menos una letra y un número.',
+  'password must be longer than or equal to 10 characters':
+    'La contraseña debe tener al menos 10 caracteres.',
+  'password must contain at least one letter and one digit.':
+    'La contraseña debe tener al menos una letra y un número.',
   'password is too common.': 'Esa contraseña es demasiado común. Elige otra.',
-  'newPassword must be at least 8 characters long.': 'La contraseña debe tener al menos 8 caracteres.',
+  'newPassword must be at least 8 characters long.':
+    'La contraseña debe tener al menos 8 caracteres.',
 };
 
 const ENCODING_ONE_OF = /^encoding must be one of: (.*)\.$/;
@@ -36,11 +41,20 @@ const ONE_OF_TEXT: Record<string, string> = {
   'design must be one of: census, sample.': 'El diseño de la fuente debe ser censal o muestral.',
   'unit must be one of: person, dwelling, household.':
     'La unidad de análisis debe ser persona, vivienda u hogar.',
-  'role must be one of: weight, stratum, psu.': 'El rol debe ser factor de expansión, estrato o UPM.',
+  'role must be one of: weight, stratum, psu.':
+    'El rol debe ser factor de expansión, estrato o UPM.',
 };
+
+/** A detail of a nested object, such as "firstAdmin.email must be an email". */
+const NESTED = /^[A-Za-z]+\.(.+)$/;
 
 /** Spanish text for one validation detail; unknown details are returned unchanged. */
 export function translateValidationDetail(detail: string): string {
+  const nested = NESTED.exec(detail);
+  if (nested && !MESSAGES[detail]) {
+    const inner = translateValidationDetail(nested[1]);
+    if (inner !== nested[1]) return inner;
+  }
   const encoding = ENCODING_ONE_OF.exec(detail);
   if (encoding) return `encoding debe ser uno de: ${encoding[1]}.`;
   return MESSAGES[detail] ?? ONE_OF_TEXT[detail] ?? detail;
