@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
-import { errorMessage } from '../../../core/api/http';
+import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import {
   VALUE_TYPE_LABEL,
   type SurveyCanonicalVariable,
@@ -38,6 +38,7 @@ export function useHarmonizerVariables() {
   const [data, setData] = useState<SurveyCanonicalVariables | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export function useHarmonizerVariables() {
     let active = true;
     const controller = new AbortController();
     setLoadError(null);
+    setSurveyNotFound(false);
     (async () => {
       try {
         const result = await harmonizerService.listVariables(surveyId, controller.signal);
@@ -63,7 +65,8 @@ export function useHarmonizerVariables() {
         setData(result);
       } catch (err) {
         if (!active) return;
-        setLoadError(errorMessage(err, 'No se pudieron cargar las variables.'));
+        if (isSurveyNotFound(err)) setSurveyNotFound(true);
+        else setLoadError(errorMessage(err, 'No se pudieron cargar las variables.'));
       } finally {
         if (active) setLoading(false);
       }
@@ -259,6 +262,7 @@ export function useHarmonizerVariables() {
     catalogError,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     listHref,
     editingId,

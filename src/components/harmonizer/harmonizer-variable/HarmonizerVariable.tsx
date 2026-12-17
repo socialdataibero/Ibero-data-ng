@@ -2,6 +2,7 @@ import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Link } from 'react-router-dom';
 import { Button } from 'sectei-library';
 import { PageHeader } from '../../shared/page-header/PageHeader';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { StatusBadge } from '../../shared/status-badge/StatusBadge';
 import { HarmonizerVariableSkeleton } from './HarmonizerVariableSkeleton';
 import { useHarmonizerVariable } from './useHarmonizerVariable';
@@ -60,6 +61,7 @@ export function HarmonizerVariable() {
     data,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     comparisonRows,
     catalog,
@@ -85,6 +87,7 @@ export function HarmonizerVariable() {
   } = useHarmonizerVariable();
 
   if (loading) return <HarmonizerVariableSkeleton />;
+  if (surveyNotFound) return <SurveyNotFound />;
 
   const catalogCodes = catalog.map((c) => c.code.trim()).filter((c) => c !== '');
   // A variable of codes keeps its «No especificado» codes in the view, so they can be recoded (F2).

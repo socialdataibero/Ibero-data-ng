@@ -3,6 +3,7 @@ import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { PageHeader } from '../../shared/page-header/PageHeader';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { StatusBadge } from '../../shared/status-badge/StatusBadge';
 import { AlertBanner } from '../../shared/alert-banner/AlertBanner';
@@ -42,6 +43,7 @@ export function HarmonizerVariables() {
     data,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     listHref,
     surveyId,
@@ -78,6 +80,7 @@ export function HarmonizerVariables() {
   } = view;
 
   if (loading) return <HarmonizerVariablesSkeleton />;
+  if (surveyNotFound) return <SurveyNotFound />;
 
   const total = data?.items.length ?? 0;
 

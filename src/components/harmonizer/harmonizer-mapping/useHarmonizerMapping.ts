@@ -27,7 +27,7 @@ import {
 } from '../../../core/models/harmonizer.model';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
-import { errorMessage } from '../../../core/api/http';
+import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import { harmonizerErrorText } from '../../../core/api/harmonizer-error-messages';
 import { canonicalNameProblem, sameCanonicalName } from '../../../core/utils/validation';
 import { csvHeaderKey, downloadCsv, parseCsv } from '../../../core/utils/csv';
@@ -254,6 +254,7 @@ export function useHarmonizerMapping() {
   const [onlyUnmapped, setOnlyUnmapped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Map<number, string>>(new Map());
@@ -273,6 +274,7 @@ export function useHarmonizerMapping() {
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
+    setSurveyNotFound(false);
     (async () => {
       try {
         const info = await harmonizerService.getMapping(datasetId, controller.signal);
@@ -287,7 +289,8 @@ export function useHarmonizerMapping() {
         setTableChoice(info.codebook?.table ?? '');
       } catch (err) {
         if (!active) return;
-        setLoadError(errorMessage(err, 'No se pudo cargar el mapeo de esta edición.'));
+        if (isSurveyNotFound(err)) setSurveyNotFound(true);
+        else setLoadError(errorMessage(err, 'No se pudo cargar el mapeo de esta edición.'));
       } finally {
         if (active) setLoading(false);
       }
@@ -1045,6 +1048,7 @@ export function useHarmonizerMapping() {
     rows,
     loading,
     loadError,
+    surveyNotFound,
     saving,
     saveError,
     rowErrors,

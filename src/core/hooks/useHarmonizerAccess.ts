@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
-import { errorMessage } from '../api/http';
+import { errorMessage, isSurveyNotFound } from '../api/http';
 import type { HarmonizerSurveyDetails } from '../models/harmonizer.model';
 import type { OrganizationMembership } from '../models/user.model';
 import { harmonizerService } from '../services/harmonizer.service';
@@ -22,6 +22,7 @@ export function useHarmonizerAccess({
   } | null>(null);
   const [survey, setSurvey] = useState<HarmonizerSurveyDetails | null>(null);
   const [surveyError, setSurveyError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -70,6 +71,7 @@ export function useHarmonizerAccess({
   useEffect(() => {
     setSurvey(null);
     setSurveyError(null);
+    setSurveyNotFound(false);
     if (!surveyId) return;
     let active = true;
     const controller = new AbortController();
@@ -79,8 +81,9 @@ export function useHarmonizerAccess({
         if (active) setSurvey(result);
       })
       .catch((err: unknown) => {
-        if (active)
-          setSurveyError(errorMessage(err, 'No se pudieron cargar los permisos de la encuesta.'));
+        if (!active) return;
+        setSurveyNotFound(isSurveyNotFound(err));
+        setSurveyError(errorMessage(err, 'No se pudieron cargar los permisos de la encuesta.'));
       });
     return () => {
       active = false;
@@ -104,6 +107,7 @@ export function useHarmonizerAccess({
 
   return {
     survey: selectedSurvey,
+    surveyNotFound,
     canEdit,
     isSurveyEditable,
     canCreate: !!currentUser?.isSysadmin || editableOrganizations.length > 0,

@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { InfoPopover } from '../../shared/info-popover/InfoPopover';
 import { PageHeader } from '../../shared/page-header/PageHeader';
 import { StatusBadge } from '../../shared/status-badge/StatusBadge';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { COMPACT_QUERY, useMediaQuery } from '../../../core/hooks/useMediaQuery';
 import {
@@ -32,6 +33,7 @@ export function HarmonizerMapping() {
     rows,
     loading,
     loadError,
+    surveyNotFound,
     saving,
     saveError,
     rowErrors,
@@ -73,6 +75,8 @@ export function HarmonizerMapping() {
   const repeatedColumns = renamedColumns.filter((r) => r.original.trim() !== '');
 
   const tableColumns = isSample ? 6 : 5;
+
+  if (surveyNotFound) return <SurveyNotFound edition />;
 
   return (
     <div className="c-harmonizer-mapping">

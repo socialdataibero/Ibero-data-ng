@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
-import { errorMessage } from '../../../core/api/http';
+import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import {
   VALUE_TYPE_LABEL,
   type CatalogCategory,
@@ -58,6 +58,7 @@ export function useHarmonizerVariable() {
   const [data, setData] = useState<VariableComparison | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
 
   const [catalog, setCatalog] = useState<CatalogCategory[]>([]);
   const [maps, setMaps] = useState<ValueMaps>({});
@@ -77,6 +78,7 @@ export function useHarmonizerVariable() {
     let active = true;
     const controller = new AbortController();
     setLoadError(null);
+    setSurveyNotFound(false);
     (async () => {
       try {
         const result = await harmonizerService.getVariableComparison(
@@ -88,7 +90,8 @@ export function useHarmonizerVariable() {
         adopt(result);
       } catch (err) {
         if (!active) return;
-        setLoadError(errorMessage(err, 'No se pudo cargar la comparación de la variable.'));
+        if (isSurveyNotFound(err)) setSurveyNotFound(true);
+        else setLoadError(errorMessage(err, 'No se pudo cargar la comparación de la variable.'));
       } finally {
         if (active) setLoading(false);
       }
@@ -272,6 +275,7 @@ export function useHarmonizerVariable() {
     data,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     comparisonRows,
     catalog,

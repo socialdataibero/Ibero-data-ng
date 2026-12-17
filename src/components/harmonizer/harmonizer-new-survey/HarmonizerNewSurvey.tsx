@@ -1,6 +1,7 @@
 import { Button } from 'sectei-library';
 import { useHarmonizerListHref } from '../../../core/hooks/useHarmonizerListHref';
 import { PageHeader } from '../../shared/page-header/PageHeader';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { useHarmonizerNewSurvey } from './useHarmonizerNewSurvey';
 import { HarmonizerNewSurveySkeleton } from './HarmonizerNewSurveySkeleton';
 import '../../dataset-create/dataset-create.css';
@@ -21,6 +22,7 @@ export function HarmonizerNewSurvey() {
     setSurveyShortName,
     loading,
     loadError,
+    surveyNotFound,
     saving,
     error,
     errorName,
@@ -40,6 +42,7 @@ export function HarmonizerNewSurvey() {
       : 'Crear encuesta';
 
   if (loading) return <HarmonizerNewSurveySkeleton />;
+  if (surveyNotFound) return <SurveyNotFound />;
 
   return (
     <div className="c-dataset-create">

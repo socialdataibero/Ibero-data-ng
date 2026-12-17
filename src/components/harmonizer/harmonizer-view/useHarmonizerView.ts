@@ -10,7 +10,7 @@ import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
 import { datasetsService } from '../../../core/services/datasets.service';
 import { resourcesService } from '../../../core/services/resources.service';
-import { errorMessage } from '../../../core/api/http';
+import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import type { Dataset } from '../../../core/models/dataset.model';
 import type { Crumb } from '../../shared/page-header/PageHeader';
 import { responseKey, useVariableSelection } from './useVariableSelection';
@@ -76,6 +76,7 @@ export function useHarmonizerView() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
   const loadedFor = useRef<string | null>(null);
   /** Lo último que se cargó (destino, página y columnas), para no pedirlo dos veces. */
   const lastFetch = useRef<string | null>(null);
@@ -131,6 +132,7 @@ export function useHarmonizerView() {
     if (loadedFor.current === target) setRefreshing(true);
     else setLoading(true);
     setLoadError(null);
+    setSurveyNotFound(false);
     const request = { limit: pageSize, offset: (page - 1) * pageSize };
     (async () => {
       try {
@@ -159,7 +161,8 @@ export function useHarmonizerView() {
         loadedFor.current = target;
       } catch (err) {
         if (!active) return;
-        setLoadError(errorMessage(err, 'No se pudo cargar la vista armonizada.'));
+        if (isSurveyNotFound(err)) setSurveyNotFound(true);
+        else setLoadError(errorMessage(err, 'No se pudo cargar la vista armonizada.'));
       } finally {
         if (active) {
           setLoading(false);
@@ -322,6 +325,7 @@ export function useHarmonizerView() {
     loading,
     refreshing,
     loadError,
+    surveyNotFound,
     downloading,
     downloadError,
     headers,

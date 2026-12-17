@@ -148,6 +148,7 @@ export function useHarmonizerNewSurvey() {
     setSurveyShortName,
     loading,
     loadError,
+    surveyNotFound: access.surveyNotFound,
     saving,
     error,
     errorName,

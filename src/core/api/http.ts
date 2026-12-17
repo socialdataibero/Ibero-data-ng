@@ -30,6 +30,16 @@ export function isNotFound(err: unknown): boolean {
   return err instanceof ApiError && err.status === 404;
 }
 
+const SURVEY_NOT_FOUND_CODES = ['survey_not_found', 'harmonizer_dataset_not_found'];
+
+/**
+ * The survey or edition of a harmonizer address does not exist or the user cannot see it. Not just
+ * any 404: those routes also answer it for a variable or a dictionary of a survey that is there.
+ */
+export function isSurveyNotFound(err: unknown): boolean {
+  return err instanceof ApiError && SURVEY_NOT_FOUND_CODES.includes(String(err.body?.code));
+}
+
 /** Spanish text for an error on a public page: never the raw server or network message. */
 export function publicErrorMessage(err: unknown, fallback: string): string {
   return (err instanceof ApiError ? translateApiError(err.body) : null) ?? fallback;

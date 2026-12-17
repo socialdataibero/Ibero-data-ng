@@ -2,6 +2,7 @@ import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { EmptyState } from '../../shared/empty-state/EmptyState';
 import { FileDropzone } from '../../shared/file-dropzone/FileDropzone';
@@ -48,6 +49,7 @@ export function HarmonizerCodebooks() {
     data,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     listHref,
     name,
@@ -73,6 +75,7 @@ export function HarmonizerCodebooks() {
   } = useHarmonizerCodebooks();
 
   if (loading) return <HarmonizerCodebooksSkeleton />;
+  if (surveyNotFound) return <SurveyNotFound />;
 
   return (
     <div className="c-harmonizer-codebooks">

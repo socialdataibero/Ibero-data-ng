@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useParams } from 'react-router-dom';
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
-import { errorMessage } from '../../../core/api/http';
+import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import { sizeInMegabytes } from '../../../core/utils/file-size';
 import { downloadCsv } from '../../../core/utils/csv';
 import type {
@@ -66,6 +66,7 @@ export function useHarmonizerCodebooks() {
   const [data, setData] = useState<CodebookList | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [surveyNotFound, setSurveyNotFound] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [name, setName] = useState('');
@@ -87,6 +88,7 @@ export function useHarmonizerCodebooks() {
     let active = true;
     const controller = new AbortController();
     setLoadError(null);
+    setSurveyNotFound(false);
     (async () => {
       try {
         const result = await harmonizerService.listCodebooks(surveyId, controller.signal);
@@ -94,7 +96,8 @@ export function useHarmonizerCodebooks() {
         setData(result);
       } catch (err) {
         if (!active) return;
-        setLoadError(errorMessage(err, 'No se pudieron cargar los diccionarios.'));
+        if (isSurveyNotFound(err)) setSurveyNotFound(true);
+        else setLoadError(errorMessage(err, 'No se pudieron cargar los diccionarios.'));
       } finally {
         if (active) setLoading(false);
       }
@@ -192,6 +195,7 @@ export function useHarmonizerCodebooks() {
     data,
     loading,
     loadError,
+    surveyNotFound,
     crumbs,
     listHref,
     name,

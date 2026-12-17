@@ -3,6 +3,7 @@ import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/page-header/PageHeader';
+import { SurveyNotFound } from '../../shared/survey-not-found/SurveyNotFound';
 import { Paginator } from '../../shared/paginator/Paginator';
 import { OverflowMenu } from '../../shared/overflow-menu/OverflowMenu';
 import { InfoPopover } from '../../shared/info-popover/InfoPopover';
@@ -66,6 +67,7 @@ export function HarmonizerView() {
     loading,
     refreshing,
     loadError,
+    surveyNotFound,
     downloading,
     downloadError,
     headers,
@@ -108,6 +110,8 @@ export function HarmonizerView() {
     index < originCount ? { left: sticky.offsets[index] ?? 0 } : undefined;
   const warnings = surveyView?.codeWarnings ?? [];
   const available = surveyView?.availableVariables ?? [];
+
+  if (surveyNotFound) return <SurveyNotFound edition={!!datasetId} />;
 
   const intro =
     !loadError && datasetView ? (
