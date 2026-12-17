@@ -10,6 +10,7 @@ export function HarmonizerNewSurvey() {
   const {
     isEdit,
     canSubmit,
+    canAssignOrganization,
     organizationId,
     setOrganizationId,
     organizations,
@@ -117,30 +118,45 @@ export function HarmonizerNewSurvey() {
               </div>
 
               <div className="c-dataset-create__column">
-                {!isEdit ? (
+                {!isEdit || canAssignOrganization ? (
                   <fieldset className="c-dataset-create__section" disabled={saving}>
                     <legend className="c-dataset-create__legend">Organización</legend>
 
                     <div className="c-dataset-create__field">
-                      <label htmlFor="survey-organization">Organización *</label>
+                      <label htmlFor="survey-organization">
+                        {isEdit ? 'Organización' : 'Organización *'}
+                      </label>
                       <select
                         id="survey-organization"
                         name="organizationId"
                         value={organizationId}
                         onChange={(event) => setOrganizationId(event.target.value)}
-                        aria-required="true"
+                        aria-required={!isEdit}
                         aria-invalid={!!errorOrganization}
                         aria-describedby={
-                          errorOrganization ? 'survey-organization-error' : undefined
+                          errorOrganization
+                            ? 'survey-organization-error'
+                            : isEdit
+                              ? 'survey-organization-help'
+                              : undefined
                         }
                       >
-                        <option value="">— Selecciona —</option>
+                        <option value="">
+                          {isEdit ? '— Sin organización —' : '— Selecciona —'}
+                        </option>
                         {organizations.map((organization) => (
                           <option key={organization.id} value={organization.id}>
                             {organization.name}
                           </option>
                         ))}
                       </select>
+                      {isEdit ? (
+                        <p id="survey-organization-help" className="form-help">
+                          Hoy solo el administrador del sistema ve esta encuesta. Si eliges una
+                          organización, sus miembros podrán verla y después no podrás cambiarla por
+                          otra.
+                        </p>
+                      ) : null}
                       {errorOrganization ? (
                         <p
                           id="survey-organization-error"

@@ -237,6 +237,10 @@ const MESSAGES: Record<string, (b: ApiErrorBody) => string> = {
   survey_not_found: () => 'La encuesta no existe.',
   survey_not_editable: () => 'Necesitas el rol Administrador o Editor en la organización de esta encuesta para modificarla. Las encuestas sin organización solo pueden ser modificadas por el administrador del sistema.',
   survey_org_role_required: () => 'Necesitas el rol Administrador o Editor en la organización para crear encuestas.',
+  survey_organization_sysadmin_only: () =>
+    'Solo el administrador del sistema puede asignar la organización de una encuesta.',
+  survey_organization_already_set: () =>
+    'La encuesta ya pertenece a una organización y no se puede cambiar. Recarga la página para ver sus datos actuales.',
   survey_organization_required: () => 'Selecciona una organización para la nueva encuesta.',
   organization_not_found: () => 'La organización no existe.',
   harmonizer_dataset_not_found: () => 'La edición no existe.',

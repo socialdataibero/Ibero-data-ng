@@ -47,6 +47,8 @@ export interface UpdateSurveyPayload {
   description?: string;
   /** Vacío lo quita. */
   shortName?: string;
+  /** Solo el administrador del sistema, y solo si la encuesta no tiene organización. */
+  organizationId?: string;
 }
 
 export interface ListSurveysParams {

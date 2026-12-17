@@ -15,7 +15,7 @@ export function useHarmonizerNewSurvey() {
   const navigate = useNavigate();
   const { surveyId } = useParams();
   const isEdit = !!surveyId;
-  const access = useHarmonizerAccess({ surveyId, loadOrganizations: !isEdit });
+  const access = useHarmonizerAccess({ surveyId, loadOrganizations: true });
   const [organizationId, setOrganizationId] = useState('');
   const canSubmit =
     !access.loading &&
@@ -23,6 +23,8 @@ export function useHarmonizerNewSurvey() {
     (isEdit
       ? access.canEdit
       : access.editableOrganizations.some((organization) => organization.id === organizationId));
+  // A survey without organization is only visible to the sysadmin, who may give it one here.
+  const canAssignOrganization = isEdit && access.canEdit && access.survey?.organizationId === null;
   const [surveyName, setSurveyName] = useState('');
   const [surveyDescription, setSurveyDescription] = useState('');
   const [surveyShortName, setSurveyShortName] = useState('');
@@ -83,6 +85,7 @@ export function useHarmonizerNewSurvey() {
               name,
               description: surveyDescription.trim(),
               shortName: surveyShortName.trim(),
+              ...(canAssignOrganization && organizationId ? { organizationId } : {}),
             });
             saved = { id: surveyId, name, created: false };
           } else {
@@ -128,6 +131,7 @@ export function useHarmonizerNewSurvey() {
       surveyShortName,
       organizationId,
       canSubmit,
+      canAssignOrganization,
       saving,
       navigate,
     ],
@@ -136,6 +140,7 @@ export function useHarmonizerNewSurvey() {
   return {
     isEdit,
     canSubmit,
+    canAssignOrganization,
     organizationId,
     setOrganizationId,
     organizations: access.editableOrganizations,
