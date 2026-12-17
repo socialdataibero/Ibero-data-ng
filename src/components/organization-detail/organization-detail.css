@@ -7,6 +7,11 @@
   padding-block: 1.5rem; /* espaciado-3 */
 }
 
+/* El espacio con los conjuntos de datos ya lo deja la sección de arriba. */
+.c-organization-detail__members {
+  padding-top: 0;
+}
+
 .c-organization-detail__list-title {
   margin: 0 0 1.5rem;
   font-size: 1.5rem;

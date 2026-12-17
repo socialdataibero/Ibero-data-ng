@@ -9,6 +9,7 @@ import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import { DATASET_FILTERS } from '../../data/dataset-filters';
 import { SORT_OPTIONS, type SortOrder } from '../datasets-list/useDatasetsList';
 import { useOrganizationDetail } from './useOrganizationDetail';
+import { OrganizationMembers } from './OrganizationMembers';
 import { OrganizationDetailGridSkeleton } from './OrganizationDetailSkeleton';
 import '../shared/cards-section/cards-section.css';
 import './organization-detail.css';
@@ -186,6 +187,8 @@ export function OrganizationDetail() {
 
         <Paginator page={page} totalPages={totalPages} onChange={goTo} />
       </section>
+
+      {organization?.members ? <OrganizationMembers members={organization.members} /> : null}
 
       <Filters
         open={filtersOpen}

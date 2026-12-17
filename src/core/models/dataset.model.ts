@@ -1,3 +1,5 @@
+import type { OrganizationMember } from './user.model';
+
 export type DatasetVisibility = 'PUBLIC' | 'PRIVATE';
 
 export type Survey = 'ENIGH' | 'ENOE' | 'INPC' | 'ENADID' | 'ENVIPE' | 'CENSO' | 'ENDUTIH' | 'OTRA';
@@ -31,6 +33,8 @@ export interface Organization {
   description?: string | null;
   createdAt: string;
   _count?: { datasets: number; members: number };
+  /** Solo al consultar una organización, y solo para sus miembros y el administrador del sistema. */
+  members?: OrganizationMember[];
 }
 
 export interface DatasetRef {
