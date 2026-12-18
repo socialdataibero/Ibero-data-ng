@@ -6,7 +6,11 @@
 .card.user-card {
   --card-bg: var(--color-neutral-0, #fff);
   --card-color: var(--text-primary);
+  /* Borde como el de las encuestas del armonizador (`survey-module`): sin él, la card blanca se
+     pierde en el fondo blanco del tema claro. */
+  --user-card-line: var(--color-secondary-3);
   box-sizing: border-box;
+  border: 1px solid var(--user-card-line);
   height: 20rem;
   min-width: 0;
   border-radius: 8px;
@@ -140,6 +144,7 @@
 body[data-theme='dark'] .user-card {
   --card-bg: var(--color-secondary-11);
   --card-color: var(--color-secondary-2);
+  --user-card-line: var(--color-secondary-8);
 }
 
 body[data-theme='dark'] .user-card__band {
