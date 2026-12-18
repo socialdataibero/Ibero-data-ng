@@ -18,6 +18,9 @@ export interface Account extends User {
 
 export type AccountStatus = 'active' | 'inactive';
 
+/** Orden de la lista de cuentas (`GET /users?sort=`). */
+export type AccountSort = 'name-asc' | 'name-desc' | 'recent' | 'organizations-desc';
+
 export const ORG_ROLE_LABEL: Record<OrgRole, string> = {
   ADMIN: 'Administrador',
   EDITOR: 'Editor',

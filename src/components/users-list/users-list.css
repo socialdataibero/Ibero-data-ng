@@ -9,43 +9,6 @@
   color: var(--success, #1a7f37);
 }
 
-/* «Administrador del sistema», debajo del nombre. */
-.c-users-list__note {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--text-secondary, #555);
-}
-
-.c-users-list__orgs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.c-users-list__orgs li + li {
-  margin-top: 0.25rem;
-}
-
-.c-users-list__actions-cell {
-  width: 1%;
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* En pantallas angostas la tabla se desliza: el «⋯» queda fijo a la derecha, como en «Miembros». */
-@media (max-width: 767px) {
-  .c-users-list .c-users-list__actions-cell {
-    position: sticky;
-    right: 0;
-    background-color: var(--bg, #fff);
-    box-shadow: -1px 0 0 var(--color-secondary-3, #e6e6e6);
-  }
-
-  body[data-theme='dark'] .c-users-list .c-users-list__actions-cell {
-    background-color: var(--color-secondary-11, #1a1a1a);
-  }
-}
-
 .c-users-list__dialog-body {
   display: flex;
   flex-direction: column;

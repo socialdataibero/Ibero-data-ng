@@ -1,0 +1,17 @@
+/* Una sola columna: tres campos no necesitan el ancho completo. */
+.c-user-create__form {
+  max-width: 40rem;
+}
+
+/* El campo de contraseña viene del perfil: aquí toma el aspecto de los demás campos, como en «Nueva organización». */
+.c-user-create .profile-form__field {
+  margin: 0 0 1.5rem;
+  width: 100%;
+}
+
+.c-user-create .profile-form__field > label {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-primary, var(--color-secondary-12));
+}

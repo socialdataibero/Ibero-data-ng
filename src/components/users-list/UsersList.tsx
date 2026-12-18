@@ -1,24 +1,24 @@
 import { useId } from 'react';
-import { Link } from 'react-router-dom';
-import { SearchField } from 'sectei-library';
+import { Button, SearchField } from 'sectei-library';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
-import { TableScroll } from '../shared/table-scroll/TableScroll';
-import { OverflowMenu } from '../shared/overflow-menu/OverflowMenu';
+import { Filters } from '../shared/filters/Filters';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
-import { StatusBadge } from '../shared/status-badge/StatusBadge';
 import { PasswordField } from '../profile/ProfileForm';
-import { ORG_ROLE_LABEL, type Account } from '../../core/models/user.model';
-import { CRUMBS, STATUS_OPTIONS, useUsersList, type StatusFilter } from './useUsersList';
+import type { AccountSort } from '../../core/models/user.model';
+import { CRUMBS, SORT_OPTIONS, useUsersList } from './useUsersList';
 import { UsersListItemsSkeleton } from './UsersListSkeleton';
+import { UserCard } from './UserCard';
+import { UserOrganizationsDialog } from './UserOrganizationsDialog';
 import '../shared/cards-section/cards-section.css';
 import '../profile/profile-form.css';
 import './users-list.css';
 
 export function UsersList() {
-  const statusId = useId();
+  const sortId = useId();
   const state = useUsersList();
   const { pending } = state;
+  const filtering = state.query.trim() !== '' || state.activeFilters.length > 0;
 
   return (
     <div className="c-users-list cards-section">
@@ -26,6 +26,14 @@ export function UsersList() {
         title="Usuarios"
         intro="Cuentas de la plataforma. Busca a una persona para ver en qué organizaciones está, desactivar su cuenta o restablecer su contraseña."
         crumbs={CRUMBS}
+        action={
+          // Por ahora solo el administrador del sistema crea cuentas (el servidor también lo exige).
+          state.canCreate ? (
+            <Button type="button" variant="primary" icon="pictogram-add" href="/users/new">
+              Agregar usuario
+            </Button>
+          ) : undefined
+        }
       />
 
       <section
@@ -43,22 +51,34 @@ export function UsersList() {
           <div className="cards-section__search">
             <SearchField
               searchProperty="fullName"
-              placeholder="Busca por nombre o correo…"
+              placeholder='Busca por nombre o correo, por ejemplo "Admin"…'
               id="search-users"
               onSearch={(text) => state.onSearch(String(text ?? ''))}
             />
           </div>
 
           <div className="cards-section__bar">
-            <div className="cards-section__sort">
-              <label htmlFor={statusId}>Estado</label>
-              <select
-                id={statusId}
-                name="status"
-                value={state.status}
-                onChange={(e) => state.onStatusChange(e.target.value as StatusFilter)}
+            <div className="cards-section__actions">
+              <Button
+                type="button"
+                variant="secondary"
+                icon="pictogram-filter"
+                onClick={() => state.setFiltersOpen(true)}
               >
-                {STATUS_OPTIONS.map((option) => (
+                Filtros
+                {state.activeFilters.length > 0 ? ` (${state.activeFilters.length})` : ''}
+              </Button>
+            </div>
+
+            <div className="cards-section__sort">
+              <label htmlFor={sortId}>Ordenar por</label>
+              <select
+                id={sortId}
+                name="sort"
+                value={state.sortOrder}
+                onChange={(e) => state.onSortChange(e.target.value as AccountSort)}
+              >
+                {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -82,87 +102,38 @@ export function UsersList() {
           </p>
         ) : state.accounts.length === 0 ? (
           <p className="text-color-secondary m-0">
-            {state.query.trim() || state.status !== 'all'
+            {filtering
               ? 'Ninguna cuenta coincide con la búsqueda.'
               : 'No hay cuentas para mostrar.'}
           </p>
         ) : (
-          <TableScroll label="Cuentas de la plataforma">
-            <table className="table-condensed">
-              <thead>
-                <tr>
-                  <th scope="col">Nombre</th>
-                  <th scope="col">Correo</th>
-                  <th scope="col">Organizaciones</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col" className="c-users-list__actions-cell">
-                    <span className="a11y-sr-only">Acciones</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.accounts.map((account) => (
-                  <tr key={account.id}>
-                    <td>
-                      {account.fullName}
-                      {state.isMe(account) ? (
-                        <span className="text-color-secondary"> (tú)</span>
-                      ) : null}
-                      {account.isSysadmin ? (
-                        <span className="c-users-list__note">Administrador del sistema</span>
-                      ) : null}
-                    </td>
-                    <td>{account.email}</td>
-                    <td>
-                      <Memberships account={account} />
-                    </td>
-                    <td>
-                      {account.isActive ? (
-                        <StatusBadge variant="success">Activa</StatusBadge>
-                      ) : (
-                        <StatusBadge variant="neutral">Desactivada</StatusBadge>
-                      )}
-                      {account.mustChangePassword ? (
-                        <span className="c-users-list__note">Contraseña temporal</span>
-                      ) : null}
-                    </td>
-                    <td className="c-users-list__actions-cell">
-                      {state.isMe(account) ? null : (
-                        <OverflowMenu
-                          label={`Acciones de ${account.fullName}`}
-                          variant="bare-secondary"
-                          size="small"
-                          items={[
-                            {
-                              id: 'password',
-                              label: 'Restablecer contraseña',
-                              onSelect: () => state.request('password', account),
-                            },
-                            account.isActive
-                              ? {
-                                  id: 'deactivate',
-                                  label: 'Desactivar cuenta',
-                                  danger: true,
-                                  onSelect: () => state.request('deactivate', account),
-                                }
-                              : {
-                                  id: 'reactivate',
-                                  label: 'Reactivar cuenta',
-                                  onSelect: () => state.request('reactivate', account),
-                                },
-                          ]}
-                        />
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableScroll>
+          <ul className="cards-section__grid" aria-label="Cuentas de la plataforma">
+            {state.accounts.map((account) => (
+              <li key={account.id}>
+                <UserCard
+                  account={account}
+                  isMe={state.isMe(account)}
+                  onAction={state.request}
+                  onShowOrganizations={state.showOrganizations}
+                />
+              </li>
+            ))}
+          </ul>
         )}
 
         <Paginator page={state.page} totalPages={state.totalPages} onChange={state.goTo} />
       </section>
+
+      <Filters
+        open={state.filtersOpen}
+        onClose={() => state.setFiltersOpen(false)}
+        title="Filtros"
+        sections={state.filterSections}
+        appliedValues={state.activeFilters}
+        onApply={state.setActiveFilters}
+      />
+
+      <UserOrganizationsDialog account={state.orgsOf} onClose={state.hideOrganizations} />
 
       <ConfirmDialog
         open={pending?.action === 'deactivate'}
@@ -238,23 +209,6 @@ export function UsersList() {
         onCancel={state.cancel}
       />
     </div>
-  );
-}
-
-/** Sus organizaciones, cada una con su rol en ella. */
-function Memberships({ account }: { account: Account }) {
-  if (account.memberships.length === 0) {
-    return <span className="text-color-secondary">Sin organización</span>;
-  }
-  return (
-    <ul className="c-users-list__orgs">
-      {account.memberships.map(({ organization, role }) => (
-        <li key={organization.id}>
-          <Link to={`/organizations/${organization.id}`}>{organization.name}</Link>
-          <span className="text-color-secondary"> · {ORG_ROLE_LABEL[role]}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

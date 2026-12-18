@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { Crumb } from '../shared/page-header/PageHeader';
 import { useAuth } from '../../core/auth/useAuth';
 import { errorMessage, fieldErrors } from '../../core/api/http';
-import type { Account, AccountStatus } from '../../core/models/user.model';
+import type { Account, AccountSort } from '../../core/models/user.model';
 import { usersService } from '../../core/services/users.service';
+import { organizationsService } from '../../core/services/organizations.service';
 import { initialPasswordProblem } from '../../core/utils/validation';
+import { filtersToParams, userFilterSections } from './user-filters';
+import type { UserCreatedState } from '../user-create/useUserCreate';
 
 export const CRUMBS: Crumb[] = [{ label: 'Inicio', href: '/dashboard' }, { label: 'Usuarios' }];
 
-export type StatusFilter = 'all' | AccountStatus;
-
-export const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'active', label: 'Activas' },
-  { value: 'inactive', label: 'Desactivadas' },
+export const SORT_OPTIONS: { value: AccountSort; label: string }[] = [
+  { value: 'name-asc', label: 'Nombre (A–Z)' },
+  { value: 'name-desc', label: 'Nombre (Z–A)' },
+  { value: 'recent', label: 'Más recientes' },
+  { value: 'organizations-desc', label: 'Más organizaciones' },
 ];
 
 export type AccountAction = 'deactivate' | 'reactivate' | 'password';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 18; // 6 filas de 3 cards.
 
 const DONE: Record<AccountAction, (name: string) => string> = {
   deactivate: (name) =>
@@ -29,15 +32,26 @@ const DONE: Record<AccountAction, (name: string) => string> = {
 };
 
 /**
- * Cuentas de la plataforma para el administrador del sistema: buscarlas y desactivarlas,
+ * Cuentas de la plataforma para el administrador del sistema: buscarlas, filtrarlas (estado,
+ * contraseña temporal, rol, organización; el servidor filtra) y desactivarlas,
  * reactivarlas o restablecer su contraseña. El servidor decide si se puede (por ejemplo, no deja
  * sin administración a una organización); aquí se muestran sus respuestas.
  */
 export function useUsersList() {
   const { currentUser } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Al volver de «Nuevo usuario»: se avisa una vez y se borra el estado, para que recargar no lo repita.
+  const [created] = useState(
+    () => (location.state as Partial<UserCreatedState> | null)?.userCreated,
+  );
 
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  const [sortOrder, setSortOrder] = useState<AccountSort>('name-asc');
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([]);
+  const [orgsOf, setOrgsOf] = useState<Account | null>(null);
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -46,7 +60,11 @@ export function useUsersList() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    created
+      ? `Se creó la cuenta de ${created.fullName} (${created.email}). Entrégale la contraseña temporal; al entrar tendrá que elegir la suya.`
+      : null,
+  );
   const [pending, setPending] = useState<{ action: AccountAction; account: Account } | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -54,9 +72,35 @@ export function useUsersList() {
   const [saving, setSaving] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
 
+  const filterParams = useMemo(() => filtersToParams(activeFilters), [activeFilters]);
+  const filterSections = useMemo(() => userFilterSections(organizations), [organizations]);
+
+  // Opciones de «Organización» en los filtros. Si fallan, los demás filtros siguen sirviendo.
+  useEffect(() => {
+    let active = true;
+    organizationsService
+      .list()
+      .then((items) => {
+        if (!active) return;
+        setOrganizations(
+          items
+            .map(({ id, name }) => ({ id, name }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (created) void navigate(location.pathname, { replace: true, state: null });
+  }, [created, navigate, location.pathname]);
+
   useEffect(() => {
     setPage(1);
-  }, [query, status]);
+  }, [query, filterParams, sortOrder]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,7 +110,8 @@ export function useUsersList() {
       .list(
         {
           q: query.trim() || undefined,
-          status: status === 'all' ? undefined : status,
+          ...filterParams,
+          sort: sortOrder,
           limit: PAGE_SIZE,
           offset: (page - 1) * PAGE_SIZE,
         },
@@ -84,7 +129,7 @@ export function useUsersList() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [query, status, page, reloadKey]);
+  }, [query, filterParams, sortOrder, page, reloadKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -138,8 +183,17 @@ export function useUsersList() {
     loadError,
     query,
     onSearch: setQuery,
-    status,
-    onStatusChange: setStatus,
+    sortOrder,
+    onSortChange: setSortOrder,
+    canCreate: Boolean(currentUser?.isSysadmin),
+    filtersOpen,
+    setFiltersOpen,
+    filterSections,
+    activeFilters,
+    setActiveFilters,
+    orgsOf,
+    showOrganizations: setOrgsOf,
+    hideOrganizations: () => setOrgsOf(null),
     page,
     totalPages,
     goTo: (target: number) => setPage(Math.min(Math.max(1, target), totalPages)),
