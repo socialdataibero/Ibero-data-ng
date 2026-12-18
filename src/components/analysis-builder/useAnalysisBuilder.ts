@@ -19,6 +19,8 @@ import type {
   Step,
 } from '../../core/models/analysis.model';
 import type { DatasetVisibility } from '../../core/models/dataset.model';
+import { usePublishConfirm } from '../shared/publish-confirm/usePublishConfirm';
+import { analysisPublishRequest } from '../shared/publish-confirm/publish-requests';
 import type { Resource, ResourceColumn } from '../../core/models/resource.model';
 
 export const OP_LABELS: Record<OpName, string> = {
@@ -76,6 +78,8 @@ export interface AnalysisBuilderOptions {
   resourceColumns?: ResourceColumn[] | null;
   datasetResources?: Resource[];
   editingAnalysis?: Analysis | null;
+  /** Whether the dataset is public: only then does a public analysis show to anyone. */
+  datasetPublic?: boolean;
   onEditingConsumed?: () => void;
 }
 
@@ -86,8 +90,10 @@ export function useAnalysisBuilder({
   resourceColumns = null,
   datasetResources = [],
   editingAnalysis = null,
+  datasetPublic = false,
   onEditingConsumed,
 }: AnalysisBuilderOptions) {
+  const publish = usePublishConfirm();
   const [opCatalog, setOpCatalog] = useState<OpCatalog | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [newOp, setNewOp] = useState<OpName>('group_by');
@@ -104,6 +110,8 @@ export function useAnalysisBuilder({
   const [editingAnalysisId, setEditingAnalysisId] = useState<string | null>(null);
   // Version of the analysis being edited (optimistic concurrency).
   const [editingVersion, setEditingVersion] = useState<number | undefined>(undefined);
+  // Whether the analysis being edited was already public: then saving it again does not ask.
+  const [editingWasPublic, setEditingWasPublic] = useState(false);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -167,6 +175,7 @@ export function useAnalysisBuilder({
     if (!editingAnalysis) return;
     setEditingAnalysisId(editingAnalysis.id);
     setEditingVersion(editingAnalysis.editVersion);
+    setEditingWasPublic(editingAnalysis.visibility === 'PUBLIC');
     setSteps(editingAnalysis.recipe);
     setTitle(editingAnalysis.title);
     setSlug(editingAnalysis.slug);
@@ -345,6 +354,11 @@ export function useAnalysisBuilder({
 
     if (!validateSaveForm()) return;
 
+    // A6: a public analysis is only seen if its dataset is public too.
+    const becomesPublic =
+      visibility === 'PUBLIC' && datasetPublic && !(editingAnalysisId && editingWasPublic);
+    if (becomesPublic && !(await publish.ask(analysisPublishRequest(title.trim())))) return;
+
     setSaving(true);
     const payload = {
       resourceId,
@@ -494,6 +508,7 @@ export function useAnalysisBuilder({
     saving,
     saveError,
     savedAnalysis,
+    publishDialog: publish.dialog,
     editingAnalysisId,
     hasGroupBy,
     cancelEdit,

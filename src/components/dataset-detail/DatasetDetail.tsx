@@ -12,6 +12,7 @@ import { ResourceTitleEditor } from './ResourceTitleEditor';
 import { SourceMetadataSummary } from './SourceMetadataSummary';
 import { resourceName, type Resource } from '../../core/models/resource.model';
 import { sizeInMegabytes } from '../../core/utils/file-size';
+import { PublishConfirmDialog } from '../shared/publish-confirm/PublishConfirmDialog';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 
 /**
@@ -43,6 +44,7 @@ export function DatasetDetail() {
   const uploadErrorRef = useRef<HTMLParagraphElement>(null);
   const vistraceErrorRef = useRef<HTMLParagraphElement>(null);
   const {
+    publishDialog,
     organizationId,
     datasetId,
     canEdit,
@@ -360,6 +362,7 @@ export function DatasetDetail() {
               resourceColumns={selectedResource?.columns ?? null}
               datasetResources={resources}
               editingAnalysis={editingAnalysis}
+              datasetPublic={dataset?.visibility === 'PUBLIC'}
               canEdit={canEdit}
               canDelete={canDelete}
               canAnalyze={isMember}
@@ -369,6 +372,8 @@ export function DatasetDetail() {
           </section>
         ) : null}
       </div>
+
+      <PublishConfirmDialog {...publishDialog} />
     </div>
   );
 }

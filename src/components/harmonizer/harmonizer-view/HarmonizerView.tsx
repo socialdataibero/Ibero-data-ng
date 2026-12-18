@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { PublishConfirmDialog } from '../../shared/publish-confirm/PublishConfirmDialog';
 import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import { Link } from 'react-router-dom';
@@ -59,6 +60,7 @@ function useStickyOffsets(count: number) {
 
 export function HarmonizerView() {
   const {
+    publishDialog,
     canEdit,
     datasetId,
     surveyId,
@@ -623,6 +625,8 @@ export function HarmonizerView() {
           </>
         ) : null}
       </div>
+
+      <PublishConfirmDialog {...publishDialog} />
     </div>
   );
 }

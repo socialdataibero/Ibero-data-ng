@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { datasetsService } from '../../core/services/datasets.service';
+import { resourcesService } from '../../core/services/resources.service';
+import { analysesService } from '../../core/services/analyses.service';
+import { usePublishConfirm } from '../shared/publish-confirm/usePublishConfirm';
+import { datasetPublishRequest } from '../shared/publish-confirm/publish-requests';
 import { organizationsService } from '../../core/services/organizations.service';
 import { useAuth } from '../../core/auth/useAuth';
 import { ApiError, errorMessage, fieldErrors, isNotFound } from '../../core/api/http';
@@ -81,6 +85,7 @@ export function useDatasetCreate() {
   const [errorYear, setErrorYear] = useState('');
   const [errorSourceUrl, setErrorSourceUrl] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
+  const publish = usePublishConfirm();
   const [failedSubmissions, setFailedSubmissions] = useState(0);
 
   useEffect(() => {
@@ -194,6 +199,24 @@ export function useDatasetCreate() {
       return;
     }
 
+    // Pasar a público pide confirmación con lo que quedará a la vista; seguir público o privado, no.
+    if (visibility === 'PUBLIC' && editing?.visibility !== 'PUBLIC') {
+      setSaving(true);
+      const contents = datasetId
+        ? await Promise.all([
+            resourcesService.list(organizationId, datasetId),
+            analysesService.list(organizationId, datasetId),
+          ])
+            .then(([resources, analyses]) => ({ resources, analyses }))
+            .catch(() => null)
+        : null;
+      setSaving(false);
+      const confirmed = await publish.ask(
+        datasetPublishRequest(title.trim() || 'el conjunto de datos', contents, !datasetId),
+      );
+      if (!confirmed) return;
+    }
+
     setSaving(true);
     try {
       const tags = tagsText
@@ -268,6 +291,7 @@ export function useDatasetCreate() {
 
   return {
     formRef,
+    publishDialog: publish.dialog,
     organizationId,
     checkingOrganization,
     organizationNotFound,

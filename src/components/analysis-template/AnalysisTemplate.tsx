@@ -546,6 +546,7 @@ export function AnalysisTemplate() {
                 datasetHref={datasetHref}
                 request={page.request}
                 result={result}
+                datasetPublic={dataset?.visibility === 'PUBLIC'}
               />
             ) : null}
           </section>

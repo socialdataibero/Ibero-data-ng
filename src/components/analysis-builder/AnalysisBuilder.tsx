@@ -19,6 +19,7 @@ import {
   useAnalysisBuilder,
 } from './useAnalysisBuilder';
 import { AnalysisResultSkeleton, SavedAnalysesSkeleton } from './AnalysisBuilderSkeleton';
+import { PublishConfirmDialog } from '../shared/publish-confirm/PublishConfirmDialog';
 import './analysis-builder.css';
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
   resourceColumns?: ResourceColumn[] | null;
   datasetResources?: Resource[];
   editingAnalysis?: Analysis | null;
+  /** The dataset is public: an analysis that becomes public is then seen by anyone, so it asks first. */
+  datasetPublic?: boolean;
   onRequestEditResource?: (analysis: Analysis) => void;
   onEditingConsumed?: () => void;
   /** ADMIN or EDITOR of the organization (or sysadmin): may save and edit analyses (SDI-134). */
@@ -45,6 +48,7 @@ export function AnalysisBuilder({
   resourceColumns = null,
   datasetResources = [],
   editingAnalysis = null,
+  datasetPublic = false,
   onRequestEditResource,
   onEditingConsumed,
   canEdit = false,
@@ -58,6 +62,7 @@ export function AnalysisBuilder({
     resourceColumns,
     datasetResources,
     editingAnalysis,
+    datasetPublic,
     onEditingConsumed,
   });
 
@@ -806,6 +811,8 @@ export function AnalysisBuilder({
         onConfirm={() => void b.confirmRemoveAnalysis()}
         onCancel={b.cancelRemoveAnalysis}
       />
+
+      <PublishConfirmDialog {...b.publishDialog} />
     </div>
   );
 }

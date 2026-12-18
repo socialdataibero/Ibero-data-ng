@@ -10,6 +10,7 @@ import {
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { OrganizationNotFound } from '../shared/organization-not-found/OrganizationNotFound';
 import { DatasetNotFound } from '../shared/dataset-not-found/DatasetNotFound';
+import { PublishConfirmDialog } from '../shared/publish-confirm/PublishConfirmDialog';
 import { useDatasetCreate } from './useDatasetCreate';
 import { DatasetCreateSkeleton } from './DatasetCreateSkeleton';
 import './dataset-create.css';
@@ -17,6 +18,7 @@ import './dataset-create.css';
 export function DatasetCreate() {
   const {
     formRef,
+    publishDialog,
     organizationId,
     checkingOrganization,
     organizationNotFound,
@@ -398,6 +400,8 @@ export function DatasetCreate() {
           </div>
         </form>
       </div>
+
+      <PublishConfirmDialog {...publishDialog} />
     </div>
   );
 }

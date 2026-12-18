@@ -1,0 +1,23 @@
+.publish-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.publish-confirm__label {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+/* Muchos archivos no deben empujar los botones fuera de la pantalla. */
+.publish-confirm__list {
+  max-height: 12rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.publish-confirm__list li + li {
+  margin-top: 0.25rem;
+}

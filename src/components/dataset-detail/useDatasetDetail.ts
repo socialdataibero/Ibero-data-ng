@@ -7,6 +7,9 @@ import type { Resource } from '../../core/models/resource.model';
 import type { Dataset } from '../../core/models/dataset.model';
 import type { Analysis } from '../../core/models/analysis.model';
 import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
+import { sizeInMegabytes } from '../../core/utils/file-size';
+import { usePublishConfirm } from '../shared/publish-confirm/usePublishConfirm';
+import { filePublishRequest } from '../shared/publish-confirm/publish-requests';
 
 export function useDatasetDetail() {
   const { organizationId = '', datasetId = '' } = useParams();
@@ -20,6 +23,7 @@ export function useDatasetDetail() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadedResourceId, setUploadedResourceId] = useState<string | null>(null);
+  const publish = usePublishConfirm();
 
   const [selectedResourceId, setSelectedResourceId] = useState('');
   const selectedResource = useMemo(
@@ -61,6 +65,20 @@ export function useDatasetDetail() {
     const input = event.target;
     const file = input.files?.[0];
     if (!file) return;
+    // En un conjunto público el archivo queda descargable para cualquiera: se confirma antes de subirlo.
+    if (dataset?.visibility === 'PUBLIC') {
+      const confirmed = await publish.ask(
+        filePublishRequest(
+          dataset.title,
+          { id: 'file', name: file.name, detail: sizeInMegabytes(file.size) },
+          'upload',
+        ),
+      );
+      if (!confirmed) {
+        input.value = '';
+        return;
+      }
+    }
     setUploading(true);
     setUploadError(null);
     try {
@@ -121,6 +139,7 @@ export function useDatasetDetail() {
   };
 
   return {
+    publishDialog: publish.dialog,
     canEdit,
     isMember,
     canDelete,

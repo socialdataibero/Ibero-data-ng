@@ -7,6 +7,9 @@ import { isValidSlug } from '../../core/utils/validation';
 import type { DatasetVisibility } from '../../core/models/dataset.model';
 import type { Analysis } from '../../core/models/analysis.model';
 import type { TemplateRequest, TemplateResult } from '../../core/models/analysis-template.model';
+import { PublishConfirmDialog } from '../shared/publish-confirm/PublishConfirmDialog';
+import { usePublishConfirm } from '../shared/publish-confirm/usePublishConfirm';
+import { analysisPublishRequest } from '../shared/publish-confirm/publish-requests';
 
 function toSlug(text: string): string {
   return text
@@ -24,10 +27,20 @@ interface Props {
   datasetHref: string;
   request: TemplateRequest;
   result: TemplateResult;
+  /** Only in a public dataset is a public analysis seen by anyone (A6): then it asks first. */
+  datasetPublic: boolean;
 }
 
 /** Saves the shown template result as an analysis of the dataset, so it appears with the others. */
-export function TemplatePublish({ organizationId, datasetId, datasetHref, request, result }: Props) {
+export function TemplatePublish({
+  organizationId,
+  datasetId,
+  datasetHref,
+  request,
+  result,
+  datasetPublic,
+}: Props) {
+  const publish = usePublishConfirm();
   const [title, setTitle] = useState(result.texts.title);
   const [slug, setSlug] = useState(() => toSlug(result.texts.title));
   const [slugTouched, setSlugTouched] = useState(false);
@@ -53,7 +66,7 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
     }
   }, [errors, saving]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (title.trim().length < 2) next.title = 'El título debe tener al menos 2 caracteres.';
@@ -63,6 +76,13 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
     setErrors(next);
     setError(null);
     if (Object.keys(next).length > 0) return;
+    if (
+      visibility === 'PUBLIC' &&
+      datasetPublic &&
+      !(await publish.ask(analysisPublishRequest(title.trim())))
+    ) {
+      return;
+    }
 
     setSaving(true);
     analysisTemplatesService
@@ -90,7 +110,11 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
         </h3>
         <p>
           «{published.title}» ya está en los análisis del conjunto de datos
-          {published.visibility === 'PUBLIC' ? ' y es público.' : ' como privado.'}{' '}
+          {published.visibility !== 'PUBLIC'
+            ? ' como privado.'
+            : datasetPublic
+              ? ' y es público.'
+              : ' como público; se verá cuando el conjunto de datos sea público.'}{' '}
           <Link to={datasetHref}>Ver el conjunto de datos</Link>
         </p>
       </div>
@@ -110,81 +134,90 @@ export function TemplatePublish({ organizationId, datasetId, datasetHref, reques
   );
 
   return (
-    <form ref={form} className="c-analysis-template__publish" onSubmit={submit} noValidate>
-      <h3 className="c-analysis-template__subtitle">Publicar resultados</h3>
-      <p className="c-analysis-template__help">
-        Guarda esta tabla como un análisis del conjunto de datos. Se vuelve a calcular en el servidor con las mismas
-        variables.
-      </p>
-      <fieldset disabled={saving}>
-        {field(
-          'publish-title',
-          'Título *',
-          <input
-            id="publish-title"
-            value={title}
-            aria-invalid={!!errors.title}
-            aria-describedby={errors.title ? 'publish-title-error' : undefined}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (!slugTouched) setSlug(toSlug(e.target.value));
-            }}
-          />,
-          'title',
-        )}
-        {field(
-          'publish-slug',
-          'Slug *',
-          <input
-            id="publish-slug"
-            value={slug}
-            aria-invalid={!!errors.slug}
-            aria-describedby={errors.slug ? 'publish-slug-error' : undefined}
-            onChange={(e) => {
-              setSlugTouched(true);
-              setSlug(e.target.value);
-            }}
-          />,
-          'slug',
-        )}
-        {field(
-          'publish-folder',
-          'Carpeta *',
-          <input
-            id="publish-folder"
-            value={folder}
-            aria-invalid={!!errors.folder}
-            aria-describedby={errors.folder ? 'publish-folder-error' : undefined}
-            onChange={(e) => setFolder(e.target.value)}
-          />,
-          'folder',
-        )}
-        {field(
-          'publish-description',
-          'Descripción',
-          <textarea id="publish-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />,
-        )}
-        {field(
-          'publish-visibility',
-          'Visibilidad',
-          <select
-            id="publish-visibility"
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value as DatasetVisibility)}
-          >
-            <option value="PUBLIC">Público</option>
-            <option value="PRIVATE">Privado</option>
-          </select>,
-        )}
-      </fieldset>
-      {error ? (
-        <p className="c-analysis-template__error" role="alert">
-          {error}
+    <>
+      <form
+        ref={form}
+        className="c-analysis-template__publish"
+        onSubmit={(e) => void submit(e)}
+        noValidate
+      >
+        <h3 className="c-analysis-template__subtitle">Publicar resultados</h3>
+        <p className="c-analysis-template__help">
+          Guarda esta tabla como un análisis del conjunto de datos. Se vuelve a calcular en el servidor con las mismas
+          variables.
         </p>
-      ) : null}
-      <Button type="submit" icon="pictogram-upload" disabled={saving}>
-        {saving ? 'Publicando…' : 'Publicar'}
-      </Button>
-    </form>
+        <fieldset disabled={saving}>
+          {field(
+            'publish-title',
+            'Título *',
+            <input
+              id="publish-title"
+              value={title}
+              aria-invalid={!!errors.title}
+              aria-describedby={errors.title ? 'publish-title-error' : undefined}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (!slugTouched) setSlug(toSlug(e.target.value));
+              }}
+            />,
+            'title',
+          )}
+          {field(
+            'publish-slug',
+            'Slug *',
+            <input
+              id="publish-slug"
+              value={slug}
+              aria-invalid={!!errors.slug}
+              aria-describedby={errors.slug ? 'publish-slug-error' : undefined}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+            />,
+            'slug',
+          )}
+          {field(
+            'publish-folder',
+            'Carpeta *',
+            <input
+              id="publish-folder"
+              value={folder}
+              aria-invalid={!!errors.folder}
+              aria-describedby={errors.folder ? 'publish-folder-error' : undefined}
+              onChange={(e) => setFolder(e.target.value)}
+            />,
+            'folder',
+          )}
+          {field(
+            'publish-description',
+            'Descripción',
+            <textarea id="publish-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />,
+          )}
+          {field(
+            'publish-visibility',
+            'Visibilidad',
+            <select
+              id="publish-visibility"
+              value={visibility}
+              onChange={(e) => setVisibility(e.target.value as DatasetVisibility)}
+            >
+              <option value="PUBLIC">Público</option>
+              <option value="PRIVATE">Privado</option>
+            </select>,
+          )}
+        </fieldset>
+        {error ? (
+          <p className="c-analysis-template__error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" icon="pictogram-upload" disabled={saving}>
+          {saving ? 'Publicando…' : 'Publicar'}
+        </Button>
+      </form>
+      {/* Fuera del formulario: el diálogo tiene el suyo. */}
+      <PublishConfirmDialog {...publish.dialog} />
+    </>
   );
 }

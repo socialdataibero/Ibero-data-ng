@@ -9,6 +9,8 @@ import type {
 import { useHarmonizerAccess } from '../../../core/hooks/useHarmonizerAccess';
 import { harmonizerService } from '../../../core/services/harmonizer.service';
 import { datasetsService } from '../../../core/services/datasets.service';
+import { usePublishConfirm } from '../../shared/publish-confirm/usePublishConfirm';
+import { filePublishRequest } from '../../shared/publish-confirm/publish-requests';
 import { resourcesService } from '../../../core/services/resources.service';
 import { errorMessage, isSurveyNotFound } from '../../../core/api/http';
 import type { Dataset } from '../../../core/models/dataset.model';
@@ -95,6 +97,7 @@ export function useHarmonizerView() {
   const [downloading, setDownloading] = useState<ExportFormat | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
+  const publish = usePublishConfirm();
   const [attachOpen, setAttachOpen] = useState(false);
   const [attachQuery, setAttachQuery] = useState('');
   const [attachResults, setAttachResults] = useState<Dataset[]>([]);
@@ -282,9 +285,23 @@ export function useHarmonizerView() {
 
   const confirmAttach = useCallback(() => {
     if (!attachTarget) return;
-    setAttaching(true);
-    setAttachError(null);
     void (async () => {
+      const name = attachTitle.trim();
+      // En un conjunto público, la vista queda descargable para cualquiera: se confirma antes.
+      if (
+        attachTarget.visibility === 'PUBLIC' &&
+        !(await publish.ask(
+          filePublishRequest(
+            attachTarget.title,
+            { id: 'view', name: name || 'Vista armonizada' },
+            'attach',
+          ),
+        ))
+      ) {
+        return;
+      }
+      setAttaching(true);
+      setAttachError(null);
       try {
         // The server writes the harmonized Parquet straight into the dataset: the file never
         // comes to the browser (the census does not fit the upload).
@@ -294,7 +311,6 @@ export function useHarmonizerView() {
             ? { surveyId, ...selection.request }
             : null;
         if (!source) throw new Error('missing source');
-        const name = attachTitle.trim();
         const resource = await resourcesService.attachHarmonized(
           attachTarget.organizationId,
           attachTarget.id,
@@ -309,7 +325,7 @@ export function useHarmonizerView() {
         setAttaching(false);
       }
     })();
-  }, [attachTarget, attachTitle, closeAttach, datasetId, surveyId, selection.request]);
+  }, [attachTarget, attachTitle, closeAttach, datasetId, surveyId, selection.request, publish]);
 
   const crumbs: Crumb[] = [
     { label: 'Inicio', href: '/dashboard' },
@@ -318,6 +334,7 @@ export function useHarmonizerView() {
   ];
 
   return {
+    publishDialog: publish.dialog,
     canEdit,
     datasetId,
     surveyId,
