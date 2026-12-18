@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { Button, SearchField } from 'sectei-library';
 import { PageHeader } from '../shared/page-header/PageHeader';
 import { Paginator } from '../shared/paginator/Paginator';
@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import { PasswordField } from '../profile/ProfileForm';
 import type { AccountSort } from '../../core/models/user.model';
 import { CRUMBS, SORT_OPTIONS, useUsersList } from './useUsersList';
+import { PAGE_SIZES, pageSizeFrom } from './page-size';
 import { UsersListItemsSkeleton } from './UsersListSkeleton';
 import { UserCard } from './UserCard';
 import { UserOrganizationsDialog } from './UserOrganizationsDialog';
@@ -16,8 +17,19 @@ import './users-list.css';
 
 export function UsersList() {
   const sortId = useId();
+  const pageSizeId = useId();
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const state = useUsersList();
   const { pending } = state;
+
+  // Como en las encuestas del armonizador: al cambiar de página, la lista vuelve a verse desde
+  // arriba y el foco queda en su título (el paginador está al final de la cuadrícula).
+  function handlePageChange(target: number) {
+    if (target === state.page) return;
+    resultsHeading.current?.focus({ preventScroll: true });
+    resultsHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    state.goTo(target);
+  }
   const filtering = state.query.trim() !== '' || state.activeFilters.length > 0;
 
   return (
@@ -40,7 +52,12 @@ export function UsersList() {
         className="container width-fixed cards-section__body"
         aria-labelledby="users-subtitle"
       >
-        <h2 id="users-subtitle" className="cards-section__subtitle m-t-0">
+        <h2
+          id="users-subtitle"
+          className="cards-section__subtitle m-t-0"
+          ref={resultsHeading}
+          tabIndex={-1}
+        >
           Cuentas
           {!state.loading && !state.loadError ? (
             <span className="cards-section__count">{state.total}</span>
@@ -85,6 +102,22 @@ export function UsersList() {
                 ))}
               </select>
             </div>
+
+            <div className="cards-section__sort c-users-list__page-size">
+              <label htmlFor={pageSizeId}>Cuentas por página</label>
+              <select
+                id={pageSizeId}
+                name="limit"
+                value={state.pageSize}
+                onChange={(e) => state.setPageSize(pageSizeFrom(e.target.value))}
+              >
+                {PAGE_SIZES.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -121,7 +154,7 @@ export function UsersList() {
           </ul>
         )}
 
-        <Paginator page={state.page} totalPages={state.totalPages} onChange={state.goTo} />
+        <Paginator page={state.page} totalPages={state.totalPages} onChange={handlePageChange} />
       </section>
 
       <Filters

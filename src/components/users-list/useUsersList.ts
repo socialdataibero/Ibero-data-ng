@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Crumb } from '../shared/page-header/PageHeader';
 import { useAuth } from '../../core/auth/useAuth';
 import { errorMessage, fieldErrors } from '../../core/api/http';
@@ -8,6 +8,7 @@ import { usersService } from '../../core/services/users.service';
 import { organizationsService } from '../../core/services/organizations.service';
 import { initialPasswordProblem } from '../../core/utils/validation';
 import { filtersToParams, userFilterSections } from './user-filters';
+import { pageSizeFrom, type PageSize } from './page-size';
 import type { UserCreatedState } from '../user-create/useUserCreate';
 
 export const CRUMBS: Crumb[] = [{ label: 'Inicio', href: '/dashboard' }, { label: 'Usuarios' }];
@@ -20,8 +21,6 @@ export const SORT_OPTIONS: { value: AccountSort; label: string }[] = [
 ];
 
 export type AccountAction = 'deactivate' | 'reactivate' | 'password';
-
-const PAGE_SIZE = 18; // 6 filas de 3 cards.
 
 const DONE: Record<AccountAction, (name: string) => string> = {
   deactivate: (name) =>
@@ -41,6 +40,11 @@ export function useUsersList() {
   const { currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Como en la vista armonizada: el tamaño de página va en la URL (`?limit=`) y sobrevive a recargar.
+  const [pageSize, setPageSizeState] = useState<PageSize>(() =>
+    pageSizeFrom(searchParams.get('limit')),
+  );
   // Al volver de «Nuevo usuario»: se avisa una vez y se borra el estado, para que recargar no lo repita.
   const [created] = useState(
     () => (location.state as Partial<UserCreatedState> | null)?.userCreated,
@@ -95,12 +99,19 @@ export function useUsersList() {
   }, []);
 
   useEffect(() => {
-    if (created) void navigate(location.pathname, { replace: true, state: null });
-  }, [created, navigate, location.pathname]);
+    if (created) {
+      void navigate(
+        { pathname: location.pathname, search: location.search },
+        { replace: true, state: null },
+      );
+    }
+    // Solo al llegar: después, `location.search` cambia con el tamaño de página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [created]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, filterParams, sortOrder]);
+  }, [query, filterParams, sortOrder, pageSize]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -112,8 +123,8 @@ export function useUsersList() {
           q: query.trim() || undefined,
           ...filterParams,
           sort: sortOrder,
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
         },
         controller.signal,
       )
@@ -129,9 +140,24 @@ export function useUsersList() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [query, filterParams, sortOrder, page, reloadKey]);
+  }, [query, filterParams, sortOrder, pageSize, page, reloadKey]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  const setPageSize = useCallback(
+    (size: PageSize) => {
+      setPageSizeState(size);
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          params.set('limit', String(size));
+          return params;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   const request = (action: AccountAction, account: Account) => {
     setPending({ action, account });
@@ -185,6 +211,8 @@ export function useUsersList() {
     onSearch: setQuery,
     sortOrder,
     onSortChange: setSortOrder,
+    pageSize,
+    setPageSize,
     canCreate: Boolean(currentUser?.isSysadmin),
     filtersOpen,
     setFiltersOpen,

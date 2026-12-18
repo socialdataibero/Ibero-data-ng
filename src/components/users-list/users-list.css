@@ -3,6 +3,19 @@
   margin: 0;
 }
 
+/* Junto a «Ordenar por», que ya empuja a los dos a la derecha; más angosto, solo lleva un número. */
+.c-users-list .c-users-list__page-size {
+  flex: 0 1 10rem;
+  min-width: 9rem;
+  margin-left: 0;
+}
+
+@media (max-width: 40rem) {
+  .c-users-list .c-users-list__page-size {
+    flex: 1 1 100%;
+  }
+}
+
 .c-users-list__success {
   margin: 0 0 1rem;
   font-size: 0.9rem;
