@@ -1,6 +1,3 @@
-import { Button } from 'sectei-library';
-import { TableScroll } from '../shared/table-scroll/TableScroll';
-import { OverflowMenu } from '../shared/overflow-menu/OverflowMenu';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import {
   ORG_ROLE_LABEL,
@@ -9,6 +6,7 @@ import {
 } from '../../core/models/user.model';
 import { AddMemberForm, ROLE_HELP, ROLE_OPTIONS } from './AddMemberForm';
 import { useOrganizationMembers } from './useOrganizationMembers';
+import { MembersList } from './MembersList';
 
 interface Props {
   organizationId: string;
@@ -21,7 +19,8 @@ interface Props {
 
 /**
  * Quiénes forman la organización. Los demás no reciben la lista del servidor, solo cuántos son.
- * Quien la administra también agrega personas, cambia su rol y las quita.
+ * Quien la administra también agrega personas, cambia su rol y las quita (menos a sí mismo: su
+ * fila no tiene «⋯»). La lista se dibuja en `MembersList`; aquí van el hook y los diálogos.
  */
 export function OrganizationMembers({
   organizationId,
@@ -38,87 +37,25 @@ export function OrganizationMembers({
       className="container width-fixed c-organization-detail__body c-organization-detail__members"
       aria-labelledby="organization-members-title"
     >
-      <div className="c-organization-detail__members-heading">
-        <h2 id="organization-members-title" className="c-organization-detail__list-title">
-          Miembros
-          <span className="cards-section__count">{members.length}</span>
-        </h2>
-        {canManage && !state.add.open ? (
-          <Button
-            type="button"
-            variant="secondary"
-            icon="pictogram-add"
-            onClick={state.add.openAdd}
-          >
-            Agregar persona
-          </Button>
+      <MembersList
+        members={members}
+        filter={state.roleFilter}
+        onFilterChange={state.setRoleFilter}
+        isMe={state.isMe}
+        canManage={canManage}
+        addOpen={state.add.open}
+        onAdd={state.add.openAdd}
+        onChangeRole={state.requestRoleChange}
+        onRemove={state.requestRemove}
+      >
+        {state.notice ? (
+          <p className="c-organization-detail__success" role="status">
+            {state.notice}
+          </p>
         ) : null}
-      </div>
 
-      {state.notice ? (
-        <p className="c-organization-detail__success" role="status">
-          {state.notice}
-        </p>
-      ) : null}
-
-      {canManage && state.add.open ? <AddMemberForm add={state.add} /> : null}
-
-      {members.length === 0 ? (
-        <p className="c-organization-detail__empty">Esta organización no tiene miembros.</p>
-      ) : (
-        <TableScroll label="Miembros de la organización">
-          <table className="table-condensed">
-            <thead>
-              <tr>
-                <th scope="col">Nombre</th>
-                <th scope="col">Correo</th>
-                <th scope="col">Rol</th>
-                {canManage ? (
-                  <th scope="col" className="c-organization-detail__actions-cell">
-                    <span className="a11y-sr-only">Acciones</span>
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr key={member.id}>
-                  <td>
-                    {member.user.fullName}
-                    {state.isMe(member) ? (
-                      <span className="text-color-secondary"> (tú)</span>
-                    ) : null}
-                  </td>
-                  <td>{member.user.email}</td>
-                  <td>{ORG_ROLE_LABEL[member.role]}</td>
-                  {canManage ? (
-                    <td className="c-organization-detail__actions-cell">
-                      <OverflowMenu
-                        label={`Acciones de ${member.user.fullName}`}
-                        variant="bare-secondary"
-                        size="small"
-                        items={[
-                          {
-                            id: 'role',
-                            label: 'Cambiar rol',
-                            onSelect: () => state.requestRoleChange(member),
-                          },
-                          {
-                            id: 'remove',
-                            label: 'Quitar de la organización',
-                            danger: true,
-                            onSelect: () => state.requestRemove(member),
-                          },
-                        ]}
-                      />
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
-      )}
+        {canManage && state.add.open ? <AddMemberForm add={state.add} /> : null}
+      </MembersList>
 
       <ConfirmDialog
         open={pendingRole !== null}
@@ -143,12 +80,6 @@ export function OrganizationMembers({
               <p id="member-new-role-help" className="form-help">
                 {ROLE_HELP}
               </p>
-              {state.isMe(pendingRole.member) && pendingRole.role !== 'ADMIN' ? (
-                <p className="m-0">
-                  <strong>Es tu propio rol:</strong> si dejas de ser Administrador, ya no podrás
-                  gestionar a las personas de esta organización.
-                </p>
-              ) : null}
               <DialogError text={state.dialogError} />
             </div>
           ) : null
@@ -166,18 +97,9 @@ export function OrganizationMembers({
           pendingRemove ? (
             <>
               <p className="m-0">
-                {state.isMe(pendingRemove) ? (
-                  <>
-                    ¿Salir de la organización? Dejarás de ver su contenido privado y ya no podrás
-                    gestionar a sus personas.
-                  </>
-                ) : (
-                  <>
-                    ¿Quitar a {pendingRemove.user.fullName} ({pendingRemove.user.email}) de la
-                    organización? Dejará de ver su contenido privado. Su cuenta no se borra y sigue
-                    en sus otras organizaciones.
-                  </>
-                )}
+                ¿Quitar a {pendingRemove.user.fullName} ({pendingRemove.user.email}) de la
+                organización? Dejará de ver su contenido privado. Su cuenta no se borra y sigue en
+                sus otras organizaciones.
               </p>
               <DialogError text={state.dialogError} />
             </>

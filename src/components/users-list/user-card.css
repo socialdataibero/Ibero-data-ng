@@ -48,19 +48,10 @@
   margin-top: -2rem;
 }
 
+/* El avatar (`shared/avatar`) lleva aquí un aro del color de la card para separarse de la banda. */
 .user-card__avatar {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 4rem;
-  height: 4rem;
   border: 3px solid var(--card-bg);
   border-radius: 50%;
-  background-color: var(--bg-accent);
-  color: var(--text-primary);
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1;
 }
 
 .user-card__name {

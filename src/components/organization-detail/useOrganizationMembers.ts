@@ -9,6 +9,7 @@ import {
 } from '../../core/models/user.model';
 import { organizationsService } from '../../core/services/organizations.service';
 import { initialPasswordProblem as passwordProblem } from '../../core/utils/validation';
+import type { RoleFilter } from '../../core/utils/members';
 
 /** Lo que deja el formulario de «Nueva organización» para confirmar qué pasó con su primer administrador. */
 export interface OrganizationCreatedState {
@@ -72,6 +73,7 @@ export function useOrganizationMembers({
     role: OrgRole;
   } | null>(null);
   const [pendingRemove, setPendingRemove] = useState<OrganizationMember | null>(null);
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [saving, setSaving] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
 
@@ -226,6 +228,8 @@ export function useOrganizationMembers({
   return {
     members,
     isMe,
+    roleFilter,
+    setRoleFilter,
     notice,
     add: {
       open: addOpen,

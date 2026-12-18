@@ -1,0 +1,23 @@
+.initials-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--bg-accent);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.initials-avatar--medium {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.875rem; /* text-size-2 */
+}
+
+.initials-avatar--large {
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.25rem;
+}

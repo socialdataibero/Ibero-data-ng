@@ -219,23 +219,153 @@ body[data-theme='dark'] .c-organization-detail__chip {
   margin-top: 0.75rem;
 }
 
-.c-organization-detail__actions-cell {
-  width: 1%;
-  text-align: right;
+/* «Miembros»: chips por rol y una fila por persona. Líneas como en las cards de «Usuarios» y las
+   encuestas del armonizador. */
+.c-organization-detail__members {
+  --members-line: var(--color-secondary-3);
+}
+
+body[data-theme='dark'] .c-organization-detail__members {
+  --members-line: var(--color-secondary-8);
+}
+
+.member-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.member-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem; /* 44px: objetivo táctil mínimo. */
+  padding: 0 1rem;
+  border: 1px solid var(--border-secondary);
+  border-radius: 999px;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem; /* text-size-2 */
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.member-filter:hover {
+  background-color: var(--state-hover);
+}
+
+.member-filter:focus-visible {
+  outline: 2px solid var(--state-focus);
+  outline-offset: 2px;
+}
+
+/* Activo: fondo oscuro, como la etiqueta «tú». */
+.member-filter--active,
+.member-filter--active:hover {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.member-filter__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--members-line);
+  border-radius: 8px;
+  background-color: var(--bg);
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 1.5rem;
+}
+
+.member-row + .member-row {
+  border-top: 1px solid var(--members-line);
+}
+
+.member-row__who {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.member-row__who > p {
+  margin: 0;
+}
+
+.member-row__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.member-row__name-text,
+.member-row__email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* En pantallas angostas la tabla se desliza: el «⋯» queda fijo a la derecha para no tener que buscarlo. */
-@media (max-width: 767px) {
-  .c-organization-detail__members .c-organization-detail__actions-cell {
-    position: sticky;
-    right: 0;
-    background-color: var(--bg, #fff);
-    box-shadow: -1px 0 0 var(--color-secondary-3, #e6e6e6);
+/* Igual que en las cards de «Usuarios». */
+.member-row__me {
+  flex: 0 0 auto;
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.75rem; /* text-size-1 */
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.member-row__email {
+  font-size: 0.875rem; /* text-size-2 */
+  color: var(--text-secondary);
+}
+
+.member-row .role-badge {
+  flex: 0 0 auto;
+}
+
+/* Mismo ancho en todas las filas, tenga o no «⋯», para que las pastillas queden alineadas. */
+.member-row__menu {
+  display: flex;
+  flex: 0 0 2.5rem;
+  justify-content: flex-end;
+}
+
+@media (max-width: 40rem) {
+  .member-row {
+    flex-wrap: wrap;
+    padding: 1rem;
   }
 
-  body[data-theme='dark'] .c-organization-detail__members .c-organization-detail__actions-cell {
-    background-color: var(--color-secondary-11, #1a1a1a);
+  /* El texto toma el ancho que queda junto al avatar; rol y «⋯» bajan a su propia línea, a la derecha. */
+  .member-row__who {
+    flex-basis: calc(100% - 3.5rem);
+  }
+
+  .member-row .role-badge {
+    margin-left: 3.5rem;
+  }
+
+  .member-row__menu {
+    margin-left: auto;
   }
 }
 

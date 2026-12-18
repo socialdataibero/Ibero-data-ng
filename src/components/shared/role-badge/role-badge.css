@@ -1,0 +1,32 @@
+/*
+ * Colores de rol con tokens de la librería. El morado es `--color-interactive-6` (`-5` en oscuro),
+ * el mismo de los enlaces visitados; no hay un fondo morado en la paleta, así que el fondo y el
+ * borde salen del mismo token mezclado con el fondo de la página. Con 6 % en claro el texto
+ * contrasta 4.65:1 (AA); en oscuro, 6.6:1.
+ */
+.role-badge--admin {
+  --role-badge-purple: var(--color-interactive-6);
+  --role-badge-tint: 6%;
+  color: var(--role-badge-purple);
+  background-color: color-mix(in srgb, var(--role-badge-purple) var(--role-badge-tint), var(--bg));
+  border-color: color-mix(in srgb, var(--role-badge-purple) 35%, var(--bg));
+}
+
+body[data-theme='dark'] .role-badge--admin {
+  --role-badge-purple: var(--color-interactive-5);
+  --role-badge-tint: 16%;
+}
+
+/* Azul: los tokens «info» de la librería, que ya cambian con el tema. */
+.role-badge--editor {
+  color: var(--text-info);
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+}
+
+/* Gris: igual que `StatusBadge` en `neutral`. */
+.role-badge--member {
+  color: var(--text-secondary);
+  background-color: var(--bg-accent);
+  border-color: var(--border-secondary);
+}

@@ -1,8 +1,8 @@
+import { Avatar } from '../shared/avatar/Avatar';
 import { OverflowMenu, type OverflowMenuItem } from '../shared/overflow-menu/OverflowMenu';
 import { StatusBadge } from '../shared/status-badge/StatusBadge';
 import type { Account } from '../../core/models/user.model';
 import { countLabel } from '../../core/utils/count-label';
-import { initialsFrom } from '../../core/utils/initials';
 import type { AccountAction } from './useUsersList';
 import './user-card.css';
 
@@ -36,9 +36,7 @@ export function UserCard({ account, isMe, onAction, onShowOrganizations }: UserC
       )}
 
       <div className="card-body user-card__body">
-        <span className="user-card__avatar" aria-hidden="true">
-          {initialsFrom(account.fullName)}
-        </span>
+        <Avatar name={account.fullName} size="large" className="user-card__avatar" />
 
         <h3 className="user-card__name">
           <span className="user-card__name-text" title={account.fullName}>
