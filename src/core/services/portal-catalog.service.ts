@@ -195,6 +195,10 @@ export const portalCatalogService = {
   datasetFileUrl: (datasetName: string, fileId: string) =>
     `${environment.apiUrl}/public/datasets/${encodeURIComponent(datasetName)}/resources/${encodeURIComponent(fileId)}/download`,
 
+  /** Direct link to the whole result of a public analysis (no session, as `datasetFileUrl`). */
+  resultUrl: (name: string) =>
+    `${environment.apiUrl}/public/catalog/${encodeURIComponent(name)}/download`,
+
   openInVistrace: async (name: string, signal?: AbortSignal): Promise<string> => {
     const { url } = await http.get<{ url: string }>(
       `/public/catalog/${encodeURIComponent(name)}/vistrace-handoff`,

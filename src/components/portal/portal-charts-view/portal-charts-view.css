@@ -7,6 +7,7 @@ button.hyperlink.portal-charts-view__recipe-action {
   min-height: 44px;
 }
 
+.portal-charts-view__download:focus-visible,
 button.hyperlink.portal-charts-view__recipe-action:focus-visible,
 .portal-charts-view__handoff-error:focus-visible {
   outline: 3px solid var(--ink, #18181b);

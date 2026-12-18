@@ -107,6 +107,20 @@ async function request<T>(
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** The name in `Content-Disposition`: the UTF-8 one (`filename*`) when there is one, else `filename`. */
+function filenameOf(disposition: string | null): string | null {
+  if (!disposition) return null;
+  const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded);
+    } catch {
+      // Malformed: the plain name below still works.
+    }
+  }
+  return disposition.match(/filename="?([^";]+)"?/)?.[1] ?? null;
+}
+
 export interface DownloadedFile {
   blob: Blob;
   filename: string | null;
@@ -127,8 +141,7 @@ export async function downloadBlob(path: string): Promise<DownloadedFile> {
     throw new ApiError(res.status, responseBody);
   }
 
-  const disposition = res.headers.get('Content-Disposition');
-  const filename = disposition?.match(/filename="?([^"]+)"?/)?.[1] ?? null;
+  const filename = filenameOf(res.headers.get('Content-Disposition'));
   const blob = await res.blob();
   return { blob, filename };
 }

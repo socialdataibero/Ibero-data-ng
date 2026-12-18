@@ -129,6 +129,8 @@ export function useAnalysisBuilder({
   const [openAnalysisData, setOpenAnalysisData] = useState<AnalysisDataPage | null>(null);
 
   const [openingVistraceId, setOpeningVistraceId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [vistraceError, setVistraceError] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Analysis | null>(null);
@@ -449,6 +451,20 @@ export function useAnalysisBuilder({
     }
   };
 
+  /** Members download the whole result through a link the server prepares (see resourcesService.download). */
+  const downloadResult = async (analysis: Analysis, event: MouseEvent) => {
+    event.stopPropagation();
+    setDownloadError(null);
+    setDownloadingId(analysis.id);
+    try {
+      await analysesService.downloadResult(organizationId, datasetId, analysis.id);
+    } catch (err) {
+      setDownloadError(errorMessage(err, 'No se pudo descargar el resultado.'));
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
   const requestRemoveAnalysis = (analysis: Analysis, event: MouseEvent) => {
     event.stopPropagation();
     setPendingDelete(analysis);
@@ -536,6 +552,9 @@ export function useAnalysisBuilder({
     openAnalysisData,
     openAnalysis,
     openingVistraceId,
+    downloadingId,
+    downloadError,
+    downloadResult,
     vistraceError,
     removingId,
     pendingDelete,

@@ -10,6 +10,7 @@ import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import { sizeInMegabytes } from '../../core/utils/file-size';
 import { usePublishConfirm } from '../shared/publish-confirm/usePublishConfirm';
 import { filePublishRequest } from '../shared/publish-confirm/publish-requests';
+import { portalCatalogService } from '../../core/services/portal-catalog.service';
 
 export function useDatasetDetail() {
   const { organizationId = '', datasetId = '' } = useParams();
@@ -32,6 +33,8 @@ export function useDatasetDetail() {
   );
 
   const [openingVistrace, setOpeningVistrace] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [vistraceError, setVistraceError] = useState<string | null>(null);
   const [editingAnalysis, setEditingAnalysis] = useState<Analysis | null>(null);
 
@@ -111,6 +114,26 @@ export function useDatasetDetail() {
     setEditingAnalysis(analysis);
   };
 
+  /** Members download through a link the server prepares (it needs the session to give it). */
+  const downloadSelected = async () => {
+    if (!selectedResourceId) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      await resourcesService.download(organizationId, datasetId, selectedResourceId);
+    } catch (err) {
+      setDownloadError(errorMessage(err, 'No se pudo descargar el archivo.'));
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  // Anyone else sees a dataset here only when it is public: its files have a public link.
+  const publicFileUrl =
+    !isMember && dataset?.visibility === 'PUBLIC' && selectedResourceId
+      ? portalCatalogService.datasetFileUrl(dataset.slug, selectedResourceId)
+      : null;
+
   const openInVistrace = async () => {
     if (!selectedResourceId) return;
     setVistraceError(null);
@@ -157,6 +180,10 @@ export function useDatasetDetail() {
     selectedResource,
     openingVistrace,
     vistraceError,
+    downloading,
+    downloadError,
+    downloadSelected,
+    publicFileUrl,
     editingAnalysis,
     setEditingAnalysis,
     onFileSelected,

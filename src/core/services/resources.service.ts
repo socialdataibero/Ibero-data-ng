@@ -1,4 +1,4 @@
-import { http } from '../api/http';
+import { downloadPrepared, http } from '../api/http';
 import type { QueryResult, Resource, SourceStatus } from '../models/resource.model';
 
 const base = (organizationId: string, datasetId: string) =>
@@ -28,6 +28,13 @@ export const resourcesService = {
       title?: string;
     },
   ) => http.post<Resource>(`${base(organizationId, datasetId)}/from-harmonizer`, source),
+
+  /**
+   * Downloads the file (members): the server gives a link valid once, and the browser saves the
+   * file as it arrives, without holding it in memory. Ends when the download starts.
+   */
+  download: (organizationId: string, datasetId: string, resourceId: string) =>
+    downloadPrepared(`${base(organizationId, datasetId)}/${resourceId}`),
 
   /** Changes the title it is shown by; blank takes it away and leaves the filename. */
   updateTitle: (organizationId: string, datasetId: string, resourceId: string, title: string) =>

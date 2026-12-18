@@ -6,6 +6,7 @@ import { PortalModal } from '../../shared/portal/portal-modal/PortalModal';
 import { PortalChartsViewSkeleton } from './PortalChartsViewSkeleton';
 import { usePortalChartsView } from './usePortalChartsView';
 import { publicErrorMessage } from '../../../core/api/http';
+import { portalCatalogService } from '../../../core/services/portal-catalog.service';
 import './portal-charts-view.css';
 
 export default function PortalChartsView() {
@@ -105,6 +106,15 @@ export default function PortalChartsView() {
           ) : null}
           <Button type="button" variant="secondary" onClick={goToVistrace} disabled={openingVistrace}>
             {openingVistrace ? 'Abriendo…' : 'Abrir en vistrace'}
+          </Button>
+          {/* A plain link: the browser saves the result as it arrives, with no session. */}
+          <Button
+            variant="secondary"
+            icon="pictogram-file-download"
+            className="portal-charts-view__download"
+            href={portalCatalogService.resultUrl(pkg.name)}
+          >
+            Descargar resultado
           </Button>
         </div>
         {vistraceError ? (

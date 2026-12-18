@@ -20,6 +20,7 @@ import {
 } from './useAnalysisBuilder';
 import { AnalysisResultSkeleton, SavedAnalysesSkeleton } from './AnalysisBuilderSkeleton';
 import { PublishConfirmDialog } from '../shared/publish-confirm/PublishConfirmDialog';
+import { portalCatalogService } from '../../core/services/portal-catalog.service';
 import './analysis-builder.css';
 
 interface Props {
@@ -70,11 +71,13 @@ export function AnalysisBuilder({
   const savedActionErrorRef = useRef<HTMLParagraphElement>(null);
   const deleteErrorRef = useRef<HTMLParagraphElement>(null);
 
+  // One notice for the actions on a saved analysis (vistrace, download).
+  const savedActionError = b.vistraceError ?? b.downloadError;
   useEffect(() => {
-    if (b.vistraceError && document.activeElement === document.body) {
+    if (savedActionError && document.activeElement === document.body) {
       savedActionErrorRef.current?.focus();
     }
-  }, [b.vistraceError]);
+  }, [savedActionError]);
 
   useEffect(() => {
     if (b.deleteError) deleteErrorRef.current?.focus();
@@ -649,14 +652,14 @@ export function AnalysisBuilder({
 
       <div className="c-analysis-builder__saved">
         <h3 className="c-analysis-builder__subtitle">Análisis guardados</h3>
-        {b.vistraceError ? (
+        {savedActionError ? (
           <p
             ref={savedActionErrorRef}
             className="c-analysis-builder__error"
             role="alert"
             tabIndex={-1}
           >
-            {b.vistraceError}
+            {savedActionError}
           </p>
         ) : null}
         {b.loadingAnalyses ? (
@@ -720,6 +723,32 @@ export function AnalysisBuilder({
                           : analysis.origin === 'VISTRACE' && canEdit
                             ? 'Editar en vistrace'
                             : 'Ver en vistrace'}
+                      </Button>
+                    ) : null}
+                    {analysis.status === 'DONE' && canAnalyze ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        icon="pictogram-file-download"
+                        className="c-analysis-builder__download"
+                        aria-label={`Descargar el resultado de ${analysis.title}`}
+                        onClick={(e) => void b.downloadResult(analysis, e as MouseEvent)}
+                        disabled={b.downloadingId === analysis.id}
+                      >
+                        {b.downloadingId === analysis.id ? 'Preparando…' : 'Descargar'}
+                      </Button>
+                    ) : analysis.status === 'DONE' &&
+                      datasetPublic &&
+                      analysis.visibility === 'PUBLIC' ? (
+                      // Outside the organization only public analyses of a public dataset show: they have a public link.
+                      <Button
+                        variant="secondary"
+                        icon="pictogram-file-download"
+                        className="c-analysis-builder__download"
+                        aria-label={`Descargar el resultado de ${analysis.title}`}
+                        href={portalCatalogService.resultUrl(analysis.slug)}
+                      >
+                        Descargar
                       </Button>
                     ) : null}
                     {canDelete ? (

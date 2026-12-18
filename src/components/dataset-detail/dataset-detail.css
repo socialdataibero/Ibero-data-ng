@@ -148,6 +148,7 @@
   outline-offset: 2px;
 }
 
+.c-dataset-detail .c-dataset-detail__download:focus-visible,
 .c-dataset-detail button.c-dataset-detail__vistrace-action:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;

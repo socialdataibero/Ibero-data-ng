@@ -1,4 +1,4 @@
-import { http } from '../api/http';
+import { downloadPrepared, http } from '../api/http';
 import type { Analysis, OpCatalog, PreviewResult, AnalysisDataPage, Step } from '../models/analysis.model';
 import type { DatasetVisibility } from '../models/dataset.model';
 
@@ -52,6 +52,10 @@ export const analysesService = {
 
   vistraceHandoff: (organizationId: string, datasetId: string, analysisId: string) =>
     http.get<{ url: string }>(`${base(organizationId, datasetId)}/${analysisId}/vistrace-handoff`),
+
+  /** Downloads the whole result (members), as `resourcesService.download`. */
+  downloadResult: (organizationId: string, datasetId: string, analysisId: string) =>
+    downloadPrepared(`${base(organizationId, datasetId)}/${analysisId}`),
 
   remove: (organizationId: string, datasetId: string, analysisId: string) =>
     http.delete<void>(`${base(organizationId, datasetId)}/${analysisId}`),

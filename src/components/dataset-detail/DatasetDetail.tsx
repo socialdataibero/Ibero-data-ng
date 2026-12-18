@@ -62,6 +62,10 @@ export function DatasetDetail() {
     selectedResource,
     openingVistrace,
     vistraceError,
+    downloading,
+    downloadError,
+    downloadSelected,
+    publicFileUrl,
     editingAnalysis,
     setEditingAnalysis,
     onFileSelected,
@@ -290,6 +294,32 @@ export function DatasetDetail() {
                   resource={selectedResource}
                   onSave={saveResourceTitle}
                 />
+              ) : null}
+              {isMember ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon="pictogram-file-download"
+                  className="c-dataset-detail__download"
+                  onClick={() => void downloadSelected()}
+                  disabled={downloading || !selectedResourceId}
+                >
+                  {downloading ? 'Preparando la descarga…' : 'Descargar archivo'}
+                </Button>
+              ) : publicFileUrl ? (
+                <Button
+                  variant="secondary"
+                  icon="pictogram-file-download"
+                  className="c-dataset-detail__download"
+                  href={publicFileUrl}
+                >
+                  Descargar archivo
+                </Button>
+              ) : null}
+              {downloadError ? (
+                <p className="c-dataset-detail__error" role="alert">
+                  {downloadError}
+                </p>
               ) : null}
               {isMember ? (
                 <>
