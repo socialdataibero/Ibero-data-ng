@@ -30,3 +30,63 @@
   color: var(--text-secondary);
   border-color: var(--border-secondary);
 }
+
+/*
+ * Ícono y texto (`StatusBadge` con `status`, `RoleBadge`): sin fondo, borde, sombra ni esquinas.
+ * Cada tono es un token de la plataforma; todos dan 4.5:1 o más en claro y en oscuro
+ * (lo comprueba `badge-contrast.spec.ts`).
+ */
+.icon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 0.8125rem; /* 13px */
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.icon-badge__icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.icon-badge--success {
+  color: var(--text-confirm);
+}
+
+.icon-badge--warning {
+  color: var(--text-alert);
+}
+
+/* Desactivada: atenuado, no rojo; el rojo es para acciones destructivas. */
+.icon-badge--muted {
+  color: var(--text-faint);
+}
+
+.icon-badge--secondary {
+  color: var(--text-secondary);
+}
+
+.icon-badge--info {
+  color: var(--text-info);
+}
+
+/* Violeta: no hay token «pro»; es el morado de la paleta interactiva (enlaces visitados). */
+.icon-badge--violet {
+  color: var(--color-interactive-6);
+}
+
+body[data-theme='dark'] .icon-badge--violet {
+  color: var(--color-interactive-5);
+}
+
+.icon-badge--aqua {
+  color: var(--text-aqua);
+}

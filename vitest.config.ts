@@ -12,8 +12,9 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.{ts,tsx}'],
     environment: 'node',
-    // El CSS se cambia por un módulo vacío, salvo el de la librería: una prueba lee sus reglas.
-    css: { include: [/sectei-styles\.css/] },
+    // El CSS se cambia por un módulo vacío, salvo el que leen las pruebas: el de la librería, los
+    // tokens de la app y los colores de los badges (contraste en claro y oscuro).
+    css: { include: [/sectei-styles\.css/, /src\/styles\.css/, /status-badge\.css/] },
     server: { deps: { inline: ['sectei-library'] } },
   },
 });

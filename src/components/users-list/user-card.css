@@ -89,12 +89,12 @@
   color: var(--text-secondary);
 }
 
-/* Lugar fijo para dos filas de pastillas (StatusBadge mide 1.625rem). */
+/* Lugar fijo (el de antes: dos filas de 1.625rem), así la card mide lo mismo con uno o tres badges. */
 .user-card__badges {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 0.5rem;
+  gap: 0.5rem 1rem;
   height: calc(2 * 1.625rem + 0.5rem);
   overflow: hidden;
 }

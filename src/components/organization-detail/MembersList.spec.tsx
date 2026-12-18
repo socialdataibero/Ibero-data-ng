@@ -5,6 +5,7 @@ import type { OrganizationMember } from '../../core/models/user.model';
 import type { RoleFilter } from '../../core/utils/members';
 import { MembersList, type MembersListProps } from './MembersList';
 import { FOUR_MEMBERS, member } from './organization-detail.testing';
+import { badgeSummary } from '../shared/status-badge/badges.testing';
 
 function render(
   members: OrganizationMember[],
@@ -69,9 +70,16 @@ describe('MembersList', () => {
     expect(html).toContain(
       '<span class="initials-avatar initials-avatar--medium" aria-hidden="true">PA</span>',
     );
-    expect(html).toContain(
-      '<span class="status-badge role-badge role-badge--admin">Administrador</span>',
-    );
+    expect(badgeSummary(html)).toEqual(['info:shield:Administrador']);
+  });
+
+  it('cada fila lleva el badge de su rol', () => {
+    expect(badgeSummary(render(FOUR_MEMBERS))).toEqual([
+      'info:shield:Administrador',
+      'aqua:pencil:Editor',
+      'aqua:pencil:Editor',
+      'secondary:user:Miembro',
+    ]);
   });
 
   it('la fila de quien mira lleva «tú» y no tiene «⋯»; las demás sí', () => {

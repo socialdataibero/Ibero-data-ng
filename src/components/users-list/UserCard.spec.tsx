@@ -7,6 +7,7 @@ import type { Account } from '../../core/models/user.model';
 import { UserCard } from './UserCard';
 import { UserOrganizationsDialog } from './UserOrganizationsDialog';
 import { account } from './users-list.testing';
+import { badgeSummary } from '../shared/status-badge/badges.testing';
 
 function html(element: ReactElement): string {
   return renderToStaticMarkup(<MemoryRouter>{element}</MemoryRouter>);
@@ -51,19 +52,23 @@ describe('UserCard', () => {
     expect(other).toContain('aria-haspopup="menu"');
   });
 
-  it('con contraseña temporal muestra «Activa» y la pastilla «Contraseña temporal»', () => {
-    const markup = card(account({ mustChangePassword: true }));
-    expect(markup).toContain('<span class="status-badge status-badge--success">Activa</span>');
-    expect(markup).toContain(
-      '<span class="status-badge status-badge--warning">Contraseña temporal</span>',
-    );
-    expect(card(account())).not.toContain('Contraseña temporal');
+  it('con contraseña temporal muestra «Activa» y «Contraseña temporal» con sus íconos', () => {
+    expect(badgeSummary(card(account({ mustChangePassword: true })))).toEqual([
+      'success:circle-check:Activa',
+      'warning:key:Contraseña temporal',
+    ]);
+    expect(badgeSummary(card(account()))).toEqual(['success:circle-check:Activa']);
   });
 
-  it('una cuenta desactivada dice «Desactivada» en vez de «Activa»', () => {
-    const markup = card(account({ isActive: false }));
-    expect(markup).toContain('status-badge--neutral">Desactivada</span>');
-    expect(markup).not.toContain('>Activa<');
+  it('una cuenta desactivada dice «Desactivada», atenuada y no en rojo', () => {
+    expect(badgeSummary(card(account({ isActive: false })))).toEqual(['muted:ban:Desactivada']);
+  });
+
+  it('el administrador del sistema lleva su rol con corona', () => {
+    expect(badgeSummary(card(account({ isSysadmin: true })))).toEqual([
+      'success:circle-check:Activa',
+      'violet:crown:Administrador del sistema',
+    ]);
   });
 });
 

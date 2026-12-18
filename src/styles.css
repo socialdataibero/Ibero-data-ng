@@ -44,6 +44,11 @@ body[data-profile] {
   --color-neutral-5: #434344;
   --state-focus: #005dff;
   --hyperlink: #0b57d0;
+  /* Aqua (rol Editor): la paleta Sisdai no lo trae. -3 en claro (5.5:1 sobre blanco), -2 en
+     oscuro (11.8:1 sobre --color-secondary-11). */
+  --color-aqua-2: #5eead4;
+  --color-aqua-3: #0f766e;
+  --text-aqua: var(--color-aqua-3);
 
   --font-family: 'Montserrat', sans-serif;
   --font-size: 16px;
@@ -213,6 +218,7 @@ body[data-theme='dark'] {
   --card-bg: var(--bg-accent);
   --card-color: var(--text-secondary);
   --hyperlink: #6ea8fe;
+  --text-aqua: var(--color-aqua-2);
 
   --button-primary-bg: var(--color-primary-2);
   --button-primary-border: var(--color-primary-2);

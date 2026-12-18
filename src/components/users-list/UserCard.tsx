@@ -1,6 +1,7 @@
 import { Avatar } from '../shared/avatar/Avatar';
 import { OverflowMenu, type OverflowMenuItem } from '../shared/overflow-menu/OverflowMenu';
-import { StatusBadge } from '../shared/status-badge/StatusBadge';
+import { StatusBadge, accountStates } from '../shared/status-badge/StatusBadge';
+import { RoleBadge } from '../shared/role-badge/RoleBadge';
 import type { Account } from '../../core/models/user.model';
 import { countLabel } from '../../core/utils/count-label';
 import type { AccountAction } from './useUsersList';
@@ -49,17 +50,10 @@ export function UserCard({ account, isMe, onAction, onShowOrganizations }: UserC
         </p>
 
         <div className="user-card__badges">
-          {account.isActive ? (
-            <StatusBadge variant="success">Activa</StatusBadge>
-          ) : (
-            <StatusBadge variant="neutral">Desactivada</StatusBadge>
-          )}
-          {account.mustChangePassword ? (
-            <StatusBadge variant="warning">Contraseña temporal</StatusBadge>
-          ) : null}
-          {account.isSysadmin ? (
-            <StatusBadge variant="neutral">Administrador del sistema</StatusBadge>
-          ) : null}
+          {accountStates(account).map((state) => (
+            <StatusBadge key={state} status={state} />
+          ))}
+          {account.isSysadmin ? <RoleBadge role="super-admin" /> : null}
         </div>
 
         <div className="user-card__footer">

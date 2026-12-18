@@ -1,6 +1,6 @@
 import { Avatar } from '../shared/avatar/Avatar';
 import { OverflowMenu } from '../shared/overflow-menu/OverflowMenu';
-import { RoleBadge } from '../shared/role-badge/RoleBadge';
+import { ORG_ROLE_BADGE, RoleBadge } from '../shared/role-badge/RoleBadge';
 import type { OrganizationMember } from '../../core/models/user.model';
 
 interface Props {
@@ -31,7 +31,7 @@ export function MemberRow({ member, isMe, canManage, onChangeRole, onRemove }: P
           {email}
         </p>
       </div>
-      <RoleBadge role={member.role} />
+      <RoleBadge role={ORG_ROLE_BADGE[member.role]} />
       {canManage ? (
         // El lugar del «⋯» se guarda también en la fila propia, para que las pastillas queden alineadas.
         <div className="member-row__menu">
