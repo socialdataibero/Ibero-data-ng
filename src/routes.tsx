@@ -29,6 +29,7 @@ import { PortalHomeSkeleton } from './components/portal/portal-home/PortalHomeSk
 import { PortalDataSkeleton } from './components/portal/portal-data/PortalDataSkeleton';
 import { PortalTopicsSkeleton } from './components/portal/portal-topics/PortalTopicsSkeleton';
 import { PortalChartsViewSkeleton } from './components/portal/portal-charts-view/PortalChartsViewSkeleton';
+import { PortalDatasetViewSkeleton } from './components/portal/portal-dataset-view/PortalDatasetViewSkeleton';
 import { AnalysisTemplateSkeleton } from './components/analysis-template/AnalysisTemplateSkeleton';
 
 const Login = lazy(() => import('./components/login/Login').then((m) => ({ default: m.Login })));
@@ -41,6 +42,9 @@ const Home = lazy(() => import('./components/home/Home').then((m) => ({ default:
 const PortalHome = lazy(() => import('./components/portal/portal-home/PortalHome'));
 const PortalData = lazy(() => import('./components/portal/portal-data/PortalData'));
 const PortalTopics = lazy(() => import('./components/portal/portal-topics/PortalTopics'));
+const PortalDatasetView = lazy(
+  () => import('./components/portal/portal-dataset-view/PortalDatasetView'),
+);
 const PortalChartsView = lazy(
   () => import('./components/portal/portal-charts-view/PortalChartsView'),
 );
@@ -146,6 +150,7 @@ export function AppRoutes() {
           {lazyRoute('/topics', <PortalTopics />, <PortalTopicsSkeleton />)}
           {lazyRoute('/charts', <PortalChartsView />, <PortalChartsViewSkeleton />)}
           {lazyRoute('/data/view', <PortalChartsView />, <PortalChartsViewSkeleton />)}
+          {lazyRoute('/data/datasets/:slug', <PortalDatasetView />, <PortalDatasetViewSkeleton />)}
           <Route path="*" element={<PageNotFound />} />
         </Route>
 

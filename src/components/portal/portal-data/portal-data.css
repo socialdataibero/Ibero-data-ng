@@ -14,3 +14,13 @@
   outline-offset: -3px;
   box-shadow: none;
 }
+
+/* The results already sit in this container: they must not add its padding again on mobile. */
+.c-portal-data__tabs {
+  padding-top: 1.5rem;
+}
+
+.c-portal-data__tabs .tabs__panels > [role='tabpanel'] > .container {
+  padding-inline: 0;
+  max-width: none;
+}

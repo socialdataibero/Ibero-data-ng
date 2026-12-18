@@ -1,0 +1,133 @@
+.c-portal-dataset__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: 2rem clamp(2rem, 5vw, 3rem);
+}
+
+.c-portal-dataset__notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--text-primary);
+  background-color: var(--bg-accent);
+  color: var(--text-primary);
+}
+
+.c-portal-dataset__description {
+  margin: 0;
+  max-width: 48rem;
+  color: var(--text-primary);
+  white-space: pre-line;
+}
+
+.c-portal-dataset__title {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.c-portal-dataset__help {
+  margin: 0 0 1rem;
+  max-width: 48rem;
+  color: var(--text-secondary);
+}
+
+.c-portal-dataset__files {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.c-portal-dataset__file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.c-portal-dataset__file-text {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.c-portal-dataset__file-name {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.c-portal-dataset__file-detail {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.c-portal-dataset__analyses {
+  display: flex;
+  flex-direction: column;
+  /* The links are already 44px tall (target size): no gap is needed between them. */
+  gap: 0;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.c-portal-dataset__info {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.c-portal-dataset__info-row {
+  display: contents;
+}
+
+.c-portal-dataset__info dt {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.c-portal-dataset__info dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.c-portal-dataset__external {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.c-portal-dataset .hyperlink:focus-visible,
+.c-portal-dataset .button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 767px) {
+  .c-portal-dataset__info {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .c-portal-dataset__info dd {
+    margin-bottom: 0.5rem;
+  }
+
+  .c-portal-dataset__file .button {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -2,7 +2,8 @@ import { useId, useRef } from 'react';
 import { Icon } from '../../shared/icon/Icon';
 import { PortalSearchHeader } from '../portal-search-header/PortalSearchHeader';
 import { PortalDataResultsSection } from '../portal-data-results-section/PortalDataResultsSection';
-import { usePortalData } from './usePortalData';
+import { PortalTabs } from '../../shared/portal/portal-tabs/PortalTabs';
+import { usePortalData, type PortalDataType } from './usePortalData';
 import { publicErrorMessage } from '../../../core/api/http';
 import './portal-data.css';
 
@@ -25,7 +26,10 @@ export default function PortalData() {
     orgFilter,
     orgFilterLabel,
     clearOrgFilter,
+    type,
+    setType,
   } = usePortalData();
+  const isDatasets = type === 'datasets';
 
   function handleClearOrgFilter() {
     const search = document.getElementById(searchId);
@@ -40,38 +44,19 @@ export default function PortalData() {
     goTo(target);
   }
 
-  return (
-    <main id="main-content" className="c-portal-data">
-      <PortalSearchHeader
-        title="Buscar datos"
-        searchId={searchId}
-        searchLabel={'Busca por tema "educación", "gasto"...'}
-        sortOptions={sortOptions}
-        sort={sort}
-        onSortChange={setSort}
-        onSearch={searchData}
-        breadcrumbs={[
-          { label: 'Inicio', href: '/' },
-          { label: 'Datos', href: orgFilter ? '/data' : undefined },
-          ...(orgFilter ? [{ label: orgFilterLabel ?? orgFilter }] : []),
-        ]}
-      />
-
-      {orgFilter ? (
-        <section className="container width-fixed" style={{ paddingBlock: '1rem 0' }}>
-          <p className="text-color-secondary">
-            Mostrando datos de <strong>{orgFilterLabel ?? orgFilter}</strong>.{' '}
-            <button type="button" className="hyperlink c-portal-data__clear-org" onClick={handleClearOrgFilter}>
-              Quitar filtro
-            </button>
-          </p>
-        </section>
-      ) : null}
-
+  // The same results area serves both tabs: only the list it asks for changes.
+  const results = (
+    <>
       {error ? (
         <section className="container width-fixed" style={{ paddingBlock: '2rem' }}>
           <p role="alert" className="text-color-secondary">
-            {publicErrorMessage(error, 'No se pudo consultar el catálogo.')} Vuelve a enviar la búsqueda para reintentar.
+            {publicErrorMessage(
+              error,
+              isDatasets
+                ? 'No se pudieron consultar los conjuntos de datos.'
+                : 'No se pudo consultar el catálogo.',
+            )}{' '}
+            Vuelve a enviar la búsqueda para reintentar.
           </p>
         </section>
       ) : (
@@ -82,10 +67,15 @@ export default function PortalData() {
             lastUpdated={lastUpdated}
             items={items}
             loading={loading}
+            countLabel={isDatasets ? 'Conjuntos de datos disponibles' : 'Análisis disponibles'}
           />
 
           {totalPages > 1 ? (
-            <nav className="paginator container width-fixed" aria-label="Paginación" style={{ paddingBlock: '1rem 2rem' }}>
+            <nav
+              className="paginator container width-fixed"
+              aria-label="Paginación"
+              style={{ paddingBlock: '1rem 2rem' }}
+            >
               <button
                 type="button"
                 className="paginator__control"
@@ -114,6 +104,55 @@ export default function PortalData() {
           ) : null}
         </>
       )}
+    </>
+  );
+
+  return (
+    <main id="main-content" className="c-portal-data">
+      <PortalSearchHeader
+        title="Buscar datos"
+        searchId={searchId}
+        searchLabel={'Busca por tema "educación", "gasto"...'}
+        sortOptions={sortOptions}
+        sort={sort}
+        onSortChange={setSort}
+        onSearch={searchData}
+        breadcrumbs={[
+          { label: 'Inicio', href: '/' },
+          {
+            label: 'Datos',
+            href: orgFilter ? (isDatasets ? '/data?type=datasets' : '/data') : undefined,
+          },
+          ...(orgFilter ? [{ label: orgFilterLabel ?? orgFilter }] : []),
+        ]}
+      />
+
+      {orgFilter ? (
+        <section className="container width-fixed" style={{ paddingBlock: '1rem 0' }}>
+          <p className="text-color-secondary">
+            Mostrando datos de <strong>{orgFilterLabel ?? orgFilter}</strong>.{' '}
+            <button
+              type="button"
+              className="hyperlink c-portal-data__clear-org"
+              onClick={handleClearOrgFilter}
+            >
+              Quitar filtro
+            </button>
+          </p>
+        </section>
+      ) : null}
+
+      <div className="container width-fixed c-portal-data__tabs">
+        <PortalTabs
+          ariaLabel="Qué buscar"
+          activeId={type}
+          onChange={(id) => setType(id as PortalDataType)}
+          items={[
+            { id: 'analyses', label: 'Análisis', content: isDatasets ? null : results },
+            { id: 'datasets', label: 'Conjuntos de datos', content: isDatasets ? results : null },
+          ]}
+        />
+      </div>
     </main>
   );
 }

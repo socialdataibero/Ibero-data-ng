@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { portalCatalogService, type CatalogPackage, type CatalogSort } from '../../../core/services/portal-catalog.service';
+import {
+  portalCatalogService,
+  type CatalogPackage,
+  type CatalogSort,
+  type PublicDataset,
+} from '../../../core/services/portal-catalog.service';
 import { usePortalRequest } from '../../../core/hooks/usePortalRequest';
 import cardMotif1 from '../../../assets/card-motif-1.png';
 import cardMotif2 from '../../../assets/card-motif-2.png';
@@ -29,11 +34,21 @@ function yearOf(pkg: CatalogPackage): number | null {
   return Number.isFinite(year) ? year : null;
 }
 
-function lastUpdatedOf(packages: CatalogPackage[]): string {
-  const dates = packages.map((p) => p.metadata_modified).filter(Boolean).sort();
+/** What `/data` lists: public analyses (the default, as before) or public datasets (`?type=datasets`). */
+export type PortalDataType = 'analyses' | 'datasets';
+
+function lastUpdatedOf(packages: { metadata_modified?: string }[]): string {
+  const dates = packages
+    .map((p) => p.metadata_modified)
+    .filter(Boolean)
+    .sort();
   const last = dates.at(-1);
   if (!last) return '';
-  return new Date(last).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(last).toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 function packageToCard(pkg: CatalogPackage, index: number): PortalDataResultItem {
@@ -53,9 +68,33 @@ function packageToCard(pkg: CatalogPackage, index: number): PortalDataResultItem
   };
 }
 
+function datasetToCard(dataset: PublicDataset, index: number): PortalDataResultItem {
+  const files = dataset.num_resources === 1 ? '1 archivo' : `${dataset.num_resources} archivos`;
+  return {
+    id: dataset.id,
+    imageSrc: IMAGES[index % IMAGES.length],
+    imageAlt: '',
+    title: dataset.title || dataset.name,
+    label: 'Conjunto de datos',
+    source: dataset.organization.title || dataset.organization.name,
+    year: dataset.year ?? new Date(dataset.metadata_modified).getFullYear(),
+    institutions: dataset.notes ? `${files} · ${dataset.notes.slice(0, 60)}` : files,
+    href: `/data/datasets/${encodeURIComponent(dataset.name)}`,
+  };
+}
+
+interface Results {
+  total: number;
+  items: PortalDataResultItem[];
+  /** Organization of the first result, to name the `org` filter. */
+  firstOrganization: string | null;
+  lastUpdated: string;
+}
+
 export function usePortalData() {
   const [searchParams, setSearchParams] = useSearchParams();
   const orgFilter = searchParams.get('org') ?? '';
+  const type: PortalDataType = searchParams.get('type') === 'datasets' ? 'datasets' : 'analyses';
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const [retryCount, setRetryCount] = useState(0);
   const [sort, setSort] = useState('relevancia');
@@ -63,32 +102,54 @@ export function usePortalData() {
 
   useEffect(() => {
     setPage(1);
-  }, [query, orgFilter, sort]);
+  }, [query, orgFilter, sort, type]);
 
-  const { data, loading, error } = usePortalRequest(
-    ({ signal }) =>
-      portalCatalogService.searchPackages(
-        {
-          q: query,
-          org: orgFilter,
-          sort: SORT_TO_BACKEND[sort],
-          rows: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
-        },
-        signal,
-      ),
-    [query, orgFilter, sort, page, retryCount],
+  const { data, loading, error } = usePortalRequest<Results>(
+    async ({ signal }) => {
+      const params = {
+        q: query,
+        org: orgFilter,
+        sort: SORT_TO_BACKEND[sort],
+        rows: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      };
+      if (type === 'datasets') {
+        const { total, items } = await portalCatalogService.searchDatasets(params, signal);
+        return {
+          total,
+          items: items.map(datasetToCard),
+          firstOrganization: items[0]
+            ? items[0].organization.title || items[0].organization.name
+            : null,
+          lastUpdated: lastUpdatedOf(items),
+        };
+      }
+      const { total, packages } = await portalCatalogService.searchPackages(params, signal);
+      const organization = packages[0]?.organization;
+      return {
+        total,
+        items: packages.map(packageToCard),
+        firstOrganization: organization ? (organization.title ?? organization.name) : null,
+        lastUpdated: lastUpdatedOf(packages),
+      };
+    },
+    [query, orgFilter, sort, page, type, retryCount],
   );
 
-  const packages = useMemo(() => data?.packages ?? [], [data]);
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const items = useMemo(() => packages.map(packageToCard), [packages]);
+  const items = useMemo(() => data?.items ?? [], [data]);
 
-  const orgFilterLabel = useMemo(() => {
-    if (!orgFilter) return null;
-    return packages[0]?.organization?.title ?? packages[0]?.organization?.name ?? orgFilter;
-  }, [orgFilter, packages]);
+  const orgFilterLabel = orgFilter ? (data?.firstOrganization ?? orgFilter) : null;
+
+  const setType = (next: PortalDataType) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      if (next === 'datasets') params.set('type', 'datasets');
+      else params.delete('type');
+      return params;
+    });
+  };
 
   const clearOrgFilter = () => {
     setSearchParams((prev) => {
@@ -120,7 +181,9 @@ export function usePortalData() {
     totalPages,
     goTo,
     sortOptions: SORT_OPTIONS,
-    lastUpdated: lastUpdatedOf(packages),
+    type,
+    setType,
+    lastUpdated: data?.lastUpdated ?? '',
     orgFilter: orgFilter || null,
     orgFilterLabel,
     clearOrgFilter,
