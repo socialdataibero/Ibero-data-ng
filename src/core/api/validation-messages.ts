@@ -33,6 +33,11 @@ const MESSAGES: Record<string, string> = {
   'password is too common.': 'Esa contraseña es demasiado común. Elige otra.',
   'newPassword must be at least 8 characters long.':
     'La contraseña debe tener al menos 8 caracteres.',
+  'newPassword must be longer than or equal to 10 characters':
+    'La contraseña debe tener al menos 10 caracteres.',
+  'newPassword must contain at least one letter and one digit.':
+    'La contraseña debe tener al menos una letra y un número.',
+  'newPassword is too common.': 'Esa contraseña es demasiado común. Elige otra.',
 };
 
 const ENCODING_ONE_OF = /^encoding must be one of: (.*)\.$/;

@@ -122,6 +122,9 @@ export function UsersList() {
                       ) : (
                         <StatusBadge variant="neutral">Desactivada</StatusBadge>
                       )}
+                      {account.mustChangePassword ? (
+                        <span className="c-users-list__note">Contraseña temporal</span>
+                      ) : null}
                     </td>
                     <td className="c-users-list__actions-cell">
                       {state.isMe(account) ? null : (

@@ -52,11 +52,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCurrentUser(await http.patch<User>('/users/me', { fullName }));
   }, []);
 
-  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
-    // The server signs out every other session and returns a new token for this one (SDI-133).
-    const res = await http.patch<AuthResponse>('/users/me/password', { currentPassword, newPassword });
-    setToken(res.accessToken);
-  }, []);
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      // The server signs out every other session and returns a new token for this one (SDI-133).
+      const res = await http.patch<AuthResponse>('/users/me/password', {
+        currentPassword,
+        newPassword,
+      });
+      setToken(res.accessToken);
+      // A temporary password is gone now: the rest of the app opens.
+      await loadCurrentUser();
+    },
+    [loadCurrentUser],
+  );
 
   const logout = useCallback(() => {
     clearToken();

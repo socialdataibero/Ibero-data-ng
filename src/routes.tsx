@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { RequireAuth } from './core/guards/RequireAuth';
+import { CHOOSE_PASSWORD_PATH, RequireAuth } from './core/guards/RequireAuth';
 import { RequireSysadmin } from './core/guards/RequireSysadmin';
 import { LegacyRedirect } from './core/routing/LegacyRedirect';
 import { AppShell } from './components/shared/app-shell/AppShell';
@@ -32,6 +32,11 @@ import { PortalChartsViewSkeleton } from './components/portal/portal-charts-view
 import { AnalysisTemplateSkeleton } from './components/analysis-template/AnalysisTemplateSkeleton';
 
 const Login = lazy(() => import('./components/login/Login').then((m) => ({ default: m.Login })));
+const ChoosePassword = lazy(() =>
+  import('./components/choose-password/ChoosePassword').then((m) => ({
+    default: m.ChoosePassword,
+  })),
+);
 const Home = lazy(() => import('./components/home/Home').then((m) => ({ default: m.Home })));
 const PortalHome = lazy(() => import('./components/portal/portal-home/PortalHome'));
 const PortalData = lazy(() => import('./components/portal/portal-data/PortalData'));
@@ -153,6 +158,8 @@ export function AppRoutes() {
         <Route path="/login" element={<Login />} />
 
         <Route element={<RequireAuth />}>
+          {/* Outside the shell: with a temporary password the API refuses what the menu loads. */}
+          <Route path={CHOOSE_PASSWORD_PATH} element={<ChoosePassword />} />
           <Route element={<AppShell />}>
             {lazyRoute('/dashboard', <Home />, <HomeSkeleton />)}
             {lazyRoute('/datasets', <DatasetsList />, <DatasetsListSkeleton />)}

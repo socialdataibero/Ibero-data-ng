@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from 'sectei-library';
-import { ApiError, errorMessage } from '../../core/api/http';
+import { ApiError, errorMessage, fieldErrors } from '../../core/api/http';
+import { initialPasswordProblem } from '../../core/utils/validation';
 import './profile-form.css';
 
 export interface ProfileFormSubmitData {
@@ -83,7 +84,12 @@ export function PasswordField({
   );
 }
 
-export function ProfileForm({ fullName: savedFullName, email, onUpdate, className = '' }: ProfileFormProps) {
+export function ProfileForm({
+  fullName: savedFullName,
+  email,
+  onUpdate,
+  className = '',
+}: ProfileFormProps) {
   const baseId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -144,8 +150,11 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
       if (!password) {
         setErrorPassword('Ingresa la nueva contraseña.');
         invalid.push(ids.password);
-      } else if (password.length < 8) {
-        setErrorPassword('La contraseña debe tener al menos 8 caracteres.');
+      } else if (initialPasswordProblem(password)) {
+        setErrorPassword(initialPasswordProblem(password)!);
+        invalid.push(ids.password);
+      } else if (password === previousPassword) {
+        setErrorPassword('La nueva contraseña debe ser distinta de la actual.');
         invalid.push(ids.password);
       }
       if (!passwordConfirm) {
@@ -196,6 +205,12 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
       if (err instanceof ApiError && err.body?.code === 'wrong_current_password') {
         setErrorPreviousPassword('La contraseña actual no es correcta.');
         focusTarget = ids.previousPassword;
+      } else if (fieldErrors(err, ['newPassword']).newPassword) {
+        setErrorPassword(fieldErrors(err, ['newPassword']).newPassword);
+        focusTarget = ids.password;
+      } else if (err instanceof ApiError && err.body?.code === 'same_password') {
+        setErrorPassword('La nueva contraseña debe ser distinta de la actual.');
+        focusTarget = ids.password;
       } else {
         setSaveError(errorMessage(err, 'No se pudo actualizar el perfil. Intenta de nuevo.'));
       }
@@ -269,7 +284,7 @@ export function ProfileForm({ fullName: savedFullName, email, onUpdate, classNam
           <PasswordField
             id={ids.password}
             label="Contraseña nueva"
-            hint="Al menos 8 caracteres."
+            hint="Al menos 10 caracteres, con una letra y un número."
             value={password}
             onChange={setPassword}
             visible={showNew}

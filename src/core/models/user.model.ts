@@ -3,6 +3,8 @@ export interface User {
   email: string;
   fullName: string;
   isSysadmin: boolean;
+  /** Entró con una contraseña temporal: antes de seguir tiene que elegir la suya (M17). */
+  mustChangePassword?: boolean;
   createdAt: string;
 }
 

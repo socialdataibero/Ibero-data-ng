@@ -19,6 +19,8 @@ const GENERAL_MESSAGES: Record<string, string> = {
   own_account:
     'No puedes desactivar ni restablecer tu propia cuenta. Tu contraseña la cambias en tu perfil.',
   sysadmin_required: 'Solo el administrador del sistema puede hacer esto.',
+  password_change_required: 'Entraste con una contraseña temporal. Elige la tuya para seguir.',
+  same_password: 'La nueva contraseña debe ser distinta de la actual.',
   rate_limited: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
   internal_error:
     'Ocurrió un error inesperado en el servidor. Inténtalo de nuevo; si se repite, avisa al administrador.',
