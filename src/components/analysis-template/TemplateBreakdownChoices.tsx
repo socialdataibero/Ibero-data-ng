@@ -14,13 +14,14 @@ export function TemplateBreakdownChoices({
   onToggle: (column: string) => void;
 }) {
   if (!input) return null;
+  const max = input.multiple?.max ?? 1;
   const used = new Set(
     [choices.variable, choices.measure, choices.group, ...choices.conditions].map(originOf),
   );
   return (
     <fieldset className="c-analysis-template__fieldset">
       <legend className="c-analysis-template__label">Cruzar por (opcional)</legend>
-      <p className="c-analysis-template__help">Elige como máximo dos cruces.</p>
+      <p className="c-analysis-template__help">Elige como máximo {max} {max === 1 ? 'cruce' : 'cruces'}.</p>
       {input.options.map((option) => {
         const checked = choices.breakdowns.includes(option.column);
         const unavailable = used.has(originOf(option.column));
@@ -29,7 +30,7 @@ export function TemplateBreakdownChoices({
             key={option.column}
             type="checkbox"
             checked={checked}
-            disabled={unavailable || (!checked && choices.breakdowns.length >= 2)}
+            disabled={unavailable || (!checked && choices.breakdowns.length >= max)}
             onChange={() => onToggle(option.column)}
           >
             {option.label}

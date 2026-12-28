@@ -266,7 +266,7 @@ export function useAnalysisTemplate() {
   const toggleBreakdown = useCallback(
     (column: string) =>
       setChoices((current) =>
-        prune({ ...current, breakdowns: toggled(current.breakdowns, column).slice(0, 2) }, originOf),
+        prune({ ...current, breakdowns: toggled(current.breakdowns, column) }, originOf),
       ),
     [originOf],
   );
