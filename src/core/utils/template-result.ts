@@ -21,6 +21,11 @@ export function rowSe(row: ResultRow, base: SingleBase): number | null {
   return base === 'total' ? row.ee_total : row.ee;
 }
 
+/** The records of the source behind the denominator of a row. */
+export function rowCases(row: ResultRow, base: SingleBase): number {
+  return base === 'total' ? (row.casos_total ?? row.casos) : row.casos;
+}
+
 export type Precision = 'alta' | 'moderada' | 'baja' | 'no calculable' | 'no calculada' | 'sin error de muestreo';
 
 /** Provisional thresholds of the proposal's preview: coefficient of variation up to 15% and 30%. */
@@ -142,7 +147,10 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
     'den_total',
     'ee',
     'ee_total',
+    'ee_num',
     'casos',
+    'casos_total',
+    'casos_num',
     'es_total',
   ];
   const used = columns.filter((c) => result.rows.some((r) => r[c] !== null));

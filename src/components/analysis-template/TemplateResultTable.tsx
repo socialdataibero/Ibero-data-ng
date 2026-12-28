@@ -10,6 +10,7 @@ import {
   groupLabel,
   percentDigits,
   precisionOf,
+  rowCases,
   rowSe,
   rowValue,
   seriesLabel,
@@ -80,9 +81,11 @@ export function TemplateResultTable({
                 Precisión{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
               </th>
             ))}
-            <th scope="col" className="is-number">
-              Registros
-            </th>
+            {bases.map((b) => (
+              <th scope="col" className="is-number" key={`c-${b}`}>
+                Registros{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -105,7 +108,11 @@ export function TemplateResultTable({
               {bases.map((b) => (
                 <td key={`p-${b}`}>{precisionOf(rowValue(row, b), rowSe(row, b), result) ?? '—'}</td>
               ))}
-              <td className="is-number">{formatCount(row.casos)}</td>
+              {bases.map((b) => (
+                <td className="is-number" key={`c-${b}`}>
+                  {formatCount(rowCases(row, b))}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

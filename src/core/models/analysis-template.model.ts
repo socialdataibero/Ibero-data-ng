@@ -109,7 +109,12 @@ export interface ResultRow {
   den_total: number | null;
   ee: number | null;
   ee_total: number | null;
+  /** Standard error of `num`, in the units counted; `null` in a mean. */
+  ee_num: number | null;
+  /** Records behind `den`, `den_total` and `num`. */
   casos: number;
+  casos_total: number | null;
+  casos_num: number | null;
   es_total: boolean;
 }
 

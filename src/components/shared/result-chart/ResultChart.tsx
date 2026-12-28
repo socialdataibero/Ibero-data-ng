@@ -14,6 +14,7 @@ import {
   isMissingLabel,
   percentDigits,
   precisionOf,
+  rowCases,
   rowSe,
   rowValue,
   seriesLabel,
@@ -91,7 +92,7 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
           ? `${formatCount(row.num)} de ${formatCount(den ?? 0)} ${result.source.unitPlural}`
           : `${formatCount(den ?? 0)} ${result.source.unitPlural} con dato`,
         precision ? `Precisión: ${precision}` : null,
-        `${result.source.design === 'sample' ? 'Registros en la muestra' : 'Registros'}: ${formatCount(row.casos)}`,
+        `${result.source.design === 'sample' ? 'Registros en la muestra' : 'Registros'}: ${formatCount(rowCases(row, base))}`,
       ];
       return {
         group: groupLabel(row, result),
