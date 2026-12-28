@@ -1,24 +1,47 @@
-import type { Base, ResultRow, TemplateResult } from '../models/analysis-template.model';
+import type { Base, Precision, ResultRow, TemplateResult } from '../models/analysis-template.model';
 import { csvText } from './csv';
 import { breakdownCode, breakdownLabel } from './template-breakdowns';
 
 /**
- * Reading a template result in the browser. The server sends numerators and denominators, never
- * percentages (section 3.6 of the proposal): the share is computed here, so switching the base of a
- * proportion (`den` or `den_total`) needs no new request.
+ * Reading a template result in the browser. The server sends each figure with its interval and
+ * precision for both bases of a proportion (`final-step.ts`), so switching the base needs no new
+ * request and nothing is computed again here.
  */
 
 export type SingleBase = 'own' | 'total';
 
-/** The value of a row with a base: a share from 0 to 1, or a mean. `null`: nobody in the universe. */
-export function rowValue(row: ResultRow, base: SingleBase): number | null {
-  const den = base === 'total' ? row.den_total : row.den;
-  if (den === null || den === 0) return null;
-  return row.num / den;
+/** A figure as it is shown. `value`: a share from 0 to 1, a mean or a count; `null`: `precision` says why. */
+export interface Figure {
+  value: number | null;
+  lo: number | null;
+  hi: number | null;
+  precision: Precision | null;
+  motivo: string | null;
 }
 
-export function rowSe(row: ResultRow, base: SingleBase): number | null {
-  return base === 'total' ? row.ee_total : row.ee;
+export function rowFigure(row: ResultRow, base: SingleBase): Figure {
+  return base === 'total'
+    ? { value: row.proporcion_total, lo: row.li_total, hi: row.ls_total, precision: row.precision_total, motivo: row.motivo_total }
+    : { value: row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, precision: row.precision, motivo: row.motivo };
+}
+
+/** The count `num` of a row, with its own interval and precision. */
+export function countFigure(row: ResultRow): Figure {
+  return { value: row.num, lo: row.li_num, hi: row.ls_num, precision: row.precision_num, motivo: row.motivo_num };
+}
+
+export function rowValue(row: ResultRow, base: SingleBase): number | null {
+  return rowFigure(row, base).value;
+}
+
+/** «precisión alta», but «sin error de muestreo»: the states are not a precision. */
+export function precisionText(precision: Precision): string {
+  return ['alta', 'moderada', 'baja', 'no definida'].includes(precision) ? `precisión ${precision}` : precision;
+}
+
+/** What to write where there is no figure: never 0. */
+export function emptyText(figure: Figure): string {
+  return figure.precision === 'sin información' ? 'Sin información' : 'Sin dato';
 }
 
 /** The records of the source behind the denominator of a row. */
@@ -26,26 +49,10 @@ export function rowCases(row: ResultRow, base: SingleBase): number {
   return base === 'total' ? (row.casos_total ?? row.casos) : row.casos;
 }
 
-export type Precision = 'alta' | 'moderada' | 'baja' | 'no calculable' | 'no calculada' | 'sin error de muestreo';
-
-/** Provisional thresholds of the proposal's preview: coefficient of variation up to 15% and 30%. */
-export function precisionOf(
-  value: number | null,
-  se: number | null,
-  result: Pick<TemplateResult, 'value' | 'source'>,
-): Precision | null {
-  if (value === null) return null;
-  if (result.source.design === 'census') return 'sin error de muestreo';
-  if (se === null) return 'no calculada';
-  if (value === 0 || (result.value.kind === 'proportion' && value === 1)) return 'no calculable';
-  const cv = se / Math.abs(value);
-  return cv <= 0.15 ? 'alta' : cv <= 0.3 ? 'moderada' : 'baja';
-}
-
 const countFormat = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
 
-export function formatCount(n: number): string {
-  return countFormat.format(n);
+export function formatCount(n: number | null): string {
+  return n === null ? '—' : countFormat.format(n);
 }
 
 /** Percentages use one decimal, two when every figure of the view is under 1% (section 6.7). */
@@ -59,7 +66,7 @@ export function formatValue(
   result: Pick<TemplateResult, 'value'>,
   digits = 1,
 ): string {
-  if (value === null) return 'Sin población en el universo';
+  if (value === null) return 'Sin dato';
   if (result.value.kind === 'proportion') {
     return `${(value * 100).toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
   }
@@ -67,12 +74,11 @@ export function formatValue(
   return result.value.unit ? `${mean} ${result.value.unit}` : mean;
 }
 
-/** The ±1.96 × ee interval (95%), only where the error exists and the share is not 0 or 1. */
-export function interval(value: number | null, se: number | null, kind: 'proportion' | 'mean'): [number, number] | null {
-  if (value === null || se === null || se === 0) return null;
-  const lo = value - 1.96 * se;
-  const hi = value + 1.96 * se;
-  return kind === 'proportion' ? [Math.max(0, lo), Math.min(1, hi)] : [lo, hi];
+/** The 90% interval as text («4.1% a 6.3%»), or `null` when there is none to show. */
+export function intervalText(figure: Figure, format: (value: number) => string): string | null {
+  return figure.lo === null || figure.hi === null || figure.lo === figure.hi
+    ? null
+    : `${format(figure.lo)} a ${format(figure.hi)}`;
 }
 
 /** Shared value scale for chart panels and breakdown small multiples. */
@@ -84,13 +90,8 @@ export function valueDomain(
   const bases: SingleBase[] = base === 'both' ? ['own', 'total'] : [base];
   const ranges = result.rows.flatMap((row) =>
     bases.map((b) => {
-      const value = rowValue(row, b);
-      return (
-        (showInterval ? interval(value, rowSe(row, b), result.value.kind) : null) ?? [
-          value ?? 0,
-          value ?? 0,
-        ]
-      );
+      const { value, lo, hi } = rowFigure(row, b);
+      return showInterval && lo !== null && hi !== null ? [lo, hi] : [value ?? 0, value ?? 0];
     }),
   );
   const max = Math.max(0, ...ranges.map((range) => range[1]));
@@ -151,6 +152,24 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
     'casos',
     'casos_total',
     'casos_num',
+    'proporcion',
+    'promedio',
+    'cv',
+    'li',
+    'ls',
+    'precision',
+    'motivo',
+    'proporcion_total',
+    'cv_total',
+    'li_total',
+    'ls_total',
+    'precision_total',
+    'motivo_total',
+    'cv_num',
+    'li_num',
+    'ls_num',
+    'precision_num',
+    'motivo_num',
     'es_total',
   ];
   const used = columns.filter((c) => result.rows.some((r) => r[c] !== null));

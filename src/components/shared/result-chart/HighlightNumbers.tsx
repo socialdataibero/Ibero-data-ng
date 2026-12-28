@@ -3,8 +3,9 @@ import {
   formatCount,
   formatValue,
   percentDigits,
-  precisionOf,
-  rowSe,
+  precisionText,
+  emptyText,
+  rowFigure,
   rowValue,
   seriesLabel,
   type SingleBase,
@@ -19,23 +20,23 @@ export function HighlightNumbers({ result, bases }: { result: TemplateResult; ba
     <div className="c-result-chart__numbers">
       {totals.flatMap((row, i) =>
         bases.map((base) => {
-          const value = rowValue(row, base);
-          const precision = precisionOf(value, rowSe(row, base), result);
+          const figure = rowFigure(row, base);
+          const { value, precision } = figure;
           const den = base === 'total' ? row.den_total : row.den;
           return (
             <div className="c-result-chart__number" key={`${i}-${base}`}>
               {bases.length > 1 ? (
                 <span className="c-result-chart__number-label">{BASE_LABEL[base]}</span>
               ) : null}
-              <span className="c-result-chart__number-value">{formatValue(value, result, digits)}</span>
+              <span className="c-result-chart__number-value">{value === null ? emptyText(figure) : formatValue(value, result, digits)}</span>
               <span className="c-result-chart__number-label">
                 {seriesLabel(row, result) ?? row.indicador}
               </span>
               <span className="c-result-chart__number-detail">
                 {result.value.kind === 'proportion'
-                  ? `${formatCount(row.num)} de ${formatCount(den ?? 0)} ${result.source.unitPlural}`
-                  : `${formatCount(den ?? 0)} ${result.source.unitPlural} con dato`}
-                {precision ? ` · precisión ${precision}` : ''}
+                  ? `${formatCount(row.num)} de ${formatCount(den)} ${result.source.unitPlural}`
+                  : `${formatCount(den)} ${result.source.unitPlural} con dato`}
+                {precision ? ` · ${precisionText(precision)}` : ''}
               </span>
             </div>
           );

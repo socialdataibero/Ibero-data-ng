@@ -51,6 +51,7 @@ export function HarmonizerMapping() {
     setDataType,
     setRole,
     setCertaintyCodes,
+    setInsufficientCodes,
     isSample,
     typeHint,
     typeStatus,
@@ -488,6 +489,29 @@ export function HarmonizerMapping() {
                                       >
                                         Como vienen en el archivo. Los estratos con estos códigos, o
                                         con todos sus factores en 1, no tienen error de muestreo.
+                                      </p>
+                                      <label
+                                        className="form-label"
+                                        htmlFor={`insufficient-${row.column.name}`}
+                                      >
+                                        Códigos de muestra insuficiente (opcional)
+                                      </label>
+                                      <input
+                                        id={`insufficient-${row.column.name}`}
+                                        type="text"
+                                        value={row.insufficientCodes}
+                                        onChange={(e) => setInsufficientCodes(index, e.target.value)}
+                                        name={`insufficient-${row.column.name}`}
+                                        placeholder="ej. 3"
+                                        disabled={!canEdit}
+                                        aria-describedby={`insufficient-${row.column.name}-hint`}
+                                      />
+                                      <p
+                                        id={`insufficient-${row.column.name}-hint`}
+                                        className="form-help c-harmonizer-mapping__type-hint"
+                                      >
+                                        Lugares que la fuente declara sin muestra suficiente. Sus
+                                        cifras dicen «sin información» si nadie respondió la pregunta.
                                       </p>
                                     </>
                                   ) : null}

@@ -424,6 +424,13 @@
   white-space: nowrap;
 }
 
+.c-analysis-template__interval {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-secondary, var(--color-secondary-7));
+}
+
 .c-analysis-template__table tr.is-total td {
   font-weight: 600;
 }

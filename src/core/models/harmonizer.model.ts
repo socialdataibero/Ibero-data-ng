@@ -89,7 +89,8 @@ export const ANALYSIS_UNIT_LABEL: Record<AnalysisUnit, string> = {
 
 /**
  * Rol de una columna en el diseño muestral. `certainty` es la columna que dice qué estratos se
- * enumeraron completos (sus códigos van en `certaintyCodes`).
+ * enumeraron completos (sus códigos van en `certaintyCodes`) y cuáles
+ * lugares no tienen muestra suficiente (`insufficientCodes`).
  */
 export type SourceRole = 'weight' | 'stratum' | 'psu' | 'certainty';
 
@@ -347,6 +348,8 @@ export interface MappingColumn {
   role: SourceRole | null;
   /** Con rol `certainty`: los códigos (como en el archivo) que marcan un estrato enumerado completo. */
   certaintyCodes: string[];
+  /** Con rol `certainty`: los códigos de los lugares sin muestra suficiente. */
+  insufficientCodes: string[];
   /** Tipo que sugieren los valores de esta edición. */
   inferredType: ValueType;
   values: ColumnValues;
@@ -375,6 +378,7 @@ export interface SavedMapping {
     missingCodes: string[];
     role: SourceRole | null;
     certaintyCodes: string[];
+    insufficientCodes: string[];
   }[];
 }
 
@@ -498,6 +502,8 @@ export interface MappingChoice {
   role?: SourceRole | null;
   /** Solo con `role: 'certainty'` (y entonces obligatorio). */
   certaintyCodes?: string[];
+  /** Solo con `role: 'certainty'`; opcional. */
+  insufficientCodes?: string[];
 }
 
 /**

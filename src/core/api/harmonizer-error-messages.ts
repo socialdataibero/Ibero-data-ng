@@ -304,6 +304,8 @@ const MESSAGES: Record<string, (b: ApiErrorBody) => string> = {
     `La columna «${param(b, 'column')}» está marcada como ${ROLE_TEXT[param(b, 'role')] ?? param(b, 'role')}, pero no está mapeada a una variable. Mapéala o quítale el rol.`,
   certainty_codes_required: (b) =>
     `La columna «${param(b, 'column')}» está marcada como enumeración completa: escribe los códigos que indican un estrato enumerado completo (por ejemplo, 1).`,
+  certainty_codes_repeated: (b) =>
+    `En la columna «${param(b, 'column')}», el mismo código no puede indicar enumeración completa y muestra insuficiente: ${quoteList(b.params?.codes)}.`,
   source_role_not_allowed: (b) =>
     `Solo las fuentes muestrales llevan factor de expansión, estrato, UPM o enumeración completa. Quita el rol de la columna «${param(b, 'column')}» o cambia el diseño de la edición a muestral.`,
   variable_analysis_invalid: variableAnalysisInvalid,

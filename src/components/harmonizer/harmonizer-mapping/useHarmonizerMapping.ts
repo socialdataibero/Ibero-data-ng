@@ -46,6 +46,8 @@ export interface ColumnRow {
   role: SourceRole | '';
   /** Con rol de enumeración completa: sus códigos separados por comas, tal como los escribe el usuario. */
   certaintyCodes: string;
+  /** Con el mismo rol: los códigos de los lugares sin muestra suficiente, igual de escritos. */
+  insufficientCodes: string;
 }
 
 /** `confirmed`: el guardado de la canónica; `suggested`: el inferido, sin confirmar; `changed`: lo cambió el usuario. */
@@ -117,7 +119,8 @@ function isRowDirty(row: ColumnRow, canonicals: CanonicalVariable[]): boolean {
   if (row.role !== (column.role ?? '')) return true;
   if (
     row.role === 'certainty' &&
-    parseMissingCodes(row.certaintyCodes).join('\n') !== column.certaintyCodes.join('\n')
+    (parseMissingCodes(row.certaintyCodes).join('\n') !== column.certaintyCodes.join('\n') ||
+      parseMissingCodes(row.insufficientCodes).join('\n') !== column.insufficientCodes.join('\n'))
   )
     return true;
   if (row.choice === '') return false;
@@ -145,6 +148,7 @@ function initialRow(column: MappingColumn, canonicals: CanonicalVariable[]): Col
     dataType: defaultType(choice, column, canonicals),
     role: column.role ?? '',
     certaintyCodes: column.certaintyCodes.join(', '),
+    insufficientCodes: column.insufficientCodes.join(', '),
   };
 }
 
@@ -392,6 +396,10 @@ export function useHarmonizerMapping() {
 
   const setCertaintyCodes = useCallback((index: number, certaintyCodes: string) => {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, certaintyCodes } : row)));
+  }, []);
+
+  const setInsufficientCodes = useCallback((index: number, insufficientCodes: string) => {
+    setRows((prev) => prev.map((row, i) => (i === index ? { ...row, insufficientCodes } : row)));
   }, []);
 
   // Diseño y unidad de la fuente: se cambian aparte del mapeo, con su propio botón.
@@ -661,6 +669,8 @@ export function useHarmonizerMapping() {
               role: isSample ? (source.role ?? '') : '',
               certaintyCodes:
                 isSample && source.role === 'certainty' ? source.certaintyCodes.join(', ') : '',
+              insufficientCodes:
+                isSample && source.role === 'certainty' ? source.insufficientCodes.join(', ') : '',
             };
           }
           const target = rowTarget(row, canonicalVariables);
@@ -1003,6 +1013,10 @@ export function useHarmonizerMapping() {
             isSample && row.role === 'certainty'
               ? parseMissingCodes(row.certaintyCodes)
               : undefined,
+          insufficientCodes:
+            isSample && row.role === 'certainty'
+              ? parseMissingCodes(row.insufficientCodes)
+              : undefined,
         }));
 
       void (async () => {
@@ -1067,6 +1081,7 @@ export function useHarmonizerMapping() {
     setDataType,
     setRole,
     setCertaintyCodes,
+    setInsufficientCodes,
     isSample,
     sourceDesign,
     setSourceDesign,

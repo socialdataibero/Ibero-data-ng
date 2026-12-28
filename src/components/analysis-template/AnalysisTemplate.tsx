@@ -476,17 +476,17 @@ export function AnalysisTemplate() {
                       <option value="value">De mayor a menor</option>
                     </select>
                   </div>
-                  {result.source.design === 'sample' ? (
-                    <Choice type="checkbox" checked={page.showInterval} onChange={page.setShowInterval}>
-                      Intervalo de confianza
-                    </Choice>
-                  ) : null}
                   {result.dimensions.group ? (
                     <Choice type="checkbox" checked={page.showReference} onChange={page.setShowReference}>
                       Referencia del total
                     </Choice>
                   ) : null}
                 </>
+              ) : null}
+              {result.source.design === 'sample' ? (
+                <Choice type="checkbox" checked={page.showInterval} onChange={page.setShowInterval}>
+                  Intervalo de confianza
+                </Choice>
               ) : null}
             </div>
 
@@ -533,10 +533,13 @@ export function AnalysisTemplate() {
               result={breakdowns.view.result}
               base={result.bases ? base : 'own'}
               comparedBreakdown={breakdowns.view.compared}
+              showInterval={page.showInterval}
             />
             <p className="c-analysis-template__help">
-              Vista previa: este análisis no se guarda hasta que lo publiques. Los umbrales de precisión (15% y 30% de coeficiente de
-              variación) y el aviso de cifras con uno o dos registros son provisionales.
+              Vista previa: este análisis no se guarda hasta que lo publiques.
+              {result.source.design === 'sample'
+                ? ' La precisión es alta si el coeficiente de variación es menor que 15%, moderada si es menor que 30% y baja en los demás casos o con menos de 30 registros.'
+                : ''}
             </p>
             {canEdit && page.request ? (
               <TemplatePublish

@@ -186,6 +186,9 @@ export function SourceMetadataSummary({
                         </Fragment>
                       ))}{' '}
                       o todos los factores en 1: sin error de muestreo
+                      {metadata.editions[0].certainty.insufficientCodes
+                        ? `; muestra insuficiente: ${metadata.editions[0].certainty.insufficientCodes.join(', ')}`
+                        : ''}
                     </span>
                   ) : null}
                 </dd>
@@ -217,6 +220,9 @@ export function SourceMetadataSummary({
                     <>
                       {' '}
                       · enumeración completa <code>{e.certainty.column}</code> = {e.certainty.codes.join(', ')}
+                      {e.certainty.insufficientCodes
+                        ? ` (muestra insuficiente = ${e.certainty.insufficientCodes.join(', ')})`
+                        : ''}
                     </>
                   ) : null}
                 </Fragment>

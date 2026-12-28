@@ -3,6 +3,7 @@ import * as Plot from '@observablehq/plot';
 import type {
   Base,
   ChartType,
+  Precision,
   ResultRow,
   TemplateResult,
 } from '../../../core/models/analysis-template.model';
@@ -10,17 +11,16 @@ import {
   formatCount,
   formatValue,
   groupLabel,
-  interval,
+  emptyText,
   isMissingLabel,
   percentDigits,
-  precisionOf,
+  precisionText,
   rowCases,
-  rowSe,
+  rowFigure,
   rowValue,
   seriesLabel,
   shortSeries,
   valueDomain,
-  type Precision,
   type SingleBase,
 } from '../../../core/utils/template-result';
 import { PlotFigure } from './PlotFigure';
@@ -47,6 +47,7 @@ const BASE_COLOR: Record<SingleBase, string> = { own: '#2f6db3', total: '#c46a1b
 const BAR_COLOR = '#2f6db3';
 const GRAY = '#9a9a9a';
 const PALETTE = ['#2f6db3', '#c46a1b', '#3d8f4f', '#8a5cb8', '#b8434b', '#2a8c8c', '#a07b1f'];
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const axisLabel = (label: string) => label.length > 30 ? `${label.slice(0, 29)}…` : label;
 
 interface Point {
@@ -57,6 +58,7 @@ interface Point {
   lo: number | null;
   hi: number | null;
   precision: Precision | null;
+  empty: string;
   title: string;
   row: ResultRow;
 }
@@ -79,19 +81,20 @@ function useContainerWidth() {
 function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[], digits: number): Point[] {
   return rows.flatMap((row) =>
     bases.map((base) => {
-      const value = rowValue(row, base);
-      const se = rowSe(row, base);
-      const range = interval(value, se, result.value.kind);
-      const precision = precisionOf(value, se, result);
+      const figure = rowFigure(row, base);
+      const { value, lo, hi, precision, motivo } = figure;
+      // An interval of zero width (an error of 0) is not drawn: it would read as certainty.
+      const hasInterval = lo !== null && hi !== null && lo < hi;
       const den = base === 'total' ? row.den_total : row.den;
       const lines = [
         `${groupLabel(row, result)}${seriesLabel(row, result) ? ` · ${shortSeries(seriesLabel(row, result))}` : ''}`,
         bases.length > 1 ? BASE_LABEL[base] : null,
-        formatValue(value, result, digits),
+        value === null ? emptyText(figure) : formatValue(value, result, digits),
         result.value.kind === 'proportion'
-          ? `${formatCount(row.num)} de ${formatCount(den ?? 0)} ${result.source.unitPlural}`
-          : `${formatCount(den ?? 0)} ${result.source.unitPlural} con dato`,
-        precision ? `Precisión: ${precision}` : null,
+          ? `${formatCount(row.num)} de ${formatCount(den)} ${result.source.unitPlural}`
+          : `${formatCount(den)} ${result.source.unitPlural} con dato`,
+        precision ? upperFirst(precisionText(precision)) : null,
+        motivo ? `(${motivo})` : null,
         `${result.source.design === 'sample' ? 'Registros en la muestra' : 'Registros'}: ${formatCount(rowCases(row, base))}`,
       ];
       return {
@@ -99,8 +102,9 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
         series: seriesLabel(row, result),
         base: BASE_LABEL[base],
         value,
-        lo: range?.[0] ?? null,
-        hi: range?.[1] ?? null,
+        lo: hasInterval ? lo : null,
+        hi: hasInterval ? hi : null,
+        empty: emptyText(figure),
         precision,
         title: lines.filter(Boolean).join('\n'),
         row,
@@ -252,7 +256,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
             x: 0,
             y: yKey,
             fy,
-            text: () => 'Sin población en el universo',
+            text: 'empty',
             textAnchor: 'start',
             dx: 4,
             fill: 'currentColor',
@@ -319,8 +323,8 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       options.chart !== 'numero_destacado' &&
       result.rows.length > 0 ? (
         <p className="c-result-chart__legend-note">
-          Las marcas más claras tienen precisión baja (coeficiente de variación mayor a 30%).
-          {options.showInterval ? ' Las líneas negras son el intervalo de confianza al 95%.' : ''}
+          Las marcas más claras tienen precisión baja (coeficiente de variación de 30% o más, o menos de 30 registros).
+          {options.showInterval ? ' Las líneas negras son el intervalo de confianza al 90%, el nivel que usa la estadística oficial para cifras de muestra.' : ''}
         </p>
       ) : null}
     </div>

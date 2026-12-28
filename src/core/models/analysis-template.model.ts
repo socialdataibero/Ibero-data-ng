@@ -90,6 +90,17 @@ export interface TemplateRequest {
   edition?: string | null;
 }
 
+export type Precision =
+  | 'alta'
+  | 'moderada'
+  | 'baja'
+  // Not a precision, and never shown as 0:
+  | 'no definida'
+  | 'sin dato'
+  | 'sin información'
+  | 'sin error de muestreo'
+  | 'diseño no declarado';
+
 /** One row of the result table (column names of the proposal, section 3.6). */
 export interface ResultRow {
   fuente: string;
@@ -104,8 +115,9 @@ export interface ResultRow {
   corte_codigo: string | null;
   corte: string | null;
   desagregaciones: Record<string, string | null>;
-  num: number;
-  den: number;
+  /** `num` and the denominators are `null` only in a figure «sin información». */
+  num: number | null;
+  den: number | null;
   den_total: number | null;
   ee: number | null;
   ee_total: number | null;
@@ -115,6 +127,27 @@ export interface ResultRow {
   casos: number;
   casos_total: number | null;
   casos_num: number | null;
+  /** The figure: a share from 0 to 1 or a mean. `null`: see `precision` and `motivo`. */
+  proporcion: number | null;
+  promedio: number | null;
+  /** Coefficient of variation, 90% interval, precision and its reason, computed by the server. */
+  cv: number | null;
+  li: number | null;
+  ls: number | null;
+  precision: Precision;
+  motivo: string;
+  proporcion_total: number | null;
+  cv_total: number | null;
+  li_total: number | null;
+  ls_total: number | null;
+  precision_total: Precision | null;
+  motivo_total: string | null;
+  /** The same of the count `num`; `null` in a mean. */
+  cv_num: number | null;
+  li_num: number | null;
+  ls_num: number | null;
+  precision_num: Precision | null;
+  motivo_num: string | null;
   es_total: boolean;
 }
 

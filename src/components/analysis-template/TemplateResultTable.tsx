@@ -5,15 +5,18 @@ import type {
 } from '../../core/models/analysis-template.model';
 import { breakdownLabel } from '../../core/utils/template-breakdowns';
 import {
+  countFigure,
+  emptyText,
   formatCount,
   formatValue,
   groupLabel,
+  intervalText,
   percentDigits,
-  precisionOf,
+  rowFigure,
   rowCases,
-  rowSe,
   rowValue,
   seriesLabel,
+  type Figure,
   type SingleBase,
 } from '../../core/utils/template-result';
 
@@ -21,6 +24,25 @@ const BASE_HEADING: Record<SingleBase, string> = {
   own: 'universo propio',
   total: 'población total',
 };
+
+function FigureCell({
+  figure,
+  format,
+  showInterval,
+}: {
+  figure: Figure;
+  format: (value: number) => string;
+  showInterval: boolean;
+}) {
+  if (figure.value === null) return emptyText(figure);
+  const range = showInterval ? intervalText(figure, format) : null;
+  return (
+    <>
+      {format(figure.value)}
+      {range ? <small className="c-analysis-template__interval">{range}</small> : null}
+    </>
+  );
+}
 
 /**
  * The result as a table (section 6.10): every row with its numerator, denominator, value,
@@ -30,10 +52,13 @@ export function TemplateResultTable({
   result,
   base,
   comparedBreakdown,
+  showInterval = false,
 }: {
   result: TemplateResult;
   base: Base;
   comparedBreakdown?: BreakdownDimension;
+  /** Writes the 90% interval under each figure and each count. */
+  showInterval?: boolean;
 }) {
   const proportion = result.value.kind === 'proportion';
   const bases: SingleBase[] = !proportion ? ['own'] : base === 'both' ? ['own', 'total'] : [base];
@@ -96,17 +121,25 @@ export function TemplateResultTable({
               <td>{group ? groupLabel(row, result) : row.nombre}</td>
               {bases.map((b) => (
                 <td className="is-number" key={`v-${b}`}>
-                  {formatValue(rowValue(row, b), result, digits)}
+                  <FigureCell
+                    figure={rowFigure(row, b)}
+                    format={(v) => formatValue(v, result, digits)}
+                    showInterval={showInterval}
+                  />
                 </td>
               ))}
-              <td className="is-number">{formatCount(row.num)}</td>
+              <td className="is-number">
+                <FigureCell figure={countFigure(row)} format={formatCount} showInterval={showInterval} />
+              </td>
               {bases.map((b) => (
                 <td className="is-number" key={`d-${b}`}>
-                  {formatCount((b === 'total' ? row.den_total : row.den) ?? 0)}
+                  {formatCount(b === 'total' ? row.den_total : row.den)}
                 </td>
               ))}
               {bases.map((b) => (
-                <td key={`p-${b}`}>{precisionOf(rowValue(row, b), rowSe(row, b), result) ?? '—'}</td>
+                <td key={`p-${b}`} title={rowFigure(row, b).motivo || undefined}>
+                  {rowFigure(row, b).precision ?? '—'}
+                </td>
               ))}
               {bases.map((b) => (
                 <td className="is-number" key={`c-${b}`}>

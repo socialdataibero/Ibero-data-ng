@@ -43,7 +43,12 @@ export interface SourceMetadataEdition {
    * Strata enumerated completely: the column and its codes as in the file. They add nothing to
    * the variance. `null`: none declared (or a copy made before 2026-11-23, without it).
    */
-  certainty?: { column: string; codes: string[] } | null;
+  certainty?: {
+    column: string;
+    codes: string[];
+    /** Codes of the places the source declares without enough sample. */
+    insufficientCodes?: string[];
+  } | null;
 }
 
 export interface SourceOrigin {
