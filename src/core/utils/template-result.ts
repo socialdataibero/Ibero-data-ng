@@ -15,19 +15,21 @@ export interface Figure {
   value: number | null;
   lo: number | null;
   hi: number | null;
+  /** Coefficient of variation, a fraction. */
+  cv: number | null;
   precision: Precision | null;
   motivo: string | null;
 }
 
 export function rowFigure(row: ResultRow, base: SingleBase): Figure {
   return base === 'total'
-    ? { value: row.proporcion_total, lo: row.li_total, hi: row.ls_total, precision: row.precision_total, motivo: row.motivo_total }
-    : { value: row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, precision: row.precision, motivo: row.motivo };
+    ? { value: row.proporcion_total, lo: row.li_total, hi: row.ls_total, cv: row.cv_total, precision: row.precision_total, motivo: row.motivo_total }
+    : { value: row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, cv: row.cv, precision: row.precision, motivo: row.motivo };
 }
 
 /** The count `num` of a row, with its own interval and precision. */
 export function countFigure(row: ResultRow): Figure {
-  return { value: row.num, lo: row.li_num, hi: row.ls_num, precision: row.precision_num, motivo: row.motivo_num };
+  return { value: row.num, lo: row.li_num, hi: row.ls_num, cv: row.cv_num, precision: row.precision_num, motivo: row.motivo_num };
 }
 
 export function rowValue(row: ResultRow, base: SingleBase): number | null {
@@ -42,6 +44,41 @@ export function precisionText(precision: Precision): string {
 /** What to write where there is no figure: never 0. */
 export function emptyText(figure: Figure): string {
   return figure.precision === 'sin información' ? 'Sin información' : 'Sin dato';
+}
+
+export type PrecisionSymbol = 'full' | 'half' | 'hollow' | 'dash';
+
+/** One symbol per level; the dash is for figures without a level (a census, a share of 0%…). */
+export function precisionSymbol(precision: Precision): PrecisionSymbol {
+  return precision === 'alta' ? 'full' : precision === 'moderada' ? 'half' : precision === 'baja' ? 'hollow' : 'dash';
+}
+
+/** What is said about the precision of a figure on demand: level, coefficient, records and reason. */
+export function precisionDetail(figure: Figure, cases: number | null): string[] {
+  if (!figure.precision) return [];
+  const text = precisionText(figure.precision);
+  return [
+    text.charAt(0).toUpperCase() + text.slice(1),
+    ...(figure.cv === null
+      ? []
+      : [`Coeficiente de variación: ${(figure.cv * 100).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`]),
+    ...(cases === null ? [] : [`Registros: ${formatCount(cases)}`]),
+    ...(figure.motivo ? [`Motivo: ${figure.motivo}`] : []),
+  ];
+}
+
+/** «2 de 4 cifras con precisión baja», plus the counts when some are low; `null` when none is. */
+export function lowPrecisionSummary(rows: ResultRow[], base: Base): string | null {
+  const bases: SingleBase[] = base === 'both' ? ['own', 'total'] : [base];
+  const tally = (figures: Figure[]) => {
+    const shown = figures.filter((f) => f.value !== null && f.precision !== null);
+    return { low: shown.filter((f) => f.precision === 'baja').length, all: shown.length };
+  };
+  const main = tally(rows.flatMap((row) => bases.map((b) => rowFigure(row, b))));
+  const counts = tally(rows.map(countFigure));
+  if (main.low === 0 && counts.low === 0) return null;
+  const n = (t: { low: number; all: number }) => `${formatCount(t.low)} de ${formatCount(t.all)}`;
+  return `${n(main)} cifras con precisión baja${counts.low > 0 ? `, y ${n(counts)} conteos` : ''}`;
 }
 
 /** The records of the source behind the denominator of a row. */

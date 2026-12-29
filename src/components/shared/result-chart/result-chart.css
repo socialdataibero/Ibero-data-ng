@@ -56,6 +56,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* «Sin dato» and «sin información» are not figures: gray and smaller. */
+.c-result-chart__number-value.is-empty {
+  font-size: 1.5rem;
+  color: var(--text-secondary, var(--color-secondary-7));
+}
+
 .c-result-chart__number-label {
   font-size: 1rem;
   font-weight: 600;

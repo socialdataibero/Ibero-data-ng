@@ -1,0 +1,26 @@
+.c-precision-mark {
+  display: inline-flex;
+  margin-top: 0.2em; /* Centered on the line of text next to it. */
+  border-radius: 50%;
+  cursor: help;
+}
+
+.c-precision-mark:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.c-precision-mark__shape {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.c-precision-mark__shape .is-filled {
+  fill: currentColor;
+}
+
+.c-precision-mark__line {
+  display: block;
+}

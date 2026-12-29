@@ -8,7 +8,7 @@ import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/models/analysis-template.model';
 import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
-import { resultCsvRows } from '../../core/utils/template-result';
+import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
 import { Choice } from './TemplateChoice';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
 import { TemplateBreakdownControls, TemplateBreakdownCharts } from './TemplateBreakdownResults';
@@ -86,11 +86,16 @@ export function AnalysisTemplate() {
   );
   const missingDisabled = template?.id === 'proportion' && base === 'total';
   // With both bases a warning true of each one would show twice: once is enough.
+  // Low precision has its own line, about the figures in view (`lowPrecisionSummary`).
   const visibleWarnings = (result?.warnings ?? []).filter(
     (w, i, all) =>
+      w.code !== 'low_precision' &&
       (!w.base || base === 'both' || w.base === base) &&
       all.findIndex((o) => o.message === w.message && (!o.base || base === 'both' || o.base === base)) === i,
   );
+  const lowPrecision = breakdowns.view
+    ? lowPrecisionSummary(breakdowns.view.result.rows, result?.bases ? base : 'own')
+    : null;
   const baseInfo = result?.bases?.find((b) => b.id === base) ?? null;
   const missingAvailable =
     template?.missing &&
@@ -500,6 +505,8 @@ export function AnalysisTemplate() {
               </ul>
             ) : null}
 
+            {lowPrecision ? <p className="c-analysis-template__low-precision">{lowPrecision}</p> : null}
+
             {chart !== 'tabla' ? (
               <TemplateBreakdownCharts
                 view={breakdowns.view}
@@ -537,9 +544,6 @@ export function AnalysisTemplate() {
             />
             <p className="c-analysis-template__help">
               Vista previa: este análisis no se guarda hasta que lo publiques.
-              {result.source.design === 'sample'
-                ? ' La precisión es alta si el coeficiente de variación es menor que 15%, moderada si es menor que 30% y baja en los demás casos o con menos de 30 registros.'
-                : ''}
             </p>
             {canEdit && page.request ? (
               <TemplatePublish

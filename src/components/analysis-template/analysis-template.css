@@ -431,6 +431,34 @@
   color: var(--text-secondary, var(--color-secondary-7));
 }
 
+.c-analysis-template__empty {
+  font-weight: 400;
+  color: var(--text-secondary, var(--color-secondary-7));
+}
+
+.c-analysis-template__precision-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--text-secondary, var(--color-secondary-7));
+}
+
+.c-analysis-template__precision-legend li {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.c-analysis-template__low-precision {
+  margin: 0;
+  font-weight: 600;
+}
+
 .c-analysis-template__table tr.is-total td {
   font-weight: 600;
 }

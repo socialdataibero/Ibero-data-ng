@@ -14,7 +14,7 @@ import {
   emptyText,
   isMissingLabel,
   percentDigits,
-  precisionText,
+  precisionDetail,
   rowCases,
   rowFigure,
   rowValue,
@@ -46,8 +46,9 @@ const BASE_LABEL: Record<SingleBase, string> = { own: 'Universo propio', total: 
 const BASE_COLOR: Record<SingleBase, string> = { own: '#2f6db3', total: '#c46a1b' };
 const BAR_COLOR = '#2f6db3';
 const GRAY = '#9a9a9a';
+/** Only the figures of low precision carry a mark in a chart. */
+const LOW_MARK = '*';
 const PALETTE = ['#2f6db3', '#c46a1b', '#3d8f4f', '#8a5cb8', '#b8434b', '#2a8c8c', '#a07b1f'];
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const axisLabel = (label: string) => label.length > 30 ? `${label.slice(0, 29)}…` : label;
 
 interface Point {
@@ -82,7 +83,7 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
   return rows.flatMap((row) =>
     bases.map((base) => {
       const figure = rowFigure(row, base);
-      const { value, lo, hi, precision, motivo } = figure;
+      const { value, lo, hi, precision } = figure;
       // An interval of zero width (an error of 0) is not drawn: it would read as certainty.
       const hasInterval = lo !== null && hi !== null && lo < hi;
       const den = base === 'total' ? row.den_total : row.den;
@@ -93,9 +94,7 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
         result.value.kind === 'proportion'
           ? `${formatCount(row.num)} de ${formatCount(den)} ${result.source.unitPlural}`
           : `${formatCount(den)} ${result.source.unitPlural} con dato`,
-        precision ? upperFirst(precisionText(precision)) : null,
-        motivo ? `(${motivo})` : null,
-        `${result.source.design === 'sample' ? 'Registros en la muestra' : 'Registros'}: ${formatCount(rowCases(row, base))}`,
+        ...precisionDetail(figure, rowCases(row, base)),
       ];
       return {
         group: groupLabel(row, result),
@@ -163,6 +162,29 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
                   tip: true,
                 }),
               ),
+              // The mark goes inside its segment, with a halo to be read over any color.
+              Plot.text(
+                points,
+                Plot.stackX({
+                  x: 'value',
+                  y: 'group',
+                  z: 'series',
+                  order: series,
+                  text: (p: Point) => (p.precision === 'baja' ? LOW_MARK : ''),
+                  fill: '#fff',
+                  stroke: '#1a1a1a',
+                  strokeWidth: 3,
+                  fontSize: 16,
+                  dy: 3,
+                }),
+              ),
+              Plot.text(
+                groups.flatMap((g) => {
+                  const own = points.filter((p) => p.group === g);
+                  return own.every((p) => p.value === null) ? own.slice(0, 1) : [];
+                }),
+                { x: 0, y: 'group', text: 'empty', textAnchor: 'start', dx: 4, fill: 'currentColor', fillOpacity: 0.7 },
+              ),
               Plot.ruleX([0]),
             ],
           } as Plot.PlotOptions,
@@ -195,7 +217,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       const fill = both
         ? 'base'
         : (p: Point) => (isMissingLabel(p.group) || isMissingLabel(p.series) ? GRAY : BAR_COLOR);
-      const opacity = (p: Point) => (p.precision === 'baja' ? 0.45 : 1);
+      const low = points.filter((p) => p.precision === 'baja' && p.value !== null);
       const withInterval = points.filter((p) => p.lo !== null);
       const empty = points.filter((p) => p.value === null);
       const reference = total ? rowValue(total, bases[0]) : null;
@@ -210,14 +232,12 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
             x1: 0,
             x2: 'value',
             stroke: fill,
-            strokeOpacity: opacity,
           }),
           Plot.dot(points, {
             x: 'value',
             y: yKey,
             fy,
             fill,
-            fillOpacity: opacity,
             r: 5,
             title: 'title',
             tip: true,
@@ -230,7 +250,6 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
             y: yKey,
             fy,
             fill,
-            fillOpacity: opacity,
             title: 'title',
             tip: true,
           }),
@@ -248,6 +267,21 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
           }),
           Plot.tickX(withInterval, { x: 'lo', y: yKey, fy, stroke: 'currentColor', inset: 6 }),
           Plot.tickX(withInterval, { x: 'hi', y: yKey, fy, stroke: 'currentColor', inset: 6 }),
+        );
+      }
+      if (low.length > 0) {
+        marks.push(
+          Plot.text(low, {
+            x: (p: Point) => (options.showInterval && p.hi !== null ? p.hi : Math.max(p.value!, 0)),
+            y: yKey,
+            fy,
+            text: () => LOW_MARK,
+            textAnchor: 'start',
+            dx: lollipop && !options.showInterval ? 9 : 5,
+            dy: 3,
+            fontSize: 16,
+            fill: 'currentColor',
+          }),
         );
       }
       if (empty.length > 0) {
@@ -308,6 +342,13 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
     });
   }, [result, options, width, grouped, proportion, bases.join()]);
 
+  // Without a group the bars are the totals; with one, the totals are only in the stacked chart.
+  const hasLow = result.rows.some(
+    (r) =>
+      (options.chart === 'barras_apiladas_100' || r.es_total !== grouped) &&
+      bases.some((b) => rowFigure(r, b).precision === 'baja'),
+  );
+
   return (
     <div className="c-result-chart" ref={ref}>
       {result.rows.length === 0 ? <p role="status">No hay población con dato para esta selección.</p> : null}
@@ -318,13 +359,18 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
           <PlotFigure options={panel.options} labels={panel.labels} />
         </figure>
       ))}
-      {result.source.design === 'sample' &&
-      options.chart !== 'barras_apiladas_100' &&
-      options.chart !== 'numero_destacado' &&
-      result.rows.length > 0 ? (
+      {options.chart !== 'numero_destacado' && (hasLow || options.showInterval) ? (
         <p className="c-result-chart__legend-note">
-          Las marcas más claras tienen precisión baja (coeficiente de variación de 30% o más, o menos de 30 registros).
-          {options.showInterval ? ' Las líneas negras son el intervalo de confianza al 90%, el nivel que usa la estadística oficial para cifras de muestra.' : ''}
+          {[
+            hasLow
+              ? `${LOW_MARK} Precisión baja: coeficiente de variación de 30% o más, o menos de 30 registros.`
+              : null,
+            options.showInterval && options.chart !== 'barras_apiladas_100' && result.source.design === 'sample'
+              ? 'Las líneas negras son el intervalo de confianza al 90%, el nivel que usa la estadística oficial para cifras de muestra.'
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
         </p>
       ) : null}
     </div>

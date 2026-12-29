@@ -1,6 +1,8 @@
+import type { KeyboardEvent } from 'react';
 import type {
   Base,
   BreakdownDimension,
+  Precision,
   TemplateResult,
 } from '../../core/models/analysis-template.model';
 import { breakdownLabel } from '../../core/utils/template-breakdowns';
@@ -12,6 +14,8 @@ import {
   groupLabel,
   intervalText,
   percentDigits,
+  precisionDetail,
+  precisionSymbol,
   rowFigure,
   rowCases,
   rowValue,
@@ -19,6 +23,7 @@ import {
   type Figure,
   type SingleBase,
 } from '../../core/utils/template-result';
+import { PrecisionMark, PrecisionShape } from '../shared/precision-mark/PrecisionMark';
 
 const BASE_HEADING: Record<SingleBase, string> = {
   own: 'universo propio',
@@ -34,13 +39,57 @@ function FigureCell({
   format: (value: number) => string;
   showInterval: boolean;
 }) {
-  if (figure.value === null) return emptyText(figure);
+  if (figure.value === null) return <span className="c-analysis-template__empty">{emptyText(figure)}</span>;
   const range = showInterval ? intervalText(figure, format) : null;
   return (
     <>
       {format(figure.value)}
+      {figure.precision === 'baja' ? (
+        <>
+          <span aria-hidden="true">*</span>
+          <span className="a11y-sr-only"> (precisión baja)</span>
+        </>
+      ) : null}
       {range ? <small className="c-analysis-template__interval">{range}</small> : null}
     </>
+  );
+}
+
+/** The marks of a table are one stop of the Tab key; the up and down arrows move between them. */
+function moveBetweenMarks(event: KeyboardEvent<HTMLTableSectionElement>) {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const marks = [...event.currentTarget.querySelectorAll<HTMLElement>('.c-precision-mark')];
+  const from = marks.indexOf(event.target as HTMLElement);
+  const next = marks[from + (event.key === 'ArrowDown' ? 1 : -1)];
+  if (from < 0 || !next) return;
+  event.preventDefault();
+  marks[from].tabIndex = -1;
+  next.tabIndex = 0;
+  next.focus();
+}
+
+const LEGEND: { of: Precision[]; text: string }[] = [
+  { of: ['alta'], text: 'Precisión alta: coeficiente de variación menor que 15%' },
+  { of: ['moderada'], text: 'Moderada: de 15% a menos de 30%' },
+  { of: ['baja'], text: '* Baja: 30% o más, o menos de 30 registros' },
+  { of: ['sin error de muestreo'], text: 'Sin error de muestreo' },
+  { of: ['no definida'], text: 'No definida: la cifra o su error es 0' },
+  { of: ['diseño no declarado'], text: 'Sin diseño muestral declarado' },
+];
+
+/** What each symbol of the table means, only for those it has. */
+function PrecisionLegend({ present }: { present: Set<Precision | null> }) {
+  const items = LEGEND.filter((item) => item.of.some((p) => present.has(p)));
+  if (items.length === 0) return null;
+  return (
+    <ul className="c-analysis-template__precision-legend" aria-label="Símbolos de precisión">
+      {items.map((item) => (
+        <li key={item.text}>
+          <PrecisionShape symbol={precisionSymbol(item.of[0])} />
+          {item.text}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -72,87 +121,107 @@ export function TemplateResultTable({
   const people = result.source.unitPlural;
   const distribution = result.template.id === 'distribution';
 
+  // A count can be of low precision when its percentage is not, and carries the same asterisk.
+  const present = new Set<Precision | null>(
+    result.rows.flatMap((r) => [
+      ...bases.map((b) => rowFigure(r, b).precision),
+      ...(r.precision_num === 'baja' ? (['baja'] as const) : []),
+    ]),
+  );
+
   return (
-    <div
-      className="c-analysis-template__table-wrap"
-      role="region"
-      aria-label="Tabla de resultados"
-      tabIndex={0}
-    >
-      <table className="c-analysis-template__table">
-        <caption className="c-analysis-template__help">{result.texts.title}</caption>
-        <thead>
-          <tr>
-            {comparedBreakdown ? <th scope="col">{comparedBreakdown.label}</th> : null}
-            {series ? <th scope="col">{series.label}</th> : null}
-            <th scope="col">{group ? group.label : 'Lugar'}</th>
-            {bases.map((b) => (
-              <th scope="col" className="is-number" key={`v-${b}`}>
-                {proportion
-                  ? `% ${bases.length > 1 || base === 'total' ? BASE_HEADING[b] : ''}`.trim()
-                  : result.value.label}
-              </th>
-            ))}
-            <th scope="col" className="is-number">
-              {distribution ? people.charAt(0).toUpperCase() + people.slice(1) : proportion ? `Cumplen (${people})` : `Suma (${result.value.unit ?? 'valor'} × factor)`}
-            </th>
-            {bases.map((b) => (
-              <th scope="col" className="is-number" key={`d-${b}`}>
-                {distribution ? 'Total del grupo' : proportion ? `Base: ${BASE_HEADING[b]}` : `Con dato (${people})`}
-              </th>
-            ))}
-            {bases.map((b) => (
-              <th scope="col" key={`p-${b}`}>
-                Precisión{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
-              </th>
-            ))}
-            {bases.map((b) => (
-              <th scope="col" className="is-number" key={`c-${b}`}>
-                Registros{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {result.rows.map((row, i) => (
-            <tr key={i} className={row.es_total ? 'is-total' : undefined}>
-              {comparedBreakdown ? <td>{breakdownLabel(row, comparedBreakdown)}</td> : null}
-              {series ? <td>{seriesLabel(row, result)}</td> : null}
-              <td>{group ? groupLabel(row, result) : row.nombre}</td>
+    <>
+      <PrecisionLegend present={present} />
+      <div
+        className="c-analysis-template__table-wrap"
+        role="region"
+        aria-label="Tabla de resultados"
+        tabIndex={0}
+      >
+        <table className="c-analysis-template__table">
+          <caption className="c-analysis-template__help">{result.texts.title}</caption>
+          <thead>
+            <tr>
+              {comparedBreakdown ? <th scope="col">{comparedBreakdown.label}</th> : null}
+              {series ? <th scope="col">{series.label}</th> : null}
+              <th scope="col">{group ? group.label : 'Lugar'}</th>
               {bases.map((b) => (
-                <td className="is-number" key={`v-${b}`}>
-                  <FigureCell
-                    figure={rowFigure(row, b)}
-                    format={(v) => formatValue(v, result, digits)}
-                    showInterval={showInterval}
-                  />
-                </td>
+                <th scope="col" className="is-number" key={`v-${b}`}>
+                  {proportion
+                    ? `% ${bases.length > 1 || base === 'total' ? BASE_HEADING[b] : ''}`.trim()
+                    : result.value.label}
+                </th>
               ))}
-              <td className="is-number">
-                <FigureCell figure={countFigure(row)} format={formatCount} showInterval={showInterval} />
-              </td>
+              <th scope="col" className="is-number">
+                {distribution ? people.charAt(0).toUpperCase() + people.slice(1) : proportion ? `Cumplen (${people})` : `Suma (${result.value.unit ?? 'valor'} × factor)`}
+              </th>
               {bases.map((b) => (
-                <td className="is-number" key={`d-${b}`}>
-                  {formatCount(b === 'total' ? row.den_total : row.den)}
-                </td>
+                <th scope="col" className="is-number" key={`d-${b}`}>
+                  {distribution ? 'Total del grupo' : proportion ? `Base: ${BASE_HEADING[b]}` : `Con dato (${people})`}
+                </th>
               ))}
               {bases.map((b) => (
-                <td key={`p-${b}`} title={rowFigure(row, b).motivo || undefined}>
-                  {rowFigure(row, b).precision ?? '—'}
-                </td>
+                <th scope="col" key={`p-${b}`}>
+                  Precisión{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
+                </th>
               ))}
               {bases.map((b) => (
-                <td className="is-number" key={`c-${b}`}>
-                  {formatCount(rowCases(row, b))}
-                </td>
+                <th scope="col" className="is-number" key={`c-${b}`}>
+                  Registros{bases.length > 1 ? `: ${BASE_HEADING[b]}` : ''}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {result.rows.length === 0 ? (
-        <p role="status">No hay población con dato para esta selección.</p>
-      ) : null}
-    </div>
+          </thead>
+          <tbody onKeyDown={moveBetweenMarks}>
+            {result.rows.map((row, i) => (
+              <tr key={i} className={row.es_total ? 'is-total' : undefined}>
+                {comparedBreakdown ? <td>{breakdownLabel(row, comparedBreakdown)}</td> : null}
+                {series ? <td>{seriesLabel(row, result)}</td> : null}
+                <td>{group ? groupLabel(row, result) : row.nombre}</td>
+                {bases.map((b) => (
+                  <td className="is-number" key={`v-${b}`}>
+                    <FigureCell
+                      figure={rowFigure(row, b)}
+                      format={(v) => formatValue(v, result, digits)}
+                      showInterval={showInterval}
+                    />
+                  </td>
+                ))}
+                <td className="is-number">
+                  <FigureCell figure={countFigure(row)} format={formatCount} showInterval={showInterval} />
+                </td>
+                {bases.map((b) => (
+                  <td className="is-number" key={`d-${b}`}>
+                    {formatCount(b === 'total' ? row.den_total : row.den)}
+                  </td>
+                ))}
+                {bases.map((b, j) => {
+                  const figure = rowFigure(row, b);
+                  return (
+                    <td key={`p-${b}`}>
+                      {figure.precision ? (
+                        <PrecisionMark
+                          precision={figure.precision}
+                          detail={precisionDetail(figure, rowCases(row, b))}
+                          tabIndex={i === 0 && j === 0 ? 0 : -1}
+                        />
+                      ) : null}
+                    </td>
+                  );
+                })}
+                {bases.map((b) => (
+                  <td className="is-number" key={`c-${b}`}>
+                    {formatCount(rowCases(row, b))}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {result.rows.length === 0 ? (
+          <p role="status">No hay población con dato para esta selección.</p>
+        ) : null}
+      </div>
+    </>
   );
 }

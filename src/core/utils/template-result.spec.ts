@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ResultRow, TemplateResult } from '../models/analysis-template.model';
-import { countFigure, emptyText, formatCount, intervalText, precisionText, resultCsvRows, rowCases, rowFigure } from './template-result';
+import { countFigure, emptyText, formatCount, intervalText, lowPrecisionSummary, precisionDetail, precisionSymbol, precisionText, resultCsvRows, rowCases, rowFigure } from './template-result';
 
 const row: ResultRow = {
   fuente: 'Censo', edicion: 2020, indicador: 'Habla lengua', criterio: null, nivel: 'nacional',
@@ -35,6 +35,31 @@ describe('figures as the server sends them', () => {
 
   it('a state is not called a precision', () => {
     expect([precisionText('baja'), precisionText('sin error de muestreo')]).toEqual(['precisión baja', 'sin error de muestreo']);
+  });
+});
+
+describe('precision at a glance', () => {
+  it('has one symbol per level and a dash for what is not a level', () => {
+    expect((['alta', 'moderada', 'baja'] as const).map(precisionSymbol)).toEqual(['full', 'half', 'hollow']);
+    for (const state of ['no definida', 'sin dato', 'sin información', 'sin error de muestreo', 'diseño no declarado'] as const)
+      expect(precisionSymbol(state)).toBe('dash');
+  });
+
+  it('gives the coefficient, the records and the reason on demand', () => {
+    expect(precisionDetail(rowFigure(row, 'own'), 56)).toEqual(['Precisión alta', 'Coeficiente de variación: 11.0%', 'Registros: 56']);
+    const low = { ...rowFigure(row, 'own'), cv: null, precision: 'baja' as const, motivo: 'menos de 30 registros en el denominador' };
+    expect(precisionDetail(low, 20)).toEqual(['Precisión baja', 'Registros: 20', 'Motivo: menos de 30 registros en el denominador']);
+    expect(precisionDetail({ ...low, precision: null }, 20)).toEqual([]);
+  });
+
+  it('says how many of the figures shown are low, and the counts only when some are', () => {
+    const low: ResultRow = { ...row, precision: 'baja' };
+    const none: ResultRow = { ...row, num: null, proporcion: null, precision: 'sin información', precision_num: 'sin información' };
+    expect(lowPrecisionSummary([row, row], 'own')).toBeNull();
+    expect(lowPrecisionSummary([low, low, row, row, none], 'own')).toBe('2 de 4 cifras con precisión baja');
+    expect(lowPrecisionSummary([low, low, row, row], 'total')).toBeNull();
+    expect(lowPrecisionSummary([low, row], 'both')).toBe('1 de 4 cifras con precisión baja');
+    expect(lowPrecisionSummary([row, { ...row, precision_num: 'baja' }], 'own')).toBe('0 de 2 cifras con precisión baja, y 1 de 2 conteos');
   });
 });
 
