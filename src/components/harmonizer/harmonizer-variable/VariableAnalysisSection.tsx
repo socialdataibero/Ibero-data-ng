@@ -11,6 +11,7 @@ import {
   type VariableRole,
 } from '../../../core/models/harmonizer.model';
 import { useVariableAnalysis } from './useVariableAnalysis';
+import { MinimumRuleField } from './MinimumRuleField';
 
 /** What each role is for, under the selector. */
 const ROLE_HELP: Record<VariableRole, string> = {
@@ -128,47 +129,41 @@ export function VariableAnalysisSection(props: Props) {
         ) : null}
 
         {form.role !== '' ? (
-          <div className="c-harmonizer-variable__field">
-            <label htmlFor="analysis-universe-variable">Sólo a partir de (opcional)</label>
-            <div className="c-harmonizer-variable__inline">
-              <select
-                id="analysis-universe-variable"
-                value={form.universeVariable}
-                disabled={disabled}
-                onChange={(e) => set('universeVariable', e.target.value)}
-              >
-                <option value="">— toda la población a la que se le preguntó —</option>
-                {form.universeVariable !== '' &&
-                !numericVariables.some((v) => v.name === form.universeVariable) ? (
-                  <option value={form.universeVariable}>{form.universeVariable}</option>
-                ) : null}
-                {numericVariables.map((v) => (
-                  <option key={v.name} value={v.name}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
-              {form.universeVariable !== '' ? (
-                <>
-                  <label htmlFor="analysis-universe-min">mayor o igual a</label>
-                  <input
-                    id="analysis-universe-min"
-                    type="number"
-                    value={form.universeMin}
-                    disabled={disabled}
-                    placeholder="15"
-                    onChange={(e) => set('universeMin', e.target.value)}
-                  />
-                </>
-              ) : null}
-            </div>
-            <p className="form-help">
-              Limita el universo con otra variable numérica de la encuesta, por ejemplo la
-              escolaridad sólo para EDAD de 15 y más. Quien no cumple, o no tiene ese dato (edad no
-              especificada), queda fuera de los cálculos y, al partir resultados, en «no aplica».
-              Sólo se ofrecen variables con tipo confirmado como número.
-            </p>
-          </div>
+          <>
+            <MinimumRuleField
+              id="analysis-universe"
+              label="Se pregunta a partir de (opcional)"
+              none="— a toda la población —"
+              variable={form.universeVariable}
+              min={form.universeMin}
+              placeholder="3"
+              options={numericVariables}
+              disabled={disabled}
+              onVariable={(v) => set('universeVariable', v)}
+              onMin={(v) => set('universeMin', v)}
+            >
+              La edad desde la que se hace la pregunta en el cuestionario, por ejemplo EDAD de 3 y
+              más. Quien no la cumple, o no tiene ese dato (edad no especificada), queda fuera de los
+              cálculos y, al partir resultados, en «no aplica». Sólo se ofrecen variables con tipo
+              confirmado como número.
+            </MinimumRuleField>
+            <MinimumRuleField
+              id="analysis-indicator"
+              label="La cifra cuenta a partir de (opcional)"
+              none="— igual que la pregunta —"
+              variable={form.indicatorVariable}
+              min={form.indicatorMin}
+              placeholder="15"
+              options={numericVariables}
+              disabled={disabled}
+              onVariable={(v) => set('indicatorVariable', v)}
+              onMin={(v) => set('indicatorMin', v)}
+            >
+              Sólo si la cifra se publica para menos población que la de la pregunta. Por ejemplo, la
+              escolaridad se pregunta desde los 3 años y se mide desde los 15. Si llenas las dos,
+              cuenta la más alta.
+            </MinimumRuleField>
+          </>
         ) : null}
 
         {form.role === 'dichotomous' ? (

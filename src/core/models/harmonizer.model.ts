@@ -253,7 +253,10 @@ export interface UniverseRule {
 export interface VariableAnalysis {
   role: VariableRole | null;
   universe: string | null;
+  /** Desde qué edad se hace la pregunta. */
   universeRule: UniverseRule | null;
+  /** Universo del indicador, si es más estrecho que el de la pregunta; se cumplen los dos. */
+  indicatorRule: UniverseRule | null;
   positiveValue: string | null;
   geoLevel: GeoLevel | null;
   unit: string | null;

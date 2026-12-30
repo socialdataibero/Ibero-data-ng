@@ -21,9 +21,12 @@ export interface CutRow {
 export interface AnalysisForm {
   role: VariableRole | '';
   universe: string;
-  /** «Sólo a partir de»: the numeric variable (`''` = no rule) and its minimum, as typed. */
+  /** «Se pregunta a partir de»: the numeric variable (`''` = no rule) and its minimum, as typed. */
   universeVariable: string;
   universeMin: string;
+  /** «La cifra cuenta a partir de»: the universe of the indicator, written the same way. */
+  indicatorVariable: string;
+  indicatorMin: string;
   positiveValue: string;
   geoLevel: GeoLevel | '';
   unit: string;
@@ -41,6 +44,8 @@ function toForm(a: VariableAnalysis): AnalysisForm {
     universe: a.universe ?? '',
     universeVariable: a.universeRule?.variable ?? '',
     universeMin: a.universeRule ? String(a.universeRule.min) : '',
+    indicatorVariable: a.indicatorRule?.variable ?? '',
+    indicatorMin: a.indicatorRule ? String(a.indicatorRule.min) : '',
     positiveValue: a.positiveValue ?? '',
     geoLevel: a.geoLevel ?? '',
     unit: a.unit ?? '',
@@ -59,6 +64,9 @@ function toForm(a: VariableAnalysis): AnalysisForm {
 const text = (v: string) => (v.trim() === '' ? null : v.trim());
 const isNumber = (v: string) => v.trim() !== '' && Number.isFinite(Number(v));
 
+const toRule = (variable: string, min: string) =>
+  variable !== '' ? { variable, min: Number(min) } : null;
+
 /** What is sent: only the fields of the chosen role, as the server expects (variable-role.ts). */
 function toPayload(f: AnalysisForm): VariableAnalysis {
   const role = f.role === '' ? null : f.role;
@@ -67,6 +75,7 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
       role: null,
       universe: null,
       universeRule: null,
+      indicatorRule: null,
       positiveValue: null,
       geoLevel: null,
       unit: null,
@@ -85,10 +94,8 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
   return {
     role,
     universe: text(f.universe),
-    universeRule:
-      f.universeVariable !== ''
-        ? { variable: f.universeVariable, min: Number(f.universeMin) }
-        : null,
+    universeRule: toRule(f.universeVariable, f.universeMin),
+    indicatorRule: toRule(f.indicatorVariable, f.indicatorMin),
     positiveValue: role === 'dichotomous' ? text(f.positiveValue) : null,
     geoLevel: role === 'geographic' && f.geoLevel !== '' ? f.geoLevel : null,
     unit: role === 'measure' ? text(f.unit) : null,
@@ -143,7 +150,7 @@ export function useVariableAnalysis({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // Numeric variables of the survey, for «Sólo a partir de» (the universe rule).
+  // Numeric variables of the survey, for the two rules of the universe.
   const [numericVariables, setNumericVariables] = useState<{ name: string; label: string }[]>([]);
   useEffect(() => {
     const controller = new AbortController();
@@ -210,7 +217,13 @@ export function useVariableAnalysis({
     }
     if (form.role !== '' && form.universeVariable !== '' && !isNumber(form.universeMin)) {
       setError(
-        `Escribe a partir de qué valor de ${form.universeVariable} se cuenta el universo (por ejemplo, 15).`,
+        `Escribe a partir de qué valor de ${form.universeVariable} se hace la pregunta (por ejemplo, 3).`,
+      );
+      return;
+    }
+    if (form.role !== '' && form.indicatorVariable !== '' && !isNumber(form.indicatorMin)) {
+      setError(
+        `Escribe a partir de qué valor de ${form.indicatorVariable} cuenta la cifra (por ejemplo, 15).`,
       );
       return;
     }

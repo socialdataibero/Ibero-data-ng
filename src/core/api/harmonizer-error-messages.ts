@@ -57,9 +57,12 @@ const ANALYSIS_FIELD_TEXT: Record<string, string> = {
   disaggregation: 'el uso para partir resultados',
   'disaggregation.cuts': 'los grupos',
   'disaggregation.maxLevel': 'el nivel más detallado',
-  universeRule: '«Sólo a partir de»',
-  'universeRule.variable': 'la variable de «Sólo a partir de»',
-  'universeRule.min': 'el valor mínimo de «Sólo a partir de»',
+  universeRule: '«Se pregunta a partir de»',
+  'universeRule.variable': 'la variable de «Se pregunta a partir de»',
+  'universeRule.min': 'el valor mínimo de «Se pregunta a partir de»',
+  indicatorRule: '«La cifra cuenta a partir de»',
+  'indicatorRule.variable': 'la variable de «La cifra cuenta a partir de»',
+  'indicatorRule.min': 'el valor mínimo de «La cifra cuenta a partir de»',
 };
 
 /** `variable_analysis_invalid`: which field and what is wrong with it (variable-role.ts). */
@@ -67,18 +70,20 @@ function variableAnalysisInvalid(b: ApiErrorBody): string {
   const field = param(b, 'field');
   const group = /^disaggregation\.cuts\[(\d+)\]$/.exec(field);
   const name = group ? `el grupo ${Number(group[1]) + 1}` : (ANALYSIS_FIELD_TEXT[field] ?? field);
-  if (field === 'universeRule.variable') {
+  const rule = /^(universeRule|indicatorRule)\.(variable|min)$/.exec(field);
+  if (rule?.[2] === 'variable') {
+    const ruleName = ANALYSIS_FIELD_TEXT[rule[1]];
     switch (param(b, 'problem')) {
       case 'self':
-        return 'El universo de una variable no puede depender de ella misma: elige otra en «Sólo a partir de».';
+        return `El universo de una variable no puede depender de ella misma: elige otra en ${ruleName}.`;
       case 'unknown':
-        return 'La variable de «Sólo a partir de» no es de esta encuesta.';
+        return `La variable de ${ruleName} no es de esta encuesta.`;
       case 'not_a_number':
-        return 'La variable de «Sólo a partir de» debe tener su tipo confirmado como número (Entero o Decimal) en el mapeo.';
+        return `La variable de ${ruleName} debe tener su tipo confirmado como número (Entero o Decimal) en el mapeo.`;
     }
   }
-  if (field === 'universeRule.min' && param(b, 'problem') === 'not_a_number') {
-    return 'El valor mínimo de «Sólo a partir de» debe ser un número.';
+  if (rule?.[2] === 'min' && param(b, 'problem') === 'not_a_number') {
+    return `El valor mínimo de ${ANALYSIS_FIELD_TEXT[rule[1]]} debe ser un número.`;
   }
   switch (param(b, 'problem')) {
     case 'required':

@@ -114,7 +114,7 @@
   margin: 0;
 }
 
-/* «Sólo a partir de»: the variable, "mayor o igual a" and the minimum on one line when they fit. */
+/* A minimum rule: the variable, "mayor o igual a" and the minimum on one line when they fit. */
 .c-harmonizer-variable__inline {
   display: flex;
   flex-wrap: wrap;

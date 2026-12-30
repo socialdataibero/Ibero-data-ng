@@ -73,8 +73,10 @@ export interface SourceMetadataColumn {
   role?: string;
   label?: string;
   universe?: string;
-  /** Narrower universe: the records whose `column` (a number of the file) is at least `min`. */
+  /** From what age the question is asked: `column` (a number of the file) is at least `min`. */
   universeRule?: { column: string; min: number };
+  /** The universe of the indicator, when it is narrower; both must hold. */
+  indicatorRule?: { column: string; min: number };
   categories?: SourceMetadataCategory[];
   positiveValue?: string;
   notApplicableLabel?: string;

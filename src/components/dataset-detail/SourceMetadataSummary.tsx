@@ -261,11 +261,17 @@ export function SourceMetadataSummary({
                     ) : null}
                   </td>
                   <td>
-                    {c.universe ?? (c.universeRule ? null : <span className="text-color-secondary">—</span>)}
+                    {c.universe ?? (c.universeRule || c.indicatorRule ? null : <span className="text-color-secondary">—</span>)}
                     {c.universeRule ? (
                       <span className="text-color-secondary">
                         {c.universe ? ' · ' : ''}
                         sólo <code>{c.universeRule.column}</code> ≥ {c.universeRule.min}
+                      </span>
+                    ) : null}
+                    {c.indicatorRule ? (
+                      <span className="text-color-secondary">
+                        {c.universe || c.universeRule ? ' · ' : ''}
+                        la cifra, <code>{c.indicatorRule.column}</code> ≥ {c.indicatorRule.min}
                       </span>
                     ) : null}
                   </td>
