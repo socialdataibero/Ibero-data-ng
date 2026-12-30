@@ -36,21 +36,26 @@ export const analysisTemplatesService = {
       signal,
     ),
 
+  /** Records with and without an answer of `columns`; each new one reads the whole file. */
   quality: (
     organizationId: string,
     datasetId: string,
     resourceId: string,
     edition: string | null,
+    columns: string[],
     signal: AbortSignal,
-  ) =>
-    http.get<{ columns: VariableQuality[] }>(
-      `${base(organizationId, datasetId)}/resources/${resourceId}/quality${edition ? `?edition=${encodeURIComponent(edition)}` : ''}`,
+  ) => {
+    const query = new URLSearchParams(columns.map((column) => ['column', column]));
+    if (edition) query.set('edition', edition);
+    return http.get<{ columns: VariableQuality[] }>(
+      `${base(organizationId, datasetId)}/resources/${resourceId}/quality?${query}`,
       signal,
-    ),
+    );
+  },
 
-  /** Runs a template over a resource without saving. */
-  preview: (organizationId: string, datasetId: string, request: TemplateRequest) =>
-    http.post<TemplateResult>(`${base(organizationId, datasetId)}/analyses/templates/preview`, request),
+  /** Runs a template over a resource without saving. Aborting it also stops it on the server. */
+  preview: (organizationId: string, datasetId: string, request: TemplateRequest, signal?: AbortSignal) =>
+    http.post<TemplateResult>(`${base(organizationId, datasetId)}/analyses/templates/preview`, request, signal),
 
   /** Runs the template again on the server and saves its result as an analysis of the dataset. */
   publish: (organizationId: string, datasetId: string, request: TemplateRequest, meta: TemplatePublishMeta) =>

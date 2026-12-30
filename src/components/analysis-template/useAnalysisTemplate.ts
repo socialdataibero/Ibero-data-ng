@@ -211,16 +211,16 @@ export function useAnalysisTemplate() {
   );
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     setResult(null);
     setRunError(null);
     setRunning(false);
     if (!live || !request) return;
     setRunning(true);
     void analysisTemplatesService
-      .preview(organizationId, datasetId, request)
+      .preview(organizationId, datasetId, request, controller.signal)
       .then((answer) => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         const nextShape = `${answer.template.id}|${answer.inputs.group ?? ''}|${answer.inputs.conditions.length}`;
         const sameShape = shape.current === nextShape;
         setChart((current) =>
@@ -230,14 +230,12 @@ export function useAnalysisTemplate() {
         setResult(answer);
       })
       .catch((err: unknown) => {
-        if (active) setRunError(errorMessage(err, 'No se pudo calcular el análisis.'));
+        if (!controller.signal.aborted) setRunError(errorMessage(err, 'No se pudo calcular el análisis.'));
       })
       .finally(() => {
-        if (active) setRunning(false);
+        if (!controller.signal.aborted) setRunning(false);
       });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [organizationId, datasetId, request, live, runAttempt]);
 
   const originOf = useCallback(

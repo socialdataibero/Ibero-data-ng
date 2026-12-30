@@ -71,22 +71,10 @@ export function TemplateVariableQuality({
   template: TemplateListing;
   selected: string[];
 }) {
-  const [columns, setColumns] = useState<VariableQuality[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void analysisTemplatesService
-      .quality(organizationId, datasetId, resourceId, edition, controller.signal)
-      .then((answer) => {
-        if (!controller.signal.aborted) setColumns(answer.columns);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [organizationId, datasetId, resourceId, edition, attempt]);
+  const [counts, setCounts] = useState<ReadonlyMap<string, VariableQuality>>(new Map());
+  const [showOthers, setShowOthers] = useState(false);
+  // What failed, so that choosing something else tries again by itself.
+  const [failed, setFailed] = useState('');
 
   const labels = new Map<string, string>();
   for (const input of template.inputs) {
@@ -95,14 +83,54 @@ export function TemplateVariableQuality({
       if (!labels.has(name) || name === option.column) labels.set(name, option.label);
     }
   }
-  const rows = (columns ?? []).flatMap((quality) => {
-    const label = labels.get(quality.column);
-    return label === undefined ? [] : [{ name: quality.column, label, quality }];
-  });
-  const chosen = rows.filter(({ name }) => selected.includes(name));
-  const other = rows.filter(({ name }) => !selected.includes(name));
-  const unavailable = rows.some(
+  const names = [...labels.keys()];
+  const chosen = names.filter((name) => selected.includes(name));
+  const others = names.filter((name) => !selected.includes(name));
+
+  // Each count reads the whole file: only the variables in view that are still missing.
+  const pending = JSON.stringify(
+    (showOthers ? names : chosen).filter((name) => !counts.has(name)).sort(),
+  );
+  const hasFailed = failed === pending;
+  useEffect(() => {
+    const columns = JSON.parse(pending) as string[];
+    if (columns.length === 0 || hasFailed) return;
+    const controller = new AbortController();
+    void analysisTemplatesService
+      .quality(organizationId, datasetId, resourceId, edition, columns, controller.signal)
+      .then((answer) => {
+        if (controller.signal.aborted) return;
+        setCounts((known) => new Map([...known, ...answer.columns.map((c) => [c.column, c] as const)]));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(pending);
+      });
+    return () => controller.abort();
+  }, [organizationId, datasetId, resourceId, edition, pending, hasFailed]);
+
+  const rowsOf = (list: string[]) =>
+    list.flatMap((name) => {
+      const quality = counts.get(name);
+      return quality ? [{ name, label: labels.get(name) ?? name, quality }] : [];
+    });
+  const chosenRows = rowsOf(chosen);
+  const otherRows = showOthers ? rowsOf(others) : [];
+  const unavailable = [...chosenRows, ...otherRows].some(
     ({ quality }) => quality.unspecified === null || quality.notApplicable === null,
+  );
+  const status = hasFailed ? (
+    <>
+      <p className="c-analysis-template__error" role="status">
+        No se pudo consultar la calidad de las variables.
+      </p>
+      <Button type="button" variant="secondary" onClick={() => setFailed('')}>
+        Reintentar
+      </Button>
+    </>
+  ) : (
+    <p className="c-analysis-template__help" role="status">
+      Calculando los conteos…
+    </p>
   );
 
   return (
@@ -110,49 +138,29 @@ export function TemplateVariableQuality({
       <h3 id="variable-quality" className="c-analysis-template__subtitle">
         Calidad de las variables
       </h3>
-      {failed ? (
-        <>
-          <p className="c-analysis-template__error" role="status">
-            No se pudo consultar la calidad de las variables.
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setFailed(false);
-              setAttempt((value) => value + 1);
-            }}
-          >
-            Reintentar
-          </Button>
-        </>
-      ) : columns === null ? (
-        <p className="c-analysis-template__help" role="status">
-          Calculando los conteos…
-        </p>
-      ) : rows.length === 0 ? (
+      <p className="c-analysis-template__help">
+        {chosen.length === 0
+          ? 'Elige una variable para ver cuántos registros tienen respuesta.'
+          : 'Conteos de registros sin ponderar.'}
+      </p>
+      {chosenRows.length > 0 ? <QualityTable rows={chosenRows} /> : null}
+      {chosenRows.length < chosen.length ? status : null}
+      {others.length > 0 ? (
+        <details onToggle={(e) => setShowOthers(e.currentTarget.open)}>
+          <summary>
+            {chosen.length === 0
+              ? 'Ver calidad de todas las variables'
+              : 'Ver calidad de las demás variables'}
+          </summary>
+          {otherRows.length > 0 ? <QualityTable rows={otherRows} /> : null}
+          {otherRows.length < others.length && chosenRows.length === chosen.length ? status : null}
+        </details>
+      ) : null}
+      {unavailable ? (
         <p className="c-analysis-template__help">
-          No hay conteos para las variables de esta plantilla.
+          Este archivo no permite distinguir algunos códigos sin respuesta de las celdas vacías.
         </p>
-      ) : (
-        <>
-          <p className="c-analysis-template__help">Conteos de registros sin ponderar.</p>
-          {chosen.length > 0 ? <QualityTable rows={chosen} /> : null}
-          {chosen.length === 0 ? (
-            <QualityTable rows={other} />
-          ) : other.length > 0 ? (
-            <details>
-              <summary>Ver calidad de las demás variables</summary>
-              <QualityTable rows={other} />
-            </details>
-          ) : null}
-          {unavailable ? (
-            <p className="c-analysis-template__help">
-              Este archivo no permite distinguir algunos códigos sin respuesta de las celdas vacías.
-            </p>
-          ) : null}
-        </>
-      )}
+      ) : null}
     </section>
   );
 }
