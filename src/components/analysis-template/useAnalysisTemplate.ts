@@ -3,10 +3,13 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { analysisTemplatesService } from '../../core/services/analysis-templates.service';
 import { errorMessage } from '../../core/api/http';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
+import { conditionColumn } from '../../core/utils/template-conditions';
 import { useTemplateSource } from './useTemplateSource';
 import type {
   Base,
   ChartType,
+  ConditionInput,
+  LowPrecisionChoice,
   MissingChoice,
   TemplateCatalog,
   TemplateId,
@@ -17,7 +20,7 @@ import type {
 
 export interface Choices {
   variable: string;
-  conditions: string[];
+  conditions: ConditionInput[];
   measure: string;
   group: string;
   breakdowns: string[];
@@ -36,24 +39,24 @@ function defaultChoices(template: TemplateListing): Choices {
   const options = (name: string) => template.inputs.find((i) => i.name === name)?.options ?? [];
   const groups = options('group');
   const firstNonGeographic = options('variable').find((o) => o.role !== 'geographic');
-  const choices = {
+  const choices: Choices = {
     variable: firstNonGeographic?.column ?? options('variable')[0]?.column ?? '',
     conditions: options('conditions')[0] ? [options('conditions')[0].column] : [],
     measure: options('measure')[0]?.column ?? '',
     group: groups.find((o) => o.role === 'geographic')?.column ?? '',
     breakdowns: [],
   };
-  const mainColumns = [choices.variable, choices.measure, ...choices.conditions];
+  const mainColumns = [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)];
   if (mainColumns.includes(choices.group)) choices.group = '';
   return choices;
 }
 
-const toggled = (list: string[], column: string) =>
-  list.includes(column) ? list.filter((c) => c !== column) : [...list, column];
+const toggled = <T,>(list: T[], item: T) =>
+  list.includes(item) ? list.filter((c) => c !== item) : [...list, item];
 
 /** Drops the group and the breakdowns read from a column the analysis already uses. */
 function prune(choices: Choices, originOf: (column: string) => string): Choices {
-  const main = [choices.variable, choices.measure, ...choices.conditions].map(originOf);
+  const main = [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)].map(originOf);
   const group = choices.group && main.includes(originOf(choices.group)) ? '' : choices.group;
   const used = group ? [...main, originOf(group)] : main;
   const breakdowns = choices.breakdowns.filter((c) => !used.includes(originOf(c)));
@@ -66,6 +69,7 @@ function toRequest(
   template: TemplateListing,
   choices: Choices,
   missing: MissingChoice,
+  lowPrecision: LowPrecisionChoice,
 ): TemplateRequest | null {
   const request: TemplateRequest = {
     resourceId,
@@ -73,6 +77,7 @@ function toRequest(
     group: choices.group || null,
     ...(choices.breakdowns.length ? { breakdowns: choices.breakdowns } : {}),
     ...(edition ? { edition } : {}),
+    ...(lowPrecision === 'omit' ? { lowPrecision } : {}),
   };
   if (template.id === 'proportion') {
     const limits = template.inputs.find((input) => input.name === 'conditions')?.multiple;
@@ -101,6 +106,7 @@ export function useAnalysisTemplate() {
   const [templateId, setTemplateId] = useState<TemplateId | null>(null);
   const [choices, setChoices] = useState<Choices>(EMPTY_CHOICES);
   const [missing, setMissing] = useState<MissingChoice>('exclude');
+  const [lowPrecision, setLowPrecision] = useState<LowPrecisionChoice>('mark');
 
   const [result, setResult] = useState<TemplateResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -108,6 +114,7 @@ export function useAnalysisTemplate() {
   const [live, setLive] = useState(false);
   const [runAttempt, setRunAttempt] = useState(0);
   const shape = useRef('');
+  const ordered = useRef('');
 
   const [base, setBase] = useState<Base>('own');
   const [chart, setChart] = useState<ChartType>('barras_horizontales');
@@ -201,13 +208,14 @@ export function useAnalysisTemplate() {
       setLive(false);
       setBase('own');
       shape.current = '';
+      ordered.current = '';
     },
     [catalog],
   );
 
   const request = useMemo(
-    () => (template && resourceId ? toRequest(resourceId, edition, template, choices, missing) : null),
-    [template, resourceId, edition, choices, missing],
+    () => (template && resourceId ? toRequest(resourceId, edition, template, choices, missing, lowPrecision) : null),
+    [template, resourceId, edition, choices, missing, lowPrecision],
   );
 
   useEffect(() => {
@@ -227,6 +235,10 @@ export function useAnalysisTemplate() {
           sameShape && answer.charts.compatible.includes(current) ? current : answer.charts.recommended,
         );
         shape.current = nextShape;
+        // The order starts as the bars ask for, and stays as chosen while they are of the same thing.
+        const bars = answer.inputs.group ?? answer.inputs.variable ?? '';
+        if (ordered.current !== `${answer.template.id}|${bars}`) setSort(answer.charts.order);
+        ordered.current = `${answer.template.id}|${bars}`;
         setResult(answer);
       })
       .catch((err: unknown) => {
@@ -256,8 +268,8 @@ export function useAnalysisTemplate() {
   );
 
   const toggleCondition = useCallback(
-    (column: string) =>
-      setChoices((current) => prune({ ...current, conditions: toggled(current.conditions, column) }, originOf)),
+    (condition: ConditionInput) =>
+      setChoices((current) => prune({ ...current, conditions: toggled(current.conditions, condition) }, originOf)),
     [originOf],
   );
 
@@ -290,6 +302,8 @@ export function useAnalysisTemplate() {
     originOf,
     missing,
     setMissing,
+    lowPrecision,
+    setLowPrecision,
     request,
     calculate,
     running,

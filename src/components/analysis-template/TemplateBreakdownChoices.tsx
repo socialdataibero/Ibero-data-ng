@@ -1,3 +1,4 @@
+import { conditionColumn } from '../../core/utils/template-conditions';
 import type { TemplateInput } from '../../core/models/analysis-template.model';
 import type { Choices } from './useAnalysisTemplate';
 import { Choice } from './TemplateChoice';
@@ -16,7 +17,7 @@ export function TemplateBreakdownChoices({
   if (!input) return null;
   const max = input.multiple?.max ?? 1;
   const used = new Set(
-    [choices.variable, choices.measure, choices.group, ...choices.conditions].map(originOf),
+    [choices.variable, choices.measure, choices.group, ...choices.conditions.map(conditionColumn)].map(originOf),
   );
   return (
     <fieldset className="c-analysis-template__fieldset">

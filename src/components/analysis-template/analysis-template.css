@@ -549,3 +549,77 @@
 .c-analysis-template__publish > button {
   justify-self: start;
 }
+
+.c-analysis-template__builder,
+.c-analysis-template__draft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.c-analysis-template__builder {
+  margin-top: 0.5rem;
+}
+
+.c-analysis-template__builder select,
+.c-analysis-template__draft > input {
+  width: 100%;
+  max-width: 32rem;
+  box-sizing: border-box;
+}
+
+.c-analysis-template__draft {
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--borders, #ccc);
+  border-radius: 8px;
+}
+
+.c-analysis-template__made {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-analysis-template__made li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.c-analysis-template__link {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.c-analysis-template__range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.c-analysis-template__range input {
+  display: block;
+  width: 9rem;
+  box-sizing: border-box;
+}
+
+.c-analysis-template__values {
+  width: 100%;
+  max-height: 16rem;
+  overflow-y: auto;
+}

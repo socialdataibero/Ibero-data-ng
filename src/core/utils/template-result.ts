@@ -29,7 +29,9 @@ export function rowFigure(row: ResultRow, base: SingleBase): Figure {
 
 /** The count `num` of a row, with its own interval and precision. */
 export function countFigure(row: ResultRow): Figure {
-  return { value: row.num, lo: row.li_num, hi: row.ls_num, cv: row.cv_num, precision: row.precision_num, motivo: row.motivo_num };
+  return { value: row.num, lo: row.li_num, hi: row.ls_num, cv: row.cv_num,
+    // A mean has no precision of its sum: an empty one is empty for the reason of the mean.
+    precision: row.precision_num ?? (row.num === null ? row.precision : null), motivo: row.motivo_num };
 }
 
 export function rowValue(row: ResultRow, base: SingleBase): number | null {
@@ -43,6 +45,7 @@ export function precisionText(precision: Precision): string {
 
 /** What to write where there is no figure: never 0. */
 export function emptyText(figure: Figure): string {
+  if (figure.precision === 'baja') return 'Omitida';
   return figure.precision === 'sin información' ? 'Sin información' : 'Sin dato';
 }
 
@@ -67,17 +70,27 @@ export function precisionDetail(figure: Figure, cases: number | null): string[] 
   ];
 }
 
-/** «2 de 4 cifras con precisión baja», plus the counts when some are low; `null` when none is. */
+/**
+ * «2 de 4 cifras con precisión baja», plus the counts when some are low; `null` when none is. When
+ * the user chose to omit them, how many were.
+ */
 export function lowPrecisionSummary(rows: ResultRow[], base: Base): string | null {
   const bases: SingleBase[] = base === 'both' ? ['own', 'total'] : [base];
   const tally = (figures: Figure[]) => {
-    const shown = figures.filter((f) => f.value !== null && f.precision !== null);
+    const shown = figures.filter((f) => f.precision !== null && (f.value !== null || f.precision === 'baja'));
     return { low: shown.filter((f) => f.precision === 'baja').length, all: shown.length };
   };
   const main = tally(rows.flatMap((row) => bases.map((b) => rowFigure(row, b))));
-  const counts = tally(rows.map(countFigure));
+  const counts = tally(rows.filter((row) => row.precision_num !== null).map(countFigure));
   if (main.low === 0 && counts.low === 0) return null;
   const n = (t: { low: number; all: number }) => `${formatCount(t.low)} de ${formatCount(t.all)}`;
+  const omitted = rows.some((row) =>
+    [countFigure(row), ...bases.map((b) => rowFigure(row, b))].some((f) => f.precision === 'baja' && f.value === null),
+  );
+  if (omitted) {
+    const parts = [main.low > 0 ? `${n(main)} cifras` : '', counts.low > 0 ? `${n(counts)} conteos` : ''];
+    return `Se omitieron por su precisión baja ${parts.filter(Boolean).join(' y ')}; la tabla indica cuáles y por qué.`;
+  }
   return `${n(main)} cifras con precisión baja${counts.low > 0 ? `, y ${n(counts)} conteos` : ''}`;
 }
 

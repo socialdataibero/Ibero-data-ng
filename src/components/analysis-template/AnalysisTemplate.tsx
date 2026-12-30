@@ -9,7 +9,9 @@ import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/mo
 import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
+import { conditionColumn, conditionVariables } from '../../core/utils/template-conditions';
 import { Choice } from './TemplateChoice';
+import { TemplateConditionBuilder } from './TemplateConditionBuilder';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
 import { TemplateBreakdownControls, TemplateBreakdownCharts } from './TemplateBreakdownResults';
 import { useTemplateBreakdowns } from './useTemplateBreakdowns';
@@ -82,14 +84,14 @@ export function AnalysisTemplate() {
 
   const groupInput = template?.inputs.find((i) => i.name === 'group');
   const mainColumns = new Set(
-    [...page.choices.conditions, page.choices.variable, page.choices.measure].filter(Boolean).map(page.originOf),
+    [...page.choices.conditions.map(conditionColumn), page.choices.variable, page.choices.measure].filter(Boolean).map(page.originOf),
   );
   const missingDisabled = template?.id === 'proportion' && base === 'total';
   // With both bases a warning true of each one would show twice: once is enough.
   // Low precision has its own line, about the figures in view (`lowPrecisionSummary`).
   const visibleWarnings = (result?.warnings ?? []).filter(
     (w, i, all) =>
-      w.code !== 'low_precision' &&
+      !w.code.startsWith('low_precision') &&
       (!w.base || base === 'both' || w.base === base) &&
       all.findIndex((o) => o.message === w.message && (!o.base || base === 'both' || o.base === base)) === i,
   );
@@ -100,9 +102,9 @@ export function AnalysisTemplate() {
   const missingAvailable =
     template?.missing &&
     (template.id === 'proportion'
-      ? template.inputs
-          .find((input) => input.name === 'conditions')
-          ?.options.some((o) => page.choices.conditions.includes(o.column) && o.hasMissingCodes)
+      ? conditionVariables(template).some(
+          (v) => v.hasMissingCodes && page.choices.conditions.some((c) => conditionColumn(c) === v.column),
+        )
       : template.inputs
           .find((input) => input.name === 'variable')
           ?.options.find((o) => o.column === page.choices.variable)?.hasMissingCodes);
@@ -284,6 +286,13 @@ export function AnalysisTemplate() {
                           ) : null}
                         </Choice>
                       ))}
+                      <TemplateConditionBuilder
+                        variables={input.variables ?? []}
+                        conditions={page.choices.conditions}
+                        max={input.multiple?.max ?? 6}
+                        onAdd={page.toggleCondition}
+                        onRemove={page.toggleCondition}
+                      />
                     </fieldset>
                   ) : (
                     <div key={input.name} className="c-analysis-template__field">
@@ -372,6 +381,30 @@ export function AnalysisTemplate() {
                         ? 'Las variables elegidas no tienen códigos de «no especificado».'
                         : 'Los registros donde la pregunta no aplica quedan fuera de la base de la pregunta.'}
                   </p>
+                </fieldset>
+              ) : null}
+
+              {catalog?.source?.design === 'sample' ? (
+                <fieldset className="c-analysis-template__fieldset c-analysis-template__missing">
+                  <legend className="c-analysis-template__label">Cifras de precisión baja</legend>
+                  <Choice
+                    type="radio"
+                    name="low-precision"
+                    checked={page.lowPrecision === 'mark'}
+                    onChange={() => page.setLowPrecision('mark')}
+                  >
+                    Marcarlas
+                    <small>Se muestran con un asterisco.</small>
+                  </Choice>
+                  <Choice
+                    type="radio"
+                    name="low-precision"
+                    checked={page.lowPrecision === 'omit'}
+                    onChange={() => page.setLowPrecision('omit')}
+                  >
+                    Omitirlas
+                    <small>La celda queda vacía y la tabla dice por qué. También al publicar.</small>
+                  </Choice>
                 </fieldset>
               ) : null}
             </div>

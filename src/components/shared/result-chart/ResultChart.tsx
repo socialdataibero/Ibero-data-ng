@@ -170,7 +170,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
                   y: 'group',
                   z: 'series',
                   order: series,
-                  text: (p: Point) => (p.precision === 'baja' ? LOW_MARK : ''),
+                  text: (p: Point) => (p.precision === 'baja' && p.value !== null ? LOW_MARK : ''),
                   fill: '#fff',
                   stroke: '#1a1a1a',
                   strokeWidth: 3,
@@ -208,7 +208,11 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       if (!grouped) points = points.map((p) => ({ ...p, group: shortSeries(p.series) || p.group }));
       if (options.sort === 'value') {
         const first = (g: string) => points.find((p) => p.group === g)?.value ?? -1;
-        points = [...points].sort((a, b) => first(b.group) - first(a.group));
+        // «No especificado» and «No aplica» are not part of the ranking: they go last.
+        const last = (g: string) => Number(isMissingLabel(g));
+        points = [...points].sort(
+          (a, b) => last(a.group) - last(b.group) || first(b.group) - first(a.group),
+        );
       }
       const groups = [...new Set(points.map((p) => p.group))];
       const both = bases.length > 1;
@@ -346,7 +350,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
   const hasLow = result.rows.some(
     (r) =>
       (options.chart === 'barras_apiladas_100' || r.es_total !== grouped) &&
-      bases.some((b) => rowFigure(r, b).precision === 'baja'),
+      bases.some((b) => rowFigure(r, b).precision === 'baja' && rowValue(r, b) !== null),
   );
 
   return (

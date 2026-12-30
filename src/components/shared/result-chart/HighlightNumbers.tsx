@@ -32,7 +32,7 @@ export function HighlightNumbers({ result, bases }: { result: TemplateResult; ba
               ) : null}
               <span className={`c-result-chart__number-value${value === null ? ' is-empty' : ''}`}>
                 {value === null ? emptyText(figure) : formatValue(value, result, digits)}
-                {precision === 'baja' ? '*' : ''}{' '}
+                {precision === 'baja' && value !== null ? '*' : ''}{' '}
                 {precision ? (
                   <PrecisionMark precision={precision} detail={precisionDetail(figure, rowCases(row, base))} />
                 ) : null}

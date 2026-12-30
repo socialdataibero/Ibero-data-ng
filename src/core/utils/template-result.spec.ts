@@ -38,6 +38,27 @@ describe('figures as the server sends them', () => {
   });
 });
 
+describe('figures omitted for their low precision', () => {
+  const omitted: ResultRow = {
+    ...row, proporcion: null, num: null, precision: 'baja', motivo: 'coeficiente de variación de 30% o más', precision_num: 'baja',
+  };
+
+  it('say so, and how many were in view', () => {
+    expect(emptyText(rowFigure(omitted, 'own'))).toBe('Omitida');
+    expect(emptyText(countFigure(omitted))).toBe('Omitida');
+    expect(lowPrecisionSummary([row, omitted], 'own')).toBe(
+      'Se omitieron por su precisión baja 1 de 2 cifras y 1 de 2 conteos; la tabla indica cuáles y por qué.',
+    );
+    expect(lowPrecisionSummary([row, row], 'own')).toBeNull();
+  });
+
+  it('the sum of a mean is empty for the reason of the mean', () => {
+    const mean = { ...omitted, precision_num: null, motivo_num: null };
+    expect(emptyText(countFigure(mean))).toBe('Omitida');
+    expect(lowPrecisionSummary([mean], 'own')).toBe('Se omitieron por su precisión baja 1 de 1 cifras; la tabla indica cuáles y por qué.');
+  });
+});
+
 describe('precision at a glance', () => {
   it('has one symbol per level and a dash for what is not a level', () => {
     expect((['alta', 'moderada', 'baja'] as const).map(precisionSymbol)).toEqual(['full', 'half', 'hollow']);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from 'sectei-library';
+import { conditionVariables } from '../../core/utils/template-conditions';
 import type { TemplateListing, VariableQuality } from '../../core/models/analysis-template.model';
 import { analysisTemplatesService } from '../../core/services/analysis-templates.service';
 
@@ -82,6 +83,9 @@ export function TemplateVariableQuality({
       const name = option.origin ?? option.column;
       if (!labels.has(name) || name === option.column) labels.set(name, option.label);
     }
+  }
+  for (const variable of conditionVariables(template)) {
+    if (!labels.has(variable.column)) labels.set(variable.column, variable.label);
   }
   const names = [...labels.keys()];
   const chosen = names.filter((name) => selected.includes(name));

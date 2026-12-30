@@ -117,6 +117,14 @@ export function analysisErrorText(body: ApiErrorBody): string | null {
   if (body.code === 'template_input_count') {
     return `Elige entre ${param(body, 'min')} y ${param(body, 'max')} condiciones.`;
   }
+  if (body.code === 'template_condition_kind') {
+    return param(body, 'expected') === 'rangos'
+      ? `«${param(body, 'variable')}» es una medida: arma la condición con un rango.`
+      : `«${param(body, 'variable')}» no es una medida: arma la condición con sus valores.`;
+  }
+  if (body.code === 'template_condition_value_unknown') {
+    return `Uno de los valores elegidos no es una respuesta válida de «${param(body, 'variable')}».`;
+  }
   if (body.code === 'template_input_role_mismatch') {
     return `«${param(body, 'variable')}» no se puede usar aquí: esta plantilla necesita otro tipo de variable.`;
   }

@@ -6,6 +6,8 @@
 export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean';
 export type InputName = 'variable' | 'conditions' | 'measure' | 'group' | 'breakdowns';
 export type MissingChoice = 'exclude' | 'include';
+/** Figures of low precision: shown with a mark, or left empty with their reason. */
+export type LowPrecisionChoice = 'mark' | 'omit';
 export type VariableRole =
   | 'category'
   | 'ordinal'
@@ -32,6 +34,25 @@ export interface InputOption {
   origin?: string;
 }
 
+/** Whole numbers, both ends included; `null` is no limit. */
+export type ConditionRange = [number | null, number | null];
+
+/** A yes/no variable by its name, or a variable with some of its values or, in a measure, ranges. */
+export type ConditionInput =
+  | string
+  | { variable: string; valores?: string[]; rangos?: ConditionRange[]; etiqueta?: string };
+
+/** A variable a condition can be written with (`categories` is empty in a measure). */
+export interface ConditionVariable {
+  column: string;
+  label: string;
+  role: VariableRole;
+  universe: string | null;
+  unit: string | null;
+  hasMissingCodes: boolean;
+  categories: { code: string; label: string }[];
+}
+
 export interface TemplateInput {
   name: InputName;
   label: string;
@@ -41,6 +62,8 @@ export interface TemplateInput {
   multiple?: { min: number; max: number };
   maxCategories?: number;
   options: InputOption[];
+  /** Only in `conditions`. */
+  variables?: ConditionVariable[];
 }
 
 export interface TemplateListing {
@@ -81,11 +104,12 @@ export interface TemplateRequest {
   resourceId: string;
   templateId: TemplateId;
   variable?: string;
-  conditions?: string[];
+  conditions?: ConditionInput[];
   breakdowns?: string[];
   measure?: string;
   group?: string | null;
   missing?: MissingChoice;
+  lowPrecision?: LowPrecisionChoice;
   /** Needed when the resource has several editions (`template_edition_required`). */
   edition?: string | null;
 }
@@ -115,7 +139,7 @@ export interface ResultRow {
   corte_codigo: string | null;
   corte: string | null;
   desagregaciones: Record<string, string | null>;
-  /** `num` and the denominators are `null` only in a figure «sin información». */
+  /** `null` in a figure «sin información»; `num`, also when it is omitted for its low precision. */
   num: number | null;
   den: number | null;
   den_total: number | null;
@@ -166,11 +190,12 @@ export interface TemplateResult {
   edition: TemplateEdition;
   inputs: {
     variable: string | null;
-    conditions: string[];
+    conditions: ConditionInput[];
     breakdowns: string[];
     measure: string | null;
     group: string | null;
     missing: MissingChoice | null;
+    lowPrecision: LowPrecisionChoice;
   };
   dimensions: {
     breakdowns: BreakdownDimension[];
@@ -181,7 +206,7 @@ export interface TemplateResult {
   bases: { id: Base; label: string; note: string; description: string }[] | null;
   texts: { title: string; question: string; note: string; missing: string | null };
   warnings: { code: string; message: string; base?: 'own' | 'total' }[];
-  charts: { recommended: ChartType; compatible: ChartType[] };
+  charts: { recommended: ChartType; compatible: ChartType[]; order: 'catalog' | 'value' };
   rows: ResultRow[];
 }
 

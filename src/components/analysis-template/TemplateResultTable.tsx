@@ -34,12 +34,24 @@ function FigureCell({
   figure,
   format,
   showInterval,
+  showReason = false,
 }: {
   figure: Figure;
   format: (value: number) => string;
   showInterval: boolean;
+  /** Writes why it was omitted, where there is no precision mark next to it to say so. */
+  showReason?: boolean;
 }) {
-  if (figure.value === null) return <span className="c-analysis-template__empty">{emptyText(figure)}</span>;
+  if (figure.value === null) {
+    return (
+      <span className="c-analysis-template__empty">
+        {emptyText(figure)}
+        {showReason && figure.precision === 'baja' && figure.motivo ? (
+          <small className="c-analysis-template__interval">{figure.motivo}</small>
+        ) : null}
+      </span>
+    );
+  }
   const range = showInterval ? intervalText(figure, format) : null;
   return (
     <>
@@ -188,7 +200,7 @@ export function TemplateResultTable({
                   </td>
                 ))}
                 <td className="is-number">
-                  <FigureCell figure={countFigure(row)} format={formatCount} showInterval={showInterval} />
+                  <FigureCell figure={countFigure(row)} format={formatCount} showInterval={showInterval} showReason />
                 </td>
                 {bases.map((b) => (
                   <td className="is-number" key={`d-${b}`}>
