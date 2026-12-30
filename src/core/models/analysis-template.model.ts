@@ -3,8 +3,10 @@
  * (`template-catalog.ts` and `template-run.ts`; README "Analysis templates (demo)").
  */
 
-export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean';
-export type InputName = 'variable' | 'conditions' | 'measure' | 'group' | 'breakdowns';
+export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean' | 'ratio';
+export type InputName = 'variable' | 'conditions' | 'numerator' | 'denominator' | 'measure' | 'group' | 'breakdowns';
+export type CriterionId = 'lengua' | 'autoadscripcion' | 'habla_y_se_considera';
+export type Multiplier = 100 | 1000;
 export type MissingChoice = 'exclude' | 'include';
 /** Figures of low precision: shown with a mark, or left empty with their reason. */
 export type LowPrecisionChoice = 'mark' | 'omit';
@@ -62,7 +64,7 @@ export interface TemplateInput {
   multiple?: { min: number; max: number };
   maxCategories?: number;
   options: InputOption[];
-  /** Only in `conditions`. */
+  /** Only in the inputs that take conditions. */
   variables?: ConditionVariable[];
 }
 
@@ -75,7 +77,28 @@ export interface TemplateListing {
   compatible: boolean;
   reason: { code: string; message: string } | null;
   inputs: TemplateInput[];
-  missing: { input: 'variable' | 'conditions'; options: MissingChoice[]; default: MissingChoice } | null;
+  missing: { input: 'variable' | 'conditions' | 'numerator'; options: MissingChoice[]; default: MissingChoice } | null;
+  /** Only in a ratio: those with a name this edition can compute. */
+  presets?: RatioPreset[];
+}
+
+export interface RatioPreset {
+  id: string;
+  name: string;
+  definition: string;
+  numerator: ConditionInput[];
+  denominator: ConditionInput[];
+  takesCriterion: boolean;
+  /** The one it starts with. */
+  criterion: CriterionId | null;
+}
+
+/** A definition of indigenous population the edition can compute. */
+export interface Criterion {
+  id: CriterionId;
+  label: string;
+  sources: string[];
+  universe: string | null;
 }
 
 /** An edition of the resource's source (its metadata `editions`). */
@@ -90,6 +113,7 @@ export interface TemplateCatalog {
   source: { title: string; design: 'census' | 'sample'; unitPlural: string } | null;
   /** Editions of the file; with several, the analysis is about one (`edition` of the request). */
   editions: TemplateEdition[];
+  criteria: Criterion[];
   templates: TemplateListing[];
 }
 
@@ -110,6 +134,13 @@ export interface TemplateRequest {
   group?: string | null;
   missing?: MissingChoice;
   lowPrecision?: LowPrecisionChoice;
+  /** A ratio: one with a name, or its two parts. */
+  preset?: string;
+  numerator?: ConditionInput[];
+  denominator?: ConditionInput[];
+  ratioName?: string;
+  criterion?: CriterionId;
+  multiplier?: Multiplier;
   /** Needed when the resource has several editions (`template_edition_required`). */
   edition?: string | null;
 }
@@ -151,9 +182,10 @@ export interface ResultRow {
   casos: number;
   casos_total: number | null;
   casos_num: number | null;
-  /** The figure: a share from 0 to 1 or a mean. `null`: see `precision` and `motivo`. */
+  /** The figure: a share from 0 to 1, a mean or a ratio per 100 or 1000. `null`: see `precision` and `motivo`. */
   proporcion: number | null;
   promedio: number | null;
+  razon: number | null;
   /** Coefficient of variation, 90% interval, precision and its reason, computed by the server. */
   cv: number | null;
   li: number | null;
@@ -196,15 +228,36 @@ export interface TemplateResult {
     group: string | null;
     missing: MissingChoice | null;
     lowPrecision: LowPrecisionChoice;
+    ratio: {
+      preset: string | null;
+      numerator: ConditionInput[];
+      denominator: ConditionInput[];
+      criterion: CriterionId | null;
+      multiplier: Multiplier;
+    } | null;
   };
   dimensions: {
     breakdowns: BreakdownDimension[];
     group: { column: 'nombre' | 'grupo'; codeColumn: 'cve' | 'grupo_codigo'; label: string; role: VariableRole } | null;
     series: { column: 'criterio' | 'corte'; codeColumn: 'criterio' | 'corte_codigo'; label: string } | null;
   };
-  value: { kind: 'proportion' | 'mean'; label: string; unit: string | null };
+  value: {
+    kind: 'proportion' | 'mean' | 'ratio';
+    label: string;
+    unit: string | null;
+    /** A figure to compare with, instead of the total: as many men as women. */
+    reference?: { value: number; label: string };
+  };
   bases: { id: Base; label: string; note: string; description: string }[] | null;
-  texts: { title: string; question: string; note: string; missing: string | null };
+  texts: {
+    title: string;
+    question: string;
+    note: string;
+    missing: string | null;
+    /** Only in a ratio: its population, and what a figure says (`{razon}`). */
+    subtitle?: string;
+    reading?: string;
+  };
   warnings: { code: string; message: string; base?: 'own' | 'total' }[];
   charts: { recommended: ChartType; compatible: ChartType[]; order: 'catalog' | 'value' };
   rows: ResultRow[];

@@ -10,7 +10,7 @@ import { breakdownCode, breakdownLabel } from './template-breakdowns';
 
 export type SingleBase = 'own' | 'total';
 
-/** A figure as it is shown. `value`: a share from 0 to 1, a mean or a count; `null`: `precision` says why. */
+/** A figure as it is shown. `value`: a share from 0 to 1, a mean, a ratio or a count; `null`: `precision` says why. */
 export interface Figure {
   value: number | null;
   lo: number | null;
@@ -24,7 +24,7 @@ export interface Figure {
 export function rowFigure(row: ResultRow, base: SingleBase): Figure {
   return base === 'total'
     ? { value: row.proporcion_total, lo: row.li_total, hi: row.ls_total, cv: row.cv_total, precision: row.precision_total, motivo: row.motivo_total }
-    : { value: row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, cv: row.cv, precision: row.precision, motivo: row.motivo };
+    : { value: row.razon ?? row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, cv: row.cv, precision: row.precision, motivo: row.motivo };
 }
 
 /** The count `num` of a row, with its own interval and precision. */
@@ -124,6 +124,14 @@ export function formatValue(
   return result.value.unit ? `${mean} ${result.value.unit}` : mean;
 }
 
+/** What a figure rests on: the people counted in it. */
+export function basisText(row: ResultRow, result: TemplateResult, base: SingleBase): string {
+  const den = formatCount(base === 'total' ? row.den_total : row.den);
+  const people = result.source.unitPlural;
+  if (result.value.kind === 'mean') return `${den} ${people} con dato`;
+  return `${formatCount(row.num)} ${result.value.kind === 'ratio' ? 'entre' : 'de'} ${den} ${people}`;
+}
+
 /** The 90% interval as text («4.1% a 6.3%»), or `null` when there is none to show. */
 export function intervalText(figure: Figure, format: (value: number) => string): string | null {
   return figure.lo === null || figure.hi === null || figure.lo === figure.hi
@@ -204,6 +212,7 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
     'casos_num',
     'proporcion',
     'promedio',
+    'razon',
     'cv',
     'li',
     'ls',

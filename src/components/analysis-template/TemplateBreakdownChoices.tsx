@@ -1,4 +1,3 @@
-import { conditionColumn } from '../../core/utils/template-conditions';
 import type { TemplateInput } from '../../core/models/analysis-template.model';
 import type { Choices } from './useAnalysisTemplate';
 import { Choice } from './TemplateChoice';
@@ -6,19 +5,20 @@ import { Choice } from './TemplateChoice';
 export function TemplateBreakdownChoices({
   input,
   choices,
+  main,
   originOf,
   onToggle,
 }: {
   input?: TemplateInput;
   choices: Choices;
+  /** The variables of the figure itself. */
+  main: string[];
   originOf: (column: string) => string;
   onToggle: (column: string) => void;
 }) {
   if (!input) return null;
   const max = input.multiple?.max ?? 1;
-  const used = new Set(
-    [choices.variable, choices.measure, choices.group, ...choices.conditions.map(conditionColumn)].map(originOf),
-  );
+  const used = new Set([...main, choices.group].map(originOf));
   return (
     <fieldset className="c-analysis-template__fieldset">
       <legend className="c-analysis-template__label">Cruzar por (opcional)</legend>

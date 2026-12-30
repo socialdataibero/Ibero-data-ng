@@ -7,7 +7,7 @@ const row: ResultRow = {
   cve: '00', nombre: 'Todo el país', grupo_codigo: null, grupo: null, corte_codigo: null, corte: null,
   desagregaciones: {}, num: 316, den: 552, den_total: 864, ee: 0.064, ee_total: 0.046, ee_num: 54.5,
   casos: 56, casos_total: 98, casos_num: 37,
-  proporcion: 0.572464, promedio: null, cv: 0.11, li: 0.467, ls: 0.678, precision: 'alta', motivo: '',
+  proporcion: 0.572464, promedio: null, razon: null, cv: 0.11, li: 0.467, ls: 0.678, precision: 'alta', motivo: '',
   proporcion_total: 0.365741, cv_total: 0.13, li_total: 0.29, ls_total: 0.44, precision_total: 'alta', motivo_total: '',
   cv_num: 0.17, li_num: 226.3, ls_num: 405.7, precision_num: 'moderada', motivo_num: '', es_total: true,
 };

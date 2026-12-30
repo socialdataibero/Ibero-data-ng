@@ -18,7 +18,7 @@ export const conditionColumn = (condition: ConditionInput) =>
 
 /** The variables a condition can be written with, in the file's order. */
 export function conditionVariables(template: TemplateListing | null): ConditionVariable[] {
-  return template?.inputs.find((i) => i.name === 'conditions')?.variables ?? [];
+  return template?.inputs.find((i) => i.variables)?.variables ?? [];
 }
 
 /** The same for two conditions that count the same records, whatever they are called. */

@@ -16,12 +16,14 @@ export function TemplateConditionBuilder({
   variables,
   conditions,
   max,
+  addLabel = 'Armar otra condición',
   onAdd,
   onRemove,
 }: {
   variables: ConditionVariable[];
   conditions: ConditionInput[];
   max: number;
+  addLabel?: string;
   onAdd: (condition: ConditionInput) => void;
   onRemove: (condition: ConditionInput) => void;
 }) {
@@ -100,7 +102,7 @@ export function TemplateConditionBuilder({
         </ul>
       ) : null}
       <label className="c-analysis-template__label" htmlFor={`${id}-variable`}>
-        Armar otra condición
+        {addLabel}
       </label>
       <select ref={select} id={`${id}-variable`} value={column} onChange={(e) => start(e.target.value)}>
         <option value="">Elige una variable</option>

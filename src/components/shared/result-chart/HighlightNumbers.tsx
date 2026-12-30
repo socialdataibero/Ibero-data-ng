@@ -1,6 +1,6 @@
 import type { TemplateResult } from '../../../core/models/analysis-template.model';
 import {
-  formatCount,
+  basisText,
   formatValue,
   percentDigits,
   precisionDetail,
@@ -24,7 +24,6 @@ export function HighlightNumbers({ result, bases }: { result: TemplateResult; ba
         bases.map((base) => {
           const figure = rowFigure(row, base);
           const { value, precision } = figure;
-          const den = base === 'total' ? row.den_total : row.den;
           return (
             <div className="c-result-chart__number" key={`${i}-${base}`}>
               {bases.length > 1 ? (
@@ -38,12 +37,12 @@ export function HighlightNumbers({ result, bases }: { result: TemplateResult; ba
                 ) : null}
               </span>
               <span className="c-result-chart__number-label">
-                {seriesLabel(row, result) ?? row.indicador}
+                {result.texts.reading && value !== null
+                  ? result.texts.reading.replace('{razon} ', '')
+                  : (seriesLabel(row, result) ?? row.indicador)}
               </span>
               <span className="c-result-chart__number-detail">
-                {result.value.kind === 'proportion'
-                  ? `${formatCount(row.num)} de ${formatCount(den)} ${result.source.unitPlural}`
-                  : `${formatCount(den)} ${result.source.unitPlural} con dato`}
+                {basisText(row, result, base)}
               </span>
             </div>
           );

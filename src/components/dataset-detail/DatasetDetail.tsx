@@ -27,7 +27,7 @@ function templatesHelp(resource: Resource | undefined | null): string {
   if (!hasTemplateMetadata(metadata)) {
     return 'Las variables de este archivo no tienen su uso en análisis (se adjuntó antes de guardarlo o no se describió). Descríbelas en el armonizador y vuelve a usar la vista en este conjunto de datos.';
   }
-  return 'Elige qué quieres saber (distribución, proporción o promedio) y las variables; la plataforma aplica el factor de expansión, el universo de cada pregunta y los «no especificados», y dice qué tan precisa es cada cifra.';
+  return 'Elige qué quieres saber (distribución, proporción, promedio o razón) y las variables; la plataforma aplica el factor de expansión, el universo de cada pregunta y los «no especificados», y dice qué tan precisa es cada cifra.';
 }
 
 function visibilityLabel(visibility: string): string {

@@ -45,7 +45,9 @@ export function TemplatePublish({
   const [slug, setSlug] = useState(() => toSlug(result.texts.title));
   const [slugTouched, setSlugTouched] = useState(false);
   const [folder, setFolder] = useState('plantillas');
-  const [description, setDescription] = useState(result.texts.question);
+  const [description, setDescription] = useState(
+    [result.texts.question, result.texts.subtitle && `${result.texts.subtitle}.`].filter(Boolean).join(' '),
+  );
   const [visibility, setVisibility] = useState<DatasetVisibility>('PUBLIC');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);

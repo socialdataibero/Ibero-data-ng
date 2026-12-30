@@ -122,6 +122,7 @@ export function TemplateResultTable({
   showInterval?: boolean;
 }) {
   const proportion = result.value.kind === 'proportion';
+  const ratio = result.value.kind === 'ratio';
   const bases: SingleBase[] = !proportion ? ['own'] : base === 'both' ? ['own', 'total'] : [base];
   const digits = percentDigits(result.rows.flatMap((r) => bases.map((b) => rowValue(r, b))));
   const group = result.dimensions.group;
@@ -165,11 +166,11 @@ export function TemplateResultTable({
                 </th>
               ))}
               <th scope="col" className="is-number">
-                {distribution ? people.charAt(0).toUpperCase() + people.slice(1) : proportion ? `Cumplen (${people})` : `Suma (${result.value.unit ?? 'valor'} × factor)`}
+                {distribution ? people.charAt(0).toUpperCase() + people.slice(1) : proportion ? `Cumplen (${people})` : ratio ? `Numerador (${people})` : `Suma (${result.value.unit ?? 'valor'} × factor)`}
               </th>
               {bases.map((b) => (
                 <th scope="col" className="is-number" key={`d-${b}`}>
-                  {distribution ? 'Total del grupo' : proportion ? `Base: ${BASE_HEADING[b]}` : `Con dato (${people})`}
+                  {distribution ? 'Total del grupo' : proportion ? `Base: ${BASE_HEADING[b]}` : ratio ? `Denominador (${people})` : `Con dato (${people})`}
                 </th>
               ))}
               {bases.map((b) => (

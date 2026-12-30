@@ -8,7 +8,7 @@ import type {
   TemplateResult,
 } from '../../../core/models/analysis-template.model';
 import {
-  formatCount,
+  basisText,
   formatValue,
   groupLabel,
   emptyText,
@@ -86,14 +86,11 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
       const { value, lo, hi, precision } = figure;
       // An interval of zero width (an error of 0) is not drawn: it would read as certainty.
       const hasInterval = lo !== null && hi !== null && lo < hi;
-      const den = base === 'total' ? row.den_total : row.den;
       const lines = [
         `${groupLabel(row, result)}${seriesLabel(row, result) ? ` · ${shortSeries(seriesLabel(row, result))}` : ''}`,
         bases.length > 1 ? BASE_LABEL[base] : null,
         value === null ? emptyText(figure) : formatValue(value, result, digits),
-        result.value.kind === 'proportion'
-          ? `${formatCount(row.num)} de ${formatCount(den)} ${result.source.unitPlural}`
-          : `${formatCount(den)} ${result.source.unitPlural} con dato`,
+        basisText(row, result, base),
         ...precisionDetail(figure, rowCases(row, base)),
       ];
       return {
@@ -224,7 +221,8 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       const low = points.filter((p) => p.precision === 'baja' && p.value !== null);
       const withInterval = points.filter((p) => p.lo !== null);
       const empty = points.filter((p) => p.value === null);
-      const reference = total ? rowValue(total, bases[0]) : null;
+      // A figure that means something by itself (as many men as women) goes instead of the total.
+      const reference = grouped ? (result.value.reference?.value ?? (total ? rowValue(total, bases[0]) : null)) : null;
       const lollipop = options.chart === 'lollipop';
 
       const marks: Plot.Markish[] = [Plot.ruleX([0])];
@@ -309,7 +307,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
             x: (d: number) => d,
             frameAnchor: 'top',
             dy: -14,
-            text: () => `${total!.nombre}: ${formatValue(reference, result, digits)}`,
+            text: () => `${result.value.reference?.label ?? total!.nombre}: ${formatValue(reference, result, digits)}`,
             fill: 'currentColor',
           }),
         );

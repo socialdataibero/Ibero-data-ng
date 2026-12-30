@@ -7,12 +7,15 @@ export interface TemplateTab {
   charts: ChartBlock[];
 }
 
+/** The column with the figure of a template table, and what it is called. */
+const VALUE_NAME: Record<string, string> = { porcentaje: 'Porcentaje', promedio: 'Promedio', razon: 'Razón' };
+
 const SERIES_COLOR = 'var(--color-primario-3)';
 
 /** A table published from an analysis template (see the server's `templateTable`). */
 export function isTemplateTable(table: TableData | null | undefined): boolean {
   const ids = new Set((table?.columns ?? []).map((c) => c.id));
-  return ids.has('es_total') && (ids.has('porcentaje') || ids.has('promedio'));
+  return ids.has('es_total') && Object.keys(VALUE_NAME).some((id) => ids.has(id));
 }
 
 const present = (v: unknown) => v !== null && v !== undefined && v !== '';
@@ -23,8 +26,8 @@ const present = (v: unknown) => v !== null && v !== undefined && v !== '';
  */
 export function templateTabs(table: TableData): TemplateTab[] {
   const ids = table.columns.map((c) => c.id);
-  const proportion = ids.includes('porcentaje');
-  const value = proportion ? 'porcentaje' : 'promedio';
+  const value = Object.keys(VALUE_NAME).find((id) => ids.includes(id)) ?? 'promedio';
+  const valueName = VALUE_NAME[value];
   const index = table.rows.some((r) => present(r.grupo)) ? 'grupo' : 'nombre';
   const series = table.rows.some((r) => present(r.corte)) ? 'corte' : 'criterio';
   const breakdowns = ids.filter((id) => id.startsWith('desag_') && !id.endsWith('_codigo'));
@@ -46,12 +49,10 @@ export function templateTabs(table: TableData): TemplateTab[] {
     }
     const charts = [...bySeries.entries()].map(([name, part], c): ChartBlock => ({
       id: `template-${t}-${c}`,
-      title: name || (proportion ? 'Porcentaje' : 'Promedio'),
-      description: proportion
-        ? `Porcentaje por ${index === 'grupo' ? 'grupo' : 'lugar'}; la última barra es el total.`
-        : `Promedio por ${index === 'grupo' ? 'grupo' : 'lugar'}; la última barra es el total.`,
+      title: name || valueName,
+      description: `${valueName} por ${index === 'grupo' ? 'grupo' : 'lugar'}; la última barra es el total.`,
       indexName: 'categoria',
-      variables: [{ id: 'valor', name: proportion ? 'Porcentaje' : 'Promedio', color: SERIES_COLOR }],
+      variables: [{ id: 'valor', name: valueName, color: SERIES_COLOR }],
       data: part
         .filter((r) => present(r[value]))
         .sort((a, b) => Number(a.es_total === 'sí') - Number(b.es_total === 'sí'))

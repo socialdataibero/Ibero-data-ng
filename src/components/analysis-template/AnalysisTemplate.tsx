@@ -9,9 +9,11 @@ import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/mo
 import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
-import { conditionColumn, conditionVariables } from '../../core/utils/template-conditions';
+import { conditionVariables } from '../../core/utils/template-conditions';
+import { sameVariables } from '../../core/utils/template-ratio';
 import { Choice } from './TemplateChoice';
 import { TemplateConditionBuilder } from './TemplateConditionBuilder';
+import { TemplateRatioChoices } from './TemplateRatioChoices';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
 import { TemplateBreakdownControls, TemplateBreakdownCharts } from './TemplateBreakdownResults';
 import { useTemplateBreakdowns } from './useTemplateBreakdowns';
@@ -83,9 +85,10 @@ export function AnalysisTemplate() {
   ];
 
   const groupInput = template?.inputs.find((i) => i.name === 'group');
-  const mainColumns = new Set(
-    [...page.choices.conditions.map(conditionColumn), page.choices.variable, page.choices.measure].filter(Boolean).map(page.originOf),
-  );
+  const mainColumns = new Set(page.mainColumns.map(page.originOf));
+  const ratio = template?.id === 'ratio';
+  // The two parts use the same variables: a «No especificado» meets neither.
+  const missingNoEffect = ratio && sameVariables(template, page.choices.ratio);
   const missingDisabled = template?.id === 'proportion' && base === 'total';
   // With both bases a warning true of each one would show twice: once is enough.
   // Low precision has its own line, about the figures in view (`lowPrecisionSummary`).
@@ -101,10 +104,8 @@ export function AnalysisTemplate() {
   const baseInfo = result?.bases?.find((b) => b.id === base) ?? null;
   const missingAvailable =
     template?.missing &&
-    (template.id === 'proportion'
-      ? conditionVariables(template).some(
-          (v) => v.hasMissingCodes && page.choices.conditions.some((c) => conditionColumn(c) === v.column),
-        )
+    (template.id === 'proportion' || ratio
+      ? conditionVariables(template).some((v) => v.hasMissingCodes && page.mainColumns.includes(v.column))
       : template.inputs
           .find((input) => input.name === 'variable')
           ?.options.find((o) => o.column === page.choices.variable)?.hasMissingCodes);
@@ -263,8 +264,17 @@ export function AnalysisTemplate() {
               ]}
             />
             <div className="c-analysis-template__inputs">
+              {ratio ? (
+                <TemplateRatioChoices
+                  key={page.edition}
+                  template={template}
+                  criteria={page.criteria}
+                  ratio={page.choices.ratio}
+                  onChange={page.changeRatio}
+                />
+              ) : null}
               {template.inputs
-                .filter((input) => input.name !== 'group' && input.name !== 'breakdowns')
+                .filter((input) => ['variable', 'conditions', 'measure'].includes(input.name))
                 .map((input) =>
                   input.name === 'conditions' ? (
                     <fieldset key={input.name} className="c-analysis-template__fieldset">
@@ -341,14 +351,16 @@ export function AnalysisTemplate() {
 
               <TemplateBreakdownChoices
                 input={template.inputs.find((input) => input.name === 'breakdowns')}
-                choices={page.choices} originOf={page.originOf}
+                choices={page.choices}
+                main={page.mainColumns}
+                originOf={page.originOf}
                 onToggle={page.toggleBreakdown}
               />
 
               {template.missing ? (
                 <fieldset
                   className="c-analysis-template__fieldset c-analysis-template__missing"
-                  disabled={missingDisabled || !missingAvailable}
+                  disabled={missingDisabled || missingNoEffect || !missingAvailable}
                   aria-describedby="template-missing-help"
                 >
                   <legend className="c-analysis-template__label">Respuestas no especificadas</legend>
@@ -359,7 +371,11 @@ export function AnalysisTemplate() {
                     onChange={() => page.setMissing('exclude')}
                   >
                     Excluir no especificados
-                    <small>El porcentaje se calcula con las respuestas válidas.</small>
+                    <small>
+                      {ratio
+                        ? 'No cuentan en ninguna de las dos partes de la razón.'
+                        : 'El porcentaje se calcula con las respuestas válidas.'}
+                    </small>
                   </Choice>
                   <Choice
                     type="radio"
@@ -371,15 +387,21 @@ export function AnalysisTemplate() {
                     <small>
                       {template.id === 'distribution'
                         ? 'Se muestran como categoría y cuentan en la base del porcentaje.'
-                        : 'Cuentan en la base, pero no como casos que cumplen la condición.'}
+                        : ratio
+                          ? 'Cuentan en la parte de la razón que no usa esa variable.'
+                          : 'Cuentan en la base, pero no como casos que cumplen la condición.'}
                     </small>
                   </Choice>
                   <p id="template-missing-help" className="c-analysis-template__help">
                     {missingDisabled
                       ? 'La base «Población total» ya incluye todos los registros.'
-                      : !missingAvailable
-                        ? 'Las variables elegidas no tienen códigos de «no especificado».'
-                        : 'Los registros donde la pregunta no aplica quedan fuera de la base de la pregunta.'}
+                      : missingNoEffect
+                        ? 'No cambia esta razón: el numerador y el denominador usan las mismas variables.'
+                        : !missingAvailable
+                          ? 'Las variables elegidas no tienen códigos de «no especificado».'
+                          : ratio
+                            ? 'Quien no contestó alguna pregunta porque no se le hizo queda fuera de las dos partes.'
+                            : 'Los registros donde la pregunta no aplica quedan fuera de la base de la pregunta.'}
                   </p>
                 </fieldset>
               ) : null}
@@ -446,6 +468,9 @@ export function AnalysisTemplate() {
             <div className="c-analysis-template__result-head">
               <p className="c-analysis-template__question">{result.texts.question}</p>
               <h3 className="c-analysis-template__result-title">{result.texts.title}</h3>
+              {result.texts.subtitle ? (
+                <p className="c-analysis-template__note">{result.texts.subtitle}</p>
+              ) : null}
               <p className="c-analysis-template__note">
                 {baseInfo?.note ?? result.texts.note} Fuente: {result.source.title}.
               </p>
@@ -516,7 +541,7 @@ export function AnalysisTemplate() {
                   </div>
                   {result.dimensions.group ? (
                     <Choice type="checkbox" checked={page.showReference} onChange={page.setShowReference}>
-                      Referencia del total
+                      {result.value.reference ? `Referencia: ${result.value.reference.label.toLowerCase()}` : 'Referencia del total'}
                     </Choice>
                   ) : null}
                 </>

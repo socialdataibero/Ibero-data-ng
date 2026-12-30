@@ -70,6 +70,10 @@ const CODE_MESSAGES: Record<string, string> = {
   template_factor_required: 'Esta fuente es una muestra y no tiene un factor de expansión declarado.',
   template_variable_in_two_roles:
     'Una misma variable no puede ser lo que se mide y también el grupo que parte el resultado.',
+  template_ratio_preset_and_parts: 'Elige una razón ya armada o escribe sus dos partes, no las dos cosas.',
+  template_ratio_preset_unavailable: 'A esta edición le falta alguna variable de esa razón.',
+  template_criterion_unavailable: 'Esta edición no tiene las variables de esa definición de población indígena.',
+  template_criterion_not_allowed: 'Esa razón ya es sobre una población indígena: no lleva otro criterio.',
   resource_file_missing: 'El archivo de este recurso ya no está en el almacenamiento.',
 };
 

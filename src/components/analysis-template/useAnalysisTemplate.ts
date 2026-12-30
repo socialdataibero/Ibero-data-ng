@@ -4,11 +4,19 @@ import { analysisTemplatesService } from '../../core/services/analysis-templates
 import { errorMessage } from '../../core/api/http';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 import { conditionColumn } from '../../core/utils/template-conditions';
+import {
+  EMPTY_RATIO,
+  choosePreset,
+  ratioColumns,
+  ratioRequest,
+  type RatioChoices,
+} from '../../core/utils/template-ratio';
 import { useTemplateSource } from './useTemplateSource';
 import type {
   Base,
   ChartType,
   ConditionInput,
+  Criterion,
   LowPrecisionChoice,
   MissingChoice,
   TemplateCatalog,
@@ -22,6 +30,7 @@ export interface Choices {
   variable: string;
   conditions: ConditionInput[];
   measure: string;
+  ratio: RatioChoices;
   group: string;
   breakdowns: string[];
 }
@@ -30,12 +39,19 @@ const EMPTY_CHOICES: Choices = {
   variable: '',
   conditions: [],
   measure: '',
+  ratio: EMPTY_RATIO,
   group: '',
   breakdowns: [],
 };
 
+/** The variables the figure itself is made of. */
+function mainColumnsOf(template: TemplateListing | null, choices: Choices, criteria: Criterion[]): string[] {
+  if (template?.id === 'ratio') return ratioColumns(template, choices.ratio, criteria);
+  return [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)].filter(Boolean);
+}
+
 /** Reasonable first choices so the user sees a result with one click: the first options. */
-function defaultChoices(template: TemplateListing): Choices {
+function defaultChoices(template: TemplateListing, criteria: Criterion[]): Choices {
   const options = (name: string) => template.inputs.find((i) => i.name === name)?.options ?? [];
   const groups = options('group');
   const firstNonGeographic = options('variable').find((o) => o.role !== 'geographic');
@@ -43,11 +59,11 @@ function defaultChoices(template: TemplateListing): Choices {
     variable: firstNonGeographic?.column ?? options('variable')[0]?.column ?? '',
     conditions: options('conditions')[0] ? [options('conditions')[0].column] : [],
     measure: options('measure')[0]?.column ?? '',
+    ratio: template.presets?.[0] ? choosePreset(template, EMPTY_RATIO, template.presets[0].id) : EMPTY_RATIO,
     group: groups.find((o) => o.role === 'geographic')?.column ?? '',
     breakdowns: [],
   };
-  const mainColumns = [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)];
-  if (mainColumns.includes(choices.group)) choices.group = '';
+  if (mainColumnsOf(template, choices, criteria).includes(choices.group)) choices.group = '';
   return choices;
 }
 
@@ -55,8 +71,8 @@ const toggled = <T,>(list: T[], item: T) =>
   list.includes(item) ? list.filter((c) => c !== item) : [...list, item];
 
 /** Drops the group and the breakdowns read from a column the analysis already uses. */
-function prune(choices: Choices, originOf: (column: string) => string): Choices {
-  const main = [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)].map(originOf);
+function prune(choices: Choices, mainColumns: string[], originOf: (column: string) => string): Choices {
+  const main = mainColumns.map(originOf);
   const group = choices.group && main.includes(originOf(choices.group)) ? '' : choices.group;
   const used = group ? [...main, originOf(group)] : main;
   const breakdowns = choices.breakdowns.filter((c) => !used.includes(originOf(c)));
@@ -88,6 +104,10 @@ function toRequest(
   if (template.id === 'distribution') {
     if (!choices.variable) return null;
     return { ...request, variable: choices.variable, missing };
+  }
+  if (template.id === 'ratio') {
+    const ratio = ratioRequest(template, choices.ratio);
+    return ratio && { ...request, ...ratio, missing };
   }
   if (!choices.measure) return null;
   return { ...request, measure: choices.measure };
@@ -188,6 +208,7 @@ export function useAnalysisTemplate() {
     return () => controller.abort();
   }, [organizationId, datasetId, resourceId, edition, catalogAttempt]);
 
+  const criteria = useMemo(() => catalog?.criteria ?? [], [catalog]);
   const template = useMemo(
     () =>
       catalog?.resourceId === resourceId
@@ -201,7 +222,7 @@ export function useAnalysisTemplate() {
       const next = catalog?.templates.find((t) => t.id === id);
       if (!next?.compatible) return;
       setTemplateId(id);
-      setChoices(defaultChoices(next));
+      setChoices(defaultChoices(next, catalog?.criteria ?? []));
       setMissing(next.missing?.default ?? 'exclude');
       setResult(null);
       setRunError(null);
@@ -261,24 +282,37 @@ export function useAnalysisTemplate() {
     setRunAttempt((value) => value + 1);
   }, []);
 
+  /** Every change of what is chosen goes through here, to drop what no longer fits with it. */
+  const change = useCallback(
+    (next: (current: Choices) => Choices) =>
+      setChoices((current) => {
+        const choices = next(current);
+        return prune(choices, mainColumnsOf(template, choices, criteria), originOf);
+      }),
+    [template, criteria, originOf],
+  );
+
   const setChoice = useCallback(
-    <K extends keyof Choices>(key: K, value: Choices[K]) =>
-      setChoices((current) => prune({ ...current, [key]: value }, originOf)),
-    [originOf],
+    <K extends keyof Choices>(key: K, value: Choices[K]) => change((current) => ({ ...current, [key]: value })),
+    [change],
+  );
+
+  const changeRatio = useCallback(
+    (next: (ratio: RatioChoices) => RatioChoices) =>
+      change((current) => ({ ...current, ratio: next(current.ratio) })),
+    [change],
   );
 
   const toggleCondition = useCallback(
     (condition: ConditionInput) =>
-      setChoices((current) => prune({ ...current, conditions: toggled(current.conditions, condition) }, originOf)),
-    [originOf],
+      change((current) => ({ ...current, conditions: toggled(current.conditions, condition) })),
+    [change],
   );
 
   const toggleBreakdown = useCallback(
     (column: string) =>
-      setChoices((current) =>
-        prune({ ...current, breakdowns: toggled(current.breakdowns, column) }, originOf),
-      ),
-    [originOf],
+      change((current) => ({ ...current, breakdowns: toggled(current.breakdowns, column) })),
+    [change],
   );
 
   return {
@@ -295,8 +329,11 @@ export function useAnalysisTemplate() {
     retryCatalog: () => setCatalogAttempt((value) => value + 1),
     template,
     chooseTemplate,
+    criteria,
     choices,
+    mainColumns: mainColumnsOf(template, choices, criteria),
     setChoice,
+    changeRatio,
     toggleCondition,
     toggleBreakdown,
     originOf,
