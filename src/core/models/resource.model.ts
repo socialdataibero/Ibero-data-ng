@@ -79,6 +79,8 @@ export interface SourceMetadataColumn {
   indicatorRule?: { column: string; min: number };
   categories?: SourceMetadataCategory[];
   positiveValue?: string;
+  /** What it measures (`Concept`), to find it whatever its name. */
+  concept?: string;
   notApplicableLabel?: string;
   unit?: string;
   geoLevel?: GeoLevel;

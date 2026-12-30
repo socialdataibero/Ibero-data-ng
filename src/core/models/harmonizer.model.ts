@@ -249,6 +249,24 @@ export interface UniverseRule {
   min: number;
 }
 
+/**
+ * Qué mide una variable, para que las plantillas la encuentren aunque cada encuesta la llame
+ * distinto. Es la lista cerrada del servidor (variable-role.ts).
+ */
+export const CONCEPT_LABEL = {
+  habla_lengua_indigena: 'Habla lengua indígena',
+  pertenencia_indigena: 'Se considera indígena',
+  habla_espanol: 'Habla español',
+  afrodescendiente: 'Se considera afrodescendiente',
+  sexo: 'Sexo',
+  edad: 'Edad',
+  alfabetismo: 'Sabe leer y escribir',
+  nivel_academico: 'Nivel de escolaridad',
+  escolaridad_acumulada: 'Años de escolaridad',
+} as const;
+export type Concept = keyof typeof CONCEPT_LABEL;
+export const CONCEPTS = Object.keys(CONCEPT_LABEL) as Concept[];
+
 /** Uso en análisis de una variable canónica; todo `null` = sin describir. */
 export interface VariableAnalysis {
   role: VariableRole | null;
@@ -258,6 +276,7 @@ export interface VariableAnalysis {
   /** Universo del indicador, si es más estrecho que el de la pregunta; se cumplen los dos. */
   indicatorRule: UniverseRule | null;
   positiveValue: string | null;
+  concept: Concept | null;
   geoLevel: GeoLevel | null;
   unit: string | null;
   disaggregation: Disaggregation | null;

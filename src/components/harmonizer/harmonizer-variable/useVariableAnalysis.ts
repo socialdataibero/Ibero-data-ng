@@ -4,6 +4,7 @@ import { errorMessage } from '../../../core/api/http';
 import {
   CODED_ROLES,
   DISAGGREGABLE_ROLES,
+  type Concept,
   type GeoLevel,
   type ValueType,
   type VariableAnalysis,
@@ -28,6 +29,7 @@ export interface AnalysisForm {
   indicatorVariable: string;
   indicatorMin: string;
   positiveValue: string;
+  concept: Concept | '';
   geoLevel: GeoLevel | '';
   unit: string;
   splits: boolean;
@@ -47,6 +49,7 @@ function toForm(a: VariableAnalysis): AnalysisForm {
     indicatorVariable: a.indicatorRule?.variable ?? '',
     indicatorMin: a.indicatorRule ? String(a.indicatorRule.min) : '',
     positiveValue: a.positiveValue ?? '',
+    concept: a.concept ?? '',
     geoLevel: a.geoLevel ?? '',
     unit: a.unit ?? '',
     splits: d !== null,
@@ -77,6 +80,7 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
       universeRule: null,
       indicatorRule: null,
       positiveValue: null,
+      concept: null,
       geoLevel: null,
       unit: null,
       disaggregation: null,
@@ -97,6 +101,7 @@ function toPayload(f: AnalysisForm): VariableAnalysis {
     universeRule: toRule(f.universeVariable, f.universeMin),
     indicatorRule: toRule(f.indicatorVariable, f.indicatorMin),
     positiveValue: role === 'dichotomous' ? text(f.positiveValue) : null,
+    concept: f.concept === '' ? null : f.concept,
     geoLevel: role === 'geographic' && f.geoLevel !== '' ? f.geoLevel : null,
     unit: role === 'measure' ? text(f.unit) : null,
     disaggregation: splits

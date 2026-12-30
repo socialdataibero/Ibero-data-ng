@@ -1,10 +1,13 @@
 import { TableScroll } from '../../shared/table-scroll/TableScroll';
 import { Button } from 'sectei-library';
 import {
+  CONCEPTS,
+  CONCEPT_LABEL,
   GEO_LEVELS,
   GEO_LEVEL_LABEL,
   VARIABLE_ROLES,
   VARIABLE_ROLE_LABEL,
+  type Concept,
   type GeoLevel,
   type ValueType,
   type VariableAnalysis,
@@ -44,7 +47,7 @@ interface Props {
   onSaved: (analysis: VariableAnalysis) => void;
 }
 
-/** «Uso en análisis»: role, universe, "yes" code, level, unit and groups of a canonical variable. */
+/** «Uso en análisis»: role, universe, concept, "yes" code, level, unit and groups of a canonical variable. */
 export function VariableAnalysisSection(props: Props) {
   const { suggestedRole, knownCodes, codeLabel, canEdit } = props;
   const {
@@ -164,6 +167,30 @@ export function VariableAnalysisSection(props: Props) {
               cuenta la más alta.
             </MinimumRuleField>
           </>
+        ) : null}
+
+        {form.role !== '' ? (
+          <div className="c-harmonizer-variable__field">
+            <label htmlFor="analysis-concept">Concepto (opcional)</label>
+            <select
+              id="analysis-concept"
+              value={form.concept}
+              disabled={disabled}
+              onChange={(e) => set('concept', e.target.value as Concept | '')}
+            >
+              <option value="">— ninguno —</option>
+              {CONCEPTS.map((concept) => (
+                <option key={concept} value={concept}>
+                  {CONCEPT_LABEL[concept]}
+                </option>
+              ))}
+            </select>
+            <p className="form-help">
+              Qué mide la variable, si es una de esta lista. Con él, las plantillas la encuentran
+              aunque tenga otro nombre. Para los criterios de población indígena, «Habla lengua
+              indígena» y «Se considera indígena» deben ser de sí o no.
+            </p>
+          </div>
         ) : null}
 
         {form.role === 'dichotomous' ? (

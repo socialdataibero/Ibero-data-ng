@@ -2,10 +2,12 @@ import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ANALYSIS_UNIT_LABEL,
+  CONCEPT_LABEL,
   GEO_LEVEL_LABEL,
   SOURCE_DESIGN_LABEL,
   SOURCE_ROLE_LABEL,
   VARIABLE_ROLE_LABEL,
+  type Concept,
   type SourceRole,
   type VariableRole,
 } from '../../core/models/harmonizer.model';
@@ -257,6 +259,12 @@ export function SourceMetadataSummary({
                       <span className="text-color-secondary">
                         {' '}
                         · {categoriesText(c.categories.filter((k) => k.kind === 'value').length)}
+                      </span>
+                    ) : null}
+                    {c.concept ? (
+                      <span className="text-color-secondary">
+                        {' '}
+                        · concepto: {CONCEPT_LABEL[c.concept as Concept] ?? c.concept}
                       </span>
                     ) : null}
                   </td>

@@ -1,3 +1,4 @@
+import { CONCEPT_LABEL, type Concept } from '../models/harmonizer.model';
 import { param, type ApiErrorBody } from './api-error-body';
 
 const VALUE_TYPE_LABEL: Record<string, string> = {
@@ -52,6 +53,7 @@ const ANALYSIS_FIELD_TEXT: Record<string, string> = {
   role: 'el rol',
   universe: 'a quién se le preguntó',
   positiveValue: 'el valor que cuenta como «sí»',
+  concept: 'el concepto',
   geoLevel: 'el nivel territorial',
   unit: 'la unidad',
   disaggregation: 'el uso para partir resultados',
@@ -318,6 +320,8 @@ const MESSAGES: Record<string, (b: ApiErrorBody) => string> = {
     param(b, 'role') === 'measure'
       ? `La variable «${param(b, 'variable')}» solo puede ser una cantidad si su tipo está confirmado como número (entero o decimal) en el mapeo.`
       : `La variable «${param(b, 'variable')}» tiene códigos como valores (${ANALYSIS_ROLE_TEXT[param(b, 'role')] ?? param(b, 'role')}), así que su tipo debe ser texto o quedar sin confirmar, no ${VALUE_TYPE_LABEL[param(b, 'dataType')] ?? param(b, 'dataType')}. Cambia primero el rol o el tipo.`,
+  variable_concept_taken: (b) =>
+    `En la edición «${param(b, 'edition')}», las variables «${param(b, 'variable')}» y «${param(b, 'other')}» tendrían el mismo concepto, «${CONCEPT_LABEL[param(b, 'concept') as Concept] ?? param(b, 'concept')}». Sólo una puede tenerlo: quítaselo a la otra en su «Uso en análisis».`,
   variable_positive_value_unknown: (b) => {
     const known = quoteList(b.params?.known);
     return `«${param(b, 'value')}» no es un código de la variable.${known ? ` Sus códigos son: ${known}.` : ''}`;
