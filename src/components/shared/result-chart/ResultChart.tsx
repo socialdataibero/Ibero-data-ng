@@ -10,6 +10,8 @@ import type {
 import {
   basisText,
   formatValue,
+  gapLines,
+  gapScale,
   groupLabel,
   isDerived,
   emptyText,
@@ -93,7 +95,7 @@ function pointsOf(rows: ResultRow[], result: TemplateResult, bases: SingleBase[]
         `${groupLabel(row, result)}${seriesLabel(row, result) ? ` · ${shortSeries(seriesLabel(row, result))}` : ''}`,
         bases.length > 1 ? BASE_LABEL[base] : null,
         value === null ? emptyText(figure) : formatValue(value, result, digits),
-        basisText(row, result, base),
+        ...(row.brecha ? gapLines(row.brecha, result) : [basisText(row, result, base)]),
         ...precisionDetail(figure, rowCases(row, base)),
       ];
       return {
@@ -117,6 +119,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
   const bases: SingleBase[] = options.base === 'both' ? ['own', 'total'] : [options.base];
   const grouped = result.dimensions.group !== null;
   const proportion = result.value.kind === 'proportion';
+  const gap = result.value.kind === 'gap';
 
   const panels = useMemo(() => {
     if (result.rows.length === 0 || options.chart === 'numero_destacado') return [];
@@ -125,7 +128,9 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
     const tick = (d: number) =>
       proportion
         ? `${(d * 100).toLocaleString('es-MX', { maximumFractionDigits: digits + 1 })}%`
-        : d.toLocaleString('es-MX');
+        : gap
+          ? (d * gapScale(result)).toLocaleString('es-MX', { maximumFractionDigits: digits + 1, signDisplay: 'exceptZero' })
+          : d.toLocaleString('es-MX');
 
     if (options.chart === 'barras_apiladas_100') {
       // A sum of other rows would take the bar past 100%.
@@ -209,7 +214,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       // Without a group, each bar is a series (a condition, or a category of a distribution).
       if (!grouped) points = points.map((p) => ({ ...p, group: shortSeries(p.series) || p.group }));
       if (options.sort === 'value') {
-        const first = (g: string) => points.find((p) => p.group === g)?.value ?? -1;
+        const first = (g: string) => points.find((p) => p.group === g)?.value ?? -Number.MAX_VALUE;
         // «No especificado» and «No aplica» are not part of the ranking: they go last, before the sums.
         const sums = new Set(points.filter((p) => isDerived(p.row)).map((p) => p.group));
         const last = (g: string) => (sums.has(g) ? 2 : Number(isMissingLabel(g)));
@@ -223,7 +228,9 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       const fy = both ? 'group' : undefined;
       const fill = both
         ? 'base'
-        : (p: Point) => (isMissingLabel(p.group) || isMissingLabel(p.series) ? GRAY : isDerived(p.row) ? DERIVED_COLOR : BAR_COLOR);
+        : gap
+          ? (p: Point) => (p.row.brecha?.cabe_en_margen ? GRAY : BAR_COLOR)
+          : (p: Point) => (isMissingLabel(p.group) || isMissingLabel(p.series) ? GRAY : isDerived(p.row) ? DERIVED_COLOR : BAR_COLOR);
       const low = points.filter((p) => p.precision === 'baja' && p.value !== null);
       const withInterval = points.filter((p) => p.lo !== null);
       const empty = points.filter((p) => p.value === null);
@@ -326,12 +333,13 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
         options: {
           ariaLabel: result.texts.title,
           width: Math.max(width, labelWidth + 180),
-          height: both ? groups.length * 44 + 60 : groups.length * 28 + 56,
+          height: both ? groups.length * 44 + 60 : groups.length * 28 + (gap ? 72 : 56),
           marginLeft: both ? 8 : labelWidth,
           marginTop: options.showReference && reference !== null && !both ? 36 : 24,
+          ...(gap ? { marginBottom: 44 } : {}),
           marginRight: 24,
           style: { fontSize: '13px', fontFamily: 'inherit', background: 'transparent' },
-          x: { domain, tickFormat: tick, label: null, grid: true },
+          x: { domain, tickFormat: tick, label: gap ? (result.value.of === 'proportion' ? 'puntos porcentuales' : result.value.unit) : null, labelArrow: 'none', labelOffset: 34, grid: true },
           y: both ? { axis: null, domain: bases.map((b) => BASE_LABEL[b]) } : { domain: groups, label: null, tickFormat: axisLabel },
           ...(both
             ? {
@@ -348,7 +356,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
         } as Plot.PlotOptions,
       };
     });
-  }, [result, options, width, grouped, proportion, bases.join()]);
+  }, [result, options, width, grouped, proportion, gap, bases.join()]);
 
   // Without a group the bars are the totals; with one, the totals are only in the stacked chart.
   const hasLow = result.rows.some(
@@ -367,9 +375,12 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
           <PlotFigure options={panel.options} labels={panel.labels} />
         </figure>
       ))}
-      {options.chart !== 'numero_destacado' && (hasLow || options.showInterval) ? (
+      {options.chart !== 'numero_destacado' && (hasLow || options.showInterval || gap) ? (
         <p className="c-result-chart__legend-note">
           {[
+            gap && result.rows.some((r) => r.brecha?.cabe_en_margen)
+              ? 'En gris, la diferencia cabe en el margen de error: no se puede afirmar que un grupo esté por encima del otro.'
+              : null,
             hasLow
               ? `${LOW_MARK} Precisión baja: coeficiente de variación de 30% o más, o menos de 30 registros.`
               : null,

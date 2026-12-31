@@ -18,6 +18,14 @@ import {
   ratioRequest,
   type RatioChoices,
 } from '../../core/utils/template-ratio';
+import {
+  EMPTY_GAP,
+  defaultGap,
+  gapColumns,
+  gapMode,
+  gapRequest,
+  type GapChoices,
+} from '../../core/utils/template-gap';
 import { useTemplateSource } from './useTemplateSource';
 import type {
   Base,
@@ -39,6 +47,7 @@ export interface Choices {
   measure: string;
   ratio: RatioChoices;
   combination: CombinationChoices;
+  gap: GapChoices;
   group: string;
   breakdowns: string[];
 }
@@ -49,6 +58,7 @@ const EMPTY_CHOICES: Choices = {
   measure: '',
   ratio: EMPTY_RATIO,
   combination: EMPTY_COMBINATION,
+  gap: EMPTY_GAP,
   group: '',
   breakdowns: [],
 };
@@ -57,8 +67,13 @@ const EMPTY_CHOICES: Choices = {
 function mainColumnsOf(template: TemplateListing | null, choices: Choices, criteria: Criterion[]): string[] {
   if (template?.id === 'ratio') return ratioColumns(template, choices.ratio, criteria);
   if (template?.id === 'combinations') return combinationColumns(template, choices.combination, criteria);
+  if (template?.id === 'gap') return gapColumns(template, choices.gap, criteria);
   return [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)].filter(Boolean);
 }
+
+/** The column of the file an option is read from: age groups are still the age. */
+const originIn = (template: TemplateListing | null) => (column: string) =>
+  template?.inputs.flatMap((i) => i.options).find((o) => o.column === column)?.origin ?? column;
 
 /** Reasonable first choices so the user sees a result with one click: the first options. */
 function defaultChoices(template: TemplateListing, criteria: Criterion[]): Choices {
@@ -71,6 +86,7 @@ function defaultChoices(template: TemplateListing, criteria: Criterion[]): Choic
     measure: options('measure')[0]?.column ?? '',
     ratio: template.presets?.[0] ? choosePreset(template, EMPTY_RATIO, template.presets[0].id) : EMPTY_RATIO,
     combination: template.id === 'combinations' ? defaultCombination(template) : EMPTY_COMBINATION,
+    gap: template.id === 'gap' ? defaultGap(template, criteria, originIn(template)) : EMPTY_GAP,
     group: groups.find((o) => o.role === 'geographic')?.column ?? '',
     breakdowns: [],
   };
@@ -123,6 +139,10 @@ function toRequest(
   if (template.id === 'combinations') {
     const combination = combinationRequest(template, choices.combination);
     return combination && { ...request, ...combination, missing };
+  }
+  if (template.id === 'gap') {
+    const gap = gapRequest(template, choices.gap, choices.group);
+    return gap && { ...request, ...gap, missing };
   }
   if (!choices.measure) return null;
   return { ...request, measure: choices.measure };
@@ -243,6 +263,8 @@ export function useAnalysisTemplate() {
       setRunError(null);
       setLive(false);
       setBase('own');
+      // The margin is what tells whether there is a gap.
+      setShowInterval(id === 'gap');
       shape.current = '';
       ordered.current = '';
     },
@@ -286,11 +308,7 @@ export function useAnalysisTemplate() {
     return () => controller.abort();
   }, [organizationId, datasetId, request, live, runAttempt]);
 
-  const originOf = useCallback(
-    (column: string) =>
-      template?.inputs.flatMap((i) => i.options).find((o) => o.column === column)?.origin ?? column,
-    [template],
-  );
+  const originOf = useMemo(() => originIn(template), [template]);
 
   const calculate = useCallback(() => {
     setLive(true);
@@ -321,6 +339,11 @@ export function useAnalysisTemplate() {
   const changeCombination = useCallback(
     (next: (combination: CombinationChoices) => CombinationChoices) =>
       change((current) => ({ ...current, combination: next(current.combination) })),
+    [change],
+  );
+
+  const changeGap = useCallback(
+    (next: (gap: GapChoices) => GapChoices) => change((current) => ({ ...current, gap: next(current.gap) })),
     [change],
   );
 
@@ -356,6 +379,8 @@ export function useAnalysisTemplate() {
     setChoice,
     changeRatio,
     changeCombination,
+    changeGap,
+    gapMode: template?.id === 'gap' ? gapMode(template, choices.gap) : null,
     toggleCondition,
     toggleBreakdown,
     originOf,

@@ -1,4 +1,4 @@
-import type { Base, Precision, ResultRow, TemplateResult } from '../models/analysis-template.model';
+import type { Base, GapFigure, GapRow, Precision, ResultRow, TemplateResult } from '../models/analysis-template.model';
 import { csvText } from './csv';
 import { breakdownCode, breakdownLabel } from './template-breakdowns';
 
@@ -22,10 +22,24 @@ export interface Figure {
 }
 
 export function rowFigure(row: ResultRow, base: SingleBase): Figure {
+  if (row.brecha) return differenceFigure(row.brecha);
   return base === 'total'
     ? { value: row.proporcion_total, lo: row.li_total, hi: row.ls_total, cv: row.cv_total, precision: row.precision_total, motivo: row.motivo_total }
     : { value: row.razon ?? row.promedio ?? row.proporcion, lo: row.li, hi: row.ls, cv: row.cv, precision: row.precision, motivo: row.motivo };
 }
+
+/** The difference of a gap. It has no level of precision, only a state when there is something to say. */
+function differenceFigure({ diferencia, li_diferencia, ls_diferencia, estado, motivo }: GapRow): Figure {
+  return {
+    value: diferencia, lo: li_diferencia, hi: ls_diferencia, cv: null,
+    precision: estado === '' ? null : estado === 'omitida' ? 'baja' : estado, motivo,
+  };
+}
+
+/** The figure of one of the two groups of a gap, as that of a proportion or a mean. */
+export const sideFigure = ({ cifra, li, ls, cv, precision, motivo }: GapFigure): Figure => ({
+  value: cifra, lo: li, hi: ls, cv, precision, motivo,
+});
 
 /** The count `num` of a row, with its own interval and precision. */
 export function countFigure(row: ResultRow): Figure {
@@ -80,12 +94,15 @@ export function lowPrecisionSummary(rows: ResultRow[], base: Base): string | nul
     const shown = figures.filter((f) => f.precision !== null && (f.value !== null || f.precision === 'baja'));
     return { low: shown.filter((f) => f.precision === 'baja').length, all: shown.length };
   };
-  const main = tally(rows.flatMap((row) => bases.map((b) => rowFigure(row, b))));
+  // The difference of a gap has no precision: those of its two groups do.
+  const figuresOf = (row: ResultRow) =>
+    row.brecha ? [row.brecha.a, row.brecha.b].map(sideFigure) : bases.map((b) => rowFigure(row, b));
+  const main = tally(rows.flatMap(figuresOf));
   const counts = tally(rows.filter((row) => row.precision_num !== null).map(countFigure));
   if (main.low === 0 && counts.low === 0) return null;
   const n = (t: { low: number; all: number }) => `${formatCount(t.low)} de ${formatCount(t.all)}`;
   const omitted = rows.some((row) =>
-    [countFigure(row), ...bases.map((b) => rowFigure(row, b))].some((f) => f.precision === 'baja' && f.value === null),
+    [...(row.brecha ? [] : [countFigure(row)]), ...figuresOf(row)].some((f) => f.precision === 'baja' && f.value === null),
   );
   if (omitted) {
     const parts = [main.low > 0 ? `${n(main)} cifras` : '', counts.low > 0 ? `${n(counts)} conteos` : ''];
@@ -95,7 +112,7 @@ export function lowPrecisionSummary(rows: ResultRow[], base: Base): string | nul
 }
 
 /** The records of the source behind the denominator of a row. */
-export function rowCases(row: ResultRow, base: SingleBase): number {
+export function rowCases(row: ResultRow, base: SingleBase): number | null {
   return base === 'total' ? (row.casos_total ?? row.casos) : row.casos;
 }
 
@@ -108,7 +125,7 @@ export function formatCount(n: number | null): string {
 /** Percentages use one decimal, two when every figure of the view is under 1% (section 6.7). */
 export function percentDigits(values: (number | null)[]): number {
   const present = values.filter((v): v is number => v !== null);
-  return present.length > 0 && present.every((v) => v < 0.01) ? 2 : 1;
+  return present.length > 0 && present.every((v) => Math.abs(v) < 0.01) ? 2 : 1;
 }
 
 export function formatValue(
@@ -117,11 +134,44 @@ export function formatValue(
   digits = 1,
 ): string {
   if (value === null) return 'Sin dato';
+  if (result.value.kind === 'gap') {
+    const unit = result.value.unit ? ` ${result.value.unit}` : '';
+    return `${signed(value * gapScale(result), digits)}${unit}`;
+  }
   if (result.value.kind === 'proportion') {
     return `${(value * 100).toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
   }
   const mean = value.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return result.value.unit ? `${mean} ${result.value.unit}` : mean;
+}
+
+/** Differences of a proportion are shown in points. */
+export const gapScale = (result: Pick<TemplateResult, 'value'>) => (result.value.of === 'proportion' ? 100 : 1);
+
+/** «+17.3», «-3.7»: a difference always says which way it goes. */
+const signed = (value: number, digits: number) =>
+  value.toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: 'exceptZero' });
+
+/** The figure of one of the groups of a gap: «21.0%», «6.2 grados». */
+export function formatSide(value: number | null, result: Pick<TemplateResult, 'value'>, digits = 1): string {
+  const { of, unit } = result.value;
+  return formatValue(value, { value: of === 'mean' ? { kind: 'mean', label: '', unit } : { kind: 'proportion', label: '', unit: null } }, digits);
+}
+
+/** «5.7 veces»; under 2 with two decimals: 0.96 and 1.04 are not the same. */
+export function formatQuotient(value: number | null): string {
+  if (value === null) return '—';
+  const digits = value < 2 ? 2 : 1;
+  return `${value.toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits })} veces`;
+}
+
+export const WITHIN_MARGIN = 'Cabe en el margen de error';
+
+/** Its two figures, how many times one is the other and whether the sample tells them apart. */
+export function gapLines({ a, b, cociente, cabe_en_margen }: GapRow, result: TemplateResult): string[] {
+  const side = (f: GapFigure) =>
+    `${f.nombre}: ${f.cifra === null ? emptyText(sideFigure(f)) : formatSide(f.cifra, result)}${f.precision === 'baja' && f.cifra !== null ? '*' : ''}`;
+  return [side(a), side(b), ...(cociente === null ? [] : [formatQuotient(cociente)]), ...(cabe_en_margen ? [WITHIN_MARGIN] : [])];
 }
 
 /** What a figure rests on: the people counted in it. */
@@ -153,6 +203,11 @@ export function valueDomain(
     }),
   );
   const max = Math.max(0, ...ranges.map((range) => range[1]));
+  // A difference goes to either side of 0, and all of them can be on one.
+  if (result.value.kind === 'gap') {
+    const low = Math.min(0, ...ranges.map((range) => range[0]));
+    return low === 0 && max === 0 ? [0, 1 / gapScale(result)] : [low * 1.1, max * 1.1];
+  }
   const min = Math.min(0, ...ranges.map((range) => range[0])) * 1.1;
   return [
     min,
@@ -186,6 +241,22 @@ export const isDerived = (row: ResultRow) => row.fila === 'derivada';
 export function isMissingLabel(label: string | null): boolean {
   return !!label && /^no (especificado|aplica)/i.test(label);
 }
+
+const SIDE_COLUMNS = ['num', 'den', 'ee', 'casos', 'cifra', 'cv', 'li', 'ls', 'precision', 'motivo'] as const;
+const DIFFERENCE_COLUMNS = [
+  'diferencia', 'ee_diferencia', 'li_diferencia', 'ls_diferencia', 'cabe_en_margen',
+  'cociente', 'ee_log_cociente', 'li_cociente', 'ls_cociente', 'estado', 'motivo',
+] as const;
+/** The columns of a gap, those of each group with `_a` or `_b`. */
+const GAP_COLUMNS = [
+  'compara_a', 'compara_b', ...(['a', 'b'] as const).flatMap((s) => SIDE_COLUMNS.map((c) => `${c}_${s}`)), ...DIFFERENCE_COLUMNS,
+];
+const gapCells = (g: GapRow) => [
+  g.a.nombre,
+  g.b.nombre,
+  ...[g.a, g.b].flatMap((side) => SIDE_COLUMNS.map((c) => side[c])),
+  ...DIFFERENCE_COLUMNS.map((c) => (c === 'cabe_en_margen' && g[c] !== null ? (g[c] ? 'sí' : 'no') : g[c])),
+];
 
 /**
  * The result table as CSV (section 2.9): every row and column, numerators and denominators
@@ -239,7 +310,8 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
   const cell = (v: unknown) =>
     v === null || v === undefined ? '' : typeof v === 'string' ? csvText(v) : String(v);
   const breakdowns = result.dimensions.breakdowns ?? [];
-  const split = used.indexOf('num');
+  const split = used.findIndex((c) => columns.indexOf(c) >= columns.indexOf('num'));
+  const gap = result.value?.kind === 'gap';
   return [
     [
       `# ${result.texts.title}. Fuente: ${result.source.title}. ${result.texts.note} Generado el ${now.toLocaleDateString('es-MX')}.`,
@@ -250,6 +322,7 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
         const name = csvText(`desag_${dimension.column.toLowerCase()}`);
         return [`${name}_codigo`, name];
       }),
+      ...(gap ? GAP_COLUMNS : []),
       ...used.slice(split),
     ],
     ...result.rows.map((r) => [
@@ -258,6 +331,7 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
         csvText(breakdownCode(r, dimension)),
         csvText(breakdownLabel(r, dimension)),
       ]),
+      ...(gap ? gapCells(r.brecha!).map(cell) : []),
       ...used.slice(split).map((c) => cell(r[c])),
     ]),
   ];

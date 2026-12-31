@@ -3,8 +3,8 @@
  * (`template-catalog.ts` and `template-run.ts`; README "Analysis templates (demo)").
  */
 
-export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean' | 'ratio' | 'combinations';
-export type InputName = 'variable' | 'conditions' | 'numerator' | 'denominator' | 'measure' | 'group' | 'breakdowns';
+export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean' | 'ratio' | 'combinations' | 'gap';
+export type InputName = 'variable' | 'conditions' | 'numerator' | 'denominator' | 'measure' | 'compare' | 'group' | 'breakdowns';
 export type CriterionId = 'lengua' | 'autoadscripcion' | 'habla_y_se_considera';
 export type Multiplier = 100 | 1000;
 export type MissingChoice = 'exclude' | 'include';
@@ -66,7 +66,7 @@ export interface TemplateInput {
   multiple?: { min: number; max: number };
   maxCategories?: number;
   options: InputOption[];
-  /** Only in the inputs that take conditions. */
+  /** Only in the inputs that take conditions, and in the two groups of a gap. */
   variables?: ConditionVariable[];
 }
 
@@ -84,6 +84,32 @@ export interface TemplateListing {
   presets?: RatioPreset[];
   /** Only in the combinations: the sets of conditions with a name this edition can compute. */
   combinations?: CombinationPreset[];
+  /** Only in a gap: those with a name this edition can compute. */
+  gaps?: GapPreset[];
+}
+
+/** Two groups between themselves, or each category of the group against the total. */
+export type GapMode = 'pair' | 'reference';
+
+/** Two categories of a variable, or who meets a criterion (`si`) and who does not (`no`). */
+export interface GapComparison {
+  variable?: string;
+  criterion?: CriterionId;
+  a?: string;
+  b?: string;
+}
+
+export interface GapPreset {
+  id: string;
+  name: string;
+  definition: string;
+  mode: GapMode;
+  conditions: ConditionInput[];
+  measure: string | null;
+  compare: GapComparison | null;
+  criterion: CriterionId | null;
+  /** Every variable of the file it uses. */
+  columns: string[];
 }
 
 export interface CombinationPreset {
@@ -147,7 +173,10 @@ export interface TemplateRequest {
   group?: string | null;
   missing?: MissingChoice;
   lowPrecision?: LowPrecisionChoice;
-  /** A ratio or some combinations: with a name, or the conditions written here. */
+  /** Only in a gap. */
+  mode?: GapMode;
+  compare?: GapComparison;
+  /** A ratio, some combinations or a gap: with a name, or the conditions written here. */
   preset?: string;
   numerator?: ConditionInput[];
   denominator?: ConditionInput[];
@@ -168,6 +197,39 @@ export type Precision =
   | 'sin información'
   | 'sin error de muestreo'
   | 'diseño no declarado';
+
+/** The figure of one of the two groups of a gap: a share from 0 to 1 or a mean. */
+export interface GapFigure {
+  nombre: string;
+  num: number | null;
+  den: number | null;
+  ee: number | null;
+  casos: number;
+  cifra: number | null;
+  cv: number | null;
+  li: number | null;
+  ls: number | null;
+  precision: Precision;
+  motivo: string;
+}
+
+/** A row of a gap: A − B and A ÷ B, with their 90% intervals. It has no level of precision. */
+export interface GapRow {
+  a: GapFigure;
+  b: GapFigure;
+  diferencia: number | null;
+  ee_diferencia: number | null;
+  li_diferencia: number | null;
+  ls_diferencia: number | null;
+  /** The interval includes 0: one group cannot be said to be over the other. */
+  cabe_en_margen: boolean | null;
+  cociente: number | null;
+  ee_log_cociente: number | null;
+  li_cociente: number | null;
+  ls_cociente: number | null;
+  estado: '' | 'omitida' | Exclude<Precision, 'alta' | 'moderada' | 'baja'>;
+  motivo: string;
+}
 
 /** One row of the result table (column names of the proposal, section 3.6). */
 export interface ResultRow {
@@ -194,7 +256,7 @@ export interface ResultRow {
   /** Standard error of `num`, in the units counted; `null` in a mean. */
   ee_num: number | null;
   /** Records behind `den`, `den_total` and `num`. */
-  casos: number;
+  casos: number | null;
   casos_total: number | null;
   casos_num: number | null;
   /** The figure: a share from 0 to 1, a mean or a ratio per 100 or 1000. `null`: see `precision` and `motivo`. */
@@ -205,8 +267,8 @@ export interface ResultRow {
   cv: number | null;
   li: number | null;
   ls: number | null;
-  precision: Precision;
-  motivo: string;
+  precision: Precision | null;
+  motivo: string | null;
   proporcion_total: number | null;
   cv_total: number | null;
   li_total: number | null;
@@ -219,6 +281,8 @@ export interface ResultRow {
   ls_num: number | null;
   precision_num: Precision | null;
   motivo_num: string | null;
+  /** Only in a gap, where every figure is here and the columns above are `null`. */
+  brecha?: GapRow | null;
   es_total: boolean;
 }
 
@@ -251,6 +315,14 @@ export interface TemplateResult {
       multiplier: Multiplier;
     } | null;
     combination?: { preset: string | null; conditions: ConditionInput[]; criterion: CriterionId | null } | null;
+    gap?: {
+      preset: string | null;
+      conditions: ConditionInput[];
+      measure: string | null;
+      mode: GapMode;
+      compare: GapComparison | null;
+      criterion: CriterionId | null;
+    } | null;
   };
   dimensions: {
     breakdowns: BreakdownDimension[];
@@ -258,7 +330,9 @@ export interface TemplateResult {
     series: { column: 'criterio' | 'corte'; codeColumn: 'criterio' | 'corte_codigo'; label: string } | null;
   };
   value: {
-    kind: 'proportion' | 'mean' | 'ratio';
+    /** `gap`: a difference, in points of a proportion or in the unit of a mean (`of`). */
+    kind: 'proportion' | 'mean' | 'ratio' | 'gap';
+    of?: 'proportion' | 'mean';
     label: string;
     unit: string | null;
     /** A figure to compare with, instead of the total: as many men as women. */

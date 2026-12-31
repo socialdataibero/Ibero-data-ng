@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ResultRow, TemplateResult } from '../models/analysis-template.model';
-import { countFigure, emptyText, formatCount, intervalText, lowPrecisionSummary, precisionDetail, precisionSymbol, precisionText, resultCsvRows, rowCases, rowFigure } from './template-result';
+import { countFigure, emptyText, formatCount, formatQuotient, formatSide, formatValue, gapLines, intervalText, lowPrecisionSummary, precisionDetail, precisionSymbol, precisionText, resultCsvRows, rowCases, rowFigure, valueDomain } from './template-result';
 
 const row: ResultRow = {
   fuente: 'Censo', edicion: 2020, indicador: 'Habla lengua', criterio: null, nivel: 'nacional',
@@ -98,5 +98,55 @@ describe('records behind a figure', () => {
     } as unknown as TemplateResult);
     const at = (column: string) => cells[header.indexOf(column)];
     expect(['ee_num', 'casos', 'casos_total', 'casos_num'].map(at)).toEqual(['54.5', '56', '98', '37']);
+  });
+});
+
+describe('a gap', () => {
+  const side = (nombre: string, cifra: number, precision: 'alta' | 'baja') => ({
+    nombre, num: 10, den: 100, ee: 0.01, casos: 40, cifra, cv: 0.1, li: cifra - 0.02, ls: cifra + 0.02, precision, motivo: '',
+  });
+  const gap = (a: number, b: number, half: number): ResultRow => ({
+    ...row, num: null, den: null, casos: null, proporcion: null, precision: null, motivo: null,
+    brecha: {
+      a: side('Mujer', a, 'baja'), b: side('Hombre', b, 'alta'),
+      diferencia: a - b, ee_diferencia: half / 1.645, li_diferencia: a - b - half, ls_diferencia: a - b + half,
+      cabe_en_margen: Math.abs(a - b) <= half, cociente: a / b, ee_log_cociente: 0.1, li_cociente: 0.5, ls_cociente: 2, estado: '', motivo: '',
+    },
+  });
+  const result = (of: 'proportion' | 'mean', unit: string | null, rows: ResultRow[] = []) =>
+    ({ value: { kind: 'gap', of, label: 'Diferencia', unit }, bases: null, rows, dimensions: { group: null, breakdowns: [] }, texts: {} }) as unknown as TemplateResult;
+  const points = result('proportion', 'puntos');
+
+  it('is written with its sign, in points or in the unit of the mean', () => {
+    expect(formatValue(0.17304, points)).toBe('+17.3 puntos');
+    expect(formatValue(-3.72, result('mean', 'grados'))).toBe('-3.7 grados');
+    expect([formatSide(0.2096, points), formatSide(6.21, result('mean', 'grados'))]).toEqual(['21.0%', '6.2 grados']);
+    expect([formatQuotient(5.74), formatQuotient(0.63), formatQuotient(1.04), formatQuotient(null)]).toEqual(['5.7 veces', '0.63 veces', '1.04 veces', '—']);
+  });
+
+  it('says both figures, the quotient and the margin', () => {
+    expect(gapLines(gap(0.12, 0.1, 0.05).brecha!, points)).toEqual(['Mujer: 12.0%*', 'Hombre: 10.0%', '1.20 veces', 'Cabe en el margen de error']);
+    expect(gapLines(gap(0.3, 0.1, 0.05).brecha!, points)).toHaveLength(3);
+  });
+
+  it('counts the precision of its two figures, not of the difference', () => {
+    expect(rowFigure(gap(0.3, 0.1, 0.05), 'own').precision).toBeNull();
+    expect(lowPrecisionSummary([gap(0.3, 0.1, 0.05)], 'own')).toBe('1 de 2 cifras con precisión baja');
+  });
+
+  it('its axis always has the 0, also when every difference is negative', () => {
+    const [lo, hi] = valueDomain(result('proportion', 'puntos', [gap(0.1, 0.4, 0.05)]), 'own', true);
+    expect(lo).toBeLessThan(-0.35);
+    expect(hi).toBe(0);
+  });
+
+  it('goes whole to the CSV', () => {
+    const [, head, first] = resultCsvRows({
+      ...result('proportion', 'puntos', [gap(0.12, 0.1, 0.05)]),
+      texts: { title: 'Brecha', subtitle: '', missing: '', method: '' }, source: { title: 'Censo' },
+    } as unknown as TemplateResult);
+    const at = (name: string) => first[head.indexOf(name)];
+    expect(head).toHaveLength(new Set(head).size);
+    expect([at('compara_a'), at('cifra_a'), at('casos_b'), at('cabe_en_margen')].map(String)).toEqual(['Mujer', '0.12', '40', 'sí']);
   });
 });

@@ -30,7 +30,7 @@ const BASE_HEADING: Record<SingleBase, string> = {
   total: 'población total',
 };
 
-function FigureCell({
+export function FigureCell({
   figure,
   format,
   showInterval,
@@ -68,7 +68,7 @@ function FigureCell({
 }
 
 /** The marks of a table are one stop of the Tab key; the up and down arrows move between them. */
-function moveBetweenMarks(event: KeyboardEvent<HTMLTableSectionElement>) {
+export function moveBetweenMarks(event: KeyboardEvent<HTMLTableSectionElement>) {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
   const marks = [...event.currentTarget.querySelectorAll<HTMLElement>('.c-precision-mark')];
   const from = marks.indexOf(event.target as HTMLElement);
@@ -90,7 +90,7 @@ const LEGEND: { of: Precision[]; text: string }[] = [
 ];
 
 /** What each symbol of the table means, only for those it has. */
-function PrecisionLegend({ present }: { present: Set<Precision | null> }) {
+export function PrecisionLegend({ present }: { present: Set<Precision | null> }) {
   const items = LEGEND.filter((item) => item.of.some((p) => present.has(p)));
   if (items.length === 0) return null;
   return (

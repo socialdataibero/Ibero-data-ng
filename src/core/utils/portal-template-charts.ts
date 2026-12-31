@@ -8,7 +8,7 @@ export interface TemplateTab {
 }
 
 /** The column with the figure of a template table, and what it is called. */
-const VALUE_NAME: Record<string, string> = { porcentaje: 'Porcentaje', promedio: 'Promedio', razon: 'Razón' };
+const VALUE_NAME: Record<string, string> = { porcentaje: 'Porcentaje', promedio: 'Promedio', razon: 'Razón', diferencia: 'Diferencia' };
 
 const SERIES_COLOR = 'var(--color-primario-3)';
 
@@ -50,7 +50,7 @@ export function templateTabs(table: TableData): TemplateTab[] {
     const charts = [...bySeries.entries()].map(([name, part], c): ChartBlock => ({
       id: `template-${t}-${c}`,
       title: name || valueName,
-      description: `${valueName} por ${index === 'grupo' ? 'grupo' : 'lugar'}; la última barra es el total.`,
+      description: `${valueName} por ${index === 'grupo' ? 'grupo' : 'lugar'}${part.some((r) => r.es_total === 'sí') ? '; la última barra es el total' : ''}.`,
       indexName: 'categoria',
       variables: [{ id: 'valor', name: valueName, color: SERIES_COLOR }],
       data: part

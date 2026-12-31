@@ -72,6 +72,8 @@ const CODE_MESSAGES: Record<string, string> = {
     'Una misma variable no puede ser lo que se mide y también el grupo que parte el resultado.',
   template_preset_and_parts: 'Elige una opción ya armada o arma la tuya, no las dos cosas.',
   template_preset_unavailable: 'A esta edición le falta alguna variable de esa opción.',
+  template_condition_or_measure: 'Una brecha compara una condición o una medida, no las dos.',
+  template_compare_categories: 'Elige dos grupos distintos para comparar.',
   template_condition_not_yes: 'Las combinaciones cruzan el «sí» de cada pregunta, no otras respuestas.',
   template_criterion_unavailable: 'Esta edición no tiene las variables de esa definición de población indígena.',
   template_criterion_not_allowed: 'Esa opción ya tiene su propia población: no lleva otro criterio.',

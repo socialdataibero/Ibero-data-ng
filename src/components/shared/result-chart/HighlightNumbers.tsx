@@ -11,11 +11,13 @@ import {
   seriesLabel,
   type SingleBase,
 } from '../../../core/utils/template-result';
+import { HighlightGap } from './HighlightGap';
 import { PrecisionMark } from '../precision-mark/PrecisionMark';
 
 const BASE_LABEL: Record<SingleBase, string> = { own: 'Universo propio', total: 'Población total' };
 
 export function HighlightNumbers({ result, bases }: { result: TemplateResult; bases: SingleBase[] }) {
+  if (result.value.kind === 'gap') return <HighlightGap result={result} />;
   const totals = result.rows.filter((r) => r.es_total);
   const digits = percentDigits(totals.flatMap((r) => bases.map((base) => rowValue(r, base))));
   return (

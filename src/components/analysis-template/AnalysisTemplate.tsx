@@ -11,10 +11,13 @@ import { downloadCsv } from '../../core/utils/csv';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
 import { conditionVariables } from '../../core/utils/template-conditions';
 import { combinedColumns } from '../../core/utils/template-combinations';
+import { gapTakesMissing } from '../../core/utils/template-gap';
 import { sameVariables } from '../../core/utils/template-ratio';
 import { Choice } from './TemplateChoice';
 import { TemplateConditionBuilder } from './TemplateConditionBuilder';
 import { TemplateCombinationChoices } from './TemplateCombinationChoices';
+import { TemplateGapChoices } from './TemplateGapChoices';
+import { TemplateGapTable } from './TemplateGapTable';
 import { TemplateRatioChoices } from './TemplateRatioChoices';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
 import { TemplateBreakdownControls, TemplateBreakdownCharts } from './TemplateBreakdownResults';
@@ -90,6 +93,8 @@ export function AnalysisTemplate() {
   const mainColumns = new Set(page.mainColumns.map(page.originOf));
   const ratio = template?.id === 'ratio';
   const combinations = template?.id === 'combinations';
+  const gap = template?.id === 'gap';
+  const againstTotal = page.gapMode === 'reference';
   // The two parts use the same variables: a «No especificado» meets neither.
   const missingNoEffect = ratio && sameVariables(template, page.choices.ratio);
   const missingDisabled = template?.id === 'proportion' && base === 'total';
@@ -107,7 +112,9 @@ export function AnalysisTemplate() {
   const baseInfo = result?.bases?.find((b) => b.id === base) ?? null;
   const missingAvailable =
     template?.missing &&
-    (template.id === 'proportion' || ratio
+    (gap
+      ? gapTakesMissing(template, page.choices.gap, page.choices.group)
+      : template.id === 'proportion' || ratio
       ? conditionVariables(template).some((v) => v.hasMissingCodes && page.mainColumns.includes(v.column))
       : combinations
         ? template.inputs
@@ -289,8 +296,18 @@ export function AnalysisTemplate() {
                   onChange={page.changeCombination}
                 />
               ) : null}
+              {gap ? (
+                <TemplateGapChoices
+                  key={page.edition}
+                  template={template}
+                  criteria={page.criteria}
+                  gap={page.choices.gap}
+                  originOf={page.originOf}
+                  onChange={page.changeGap}
+                />
+              ) : null}
               {template.inputs
-                .filter((input) => ['variable', 'measure', ...(combinations ? [] : ['conditions'])].includes(input.name))
+                .filter((input) => !gap && ['variable', 'measure', ...(combinations ? [] : ['conditions'])].includes(input.name))
                 .map((input) =>
                   input.name === 'conditions' ? (
                     <fieldset key={input.name} className="c-analysis-template__fieldset">
@@ -346,14 +363,14 @@ export function AnalysisTemplate() {
               {groupInput ? (
                 <div className="c-analysis-template__field">
                   <label className="c-analysis-template__label" htmlFor="input-group">
-                    {groupInput.label}
+                    {againstTotal ? 'Grupo que se compara con el total' : groupInput.label}
                   </label>
                   <select
                     id="input-group"
                     value={page.choices.group}
                     onChange={(e) => page.setChoice('group', e.target.value)}
                   >
-                    <option value="">Sin grupo (sólo el total)</option>
+                    <option value="">{againstTotal ? 'Elige un grupo' : 'Sin grupo (sólo el total)'}</option>
                     {groupInput.options.map((o) => (
                       <option key={o.column} value={o.column} disabled={mainColumns.has(page.originOf(o.column))}>
                         {o.label}
@@ -361,7 +378,7 @@ export function AnalysisTemplate() {
                       </option>
                     ))}
                   </select>
-                  <p className="c-analysis-template__help">{groupInput.help}</p>
+                  <p className="c-analysis-template__help">{againstTotal ? 'Cada una de sus categorías se compara con el total que la contiene.' : groupInput.help}</p>
                 </div>
               ) : null}
 
@@ -416,7 +433,11 @@ export function AnalysisTemplate() {
                       : missingNoEffect
                         ? 'No cambia esta razón: el numerador y el denominador usan las mismas variables.'
                         : !missingAvailable
-                          ? 'Las variables elegidas no tienen códigos de «no especificado».'
+                          ? gap
+                            ? 'No cambia esta brecha: un promedio nunca cuenta los «no especificados».'
+                            : 'Las variables elegidas no tienen códigos de «no especificado».'
+                          : gap && !againstTotal
+                            ? 'Quien no especificó la variable de los dos grupos no está en ninguno, con las dos opciones.'
                           : ratio
                             ? 'Quien no contestó alguna pregunta porque no se le hizo queda fuera de las dos partes.'
                             : combinations
@@ -491,7 +512,7 @@ export function AnalysisTemplate() {
               {result.texts.subtitle ? (
                 <p className="c-analysis-template__note">{result.texts.subtitle}</p>
               ) : null}
-              {combinations && result.texts.reading ? (
+              {(combinations || gap) && result.texts.reading ? (
                 <p className="c-analysis-template__note">{result.texts.reading}</p>
               ) : null}
               <p className="c-analysis-template__note">
@@ -562,7 +583,7 @@ export function AnalysisTemplate() {
                       <option value="value">De mayor a menor</option>
                     </select>
                   </div>
-                  {result.dimensions.group ? (
+                  {result.dimensions.group && !againstTotal ? (
                     <Choice type="checkbox" checked={page.showReference} onChange={page.setShowReference}>
                       {result.value.reference ? `Referencia: ${result.value.reference.label.toLowerCase()}` : 'Referencia del total'}
                     </Choice>
@@ -617,12 +638,20 @@ export function AnalysisTemplate() {
                 Descargar CSV
               </Button>
             </div>
-            <TemplateResultTable
-              result={breakdowns.view.result}
-              base={result.bases ? base : 'own'}
-              comparedBreakdown={breakdowns.view.compared}
-              showInterval={page.showInterval}
-            />
+            {result.value.kind === 'gap' ? (
+              <TemplateGapTable
+                result={breakdowns.view.result}
+                comparedBreakdown={breakdowns.view.compared}
+                showInterval={page.showInterval}
+              />
+            ) : (
+              <TemplateResultTable
+                result={breakdowns.view.result}
+                base={result.bases ? base : 'own'}
+                comparedBreakdown={breakdowns.view.compared}
+                showInterval={page.showInterval}
+              />
+            )}
             <p className="c-analysis-template__help">
               Vista previa: este análisis no se guarda hasta que lo publiques.
             </p>
