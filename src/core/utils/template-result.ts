@@ -179,6 +179,9 @@ export function shortSeries(label: string | null): string {
   return label?.split(', ')[0] ?? '';
 }
 
+/** A row that sums several others: it cannot be stacked with them. */
+export const isDerived = (row: ResultRow) => row.fila === 'derivada';
+
 /** "No especificado" and "No aplica" categories: always gray, never part of a scale (section 6.9). */
 export function isMissingLabel(label: string | null): boolean {
   return !!label && /^no (especificado|aplica)/i.test(label);
@@ -199,6 +202,7 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
     'nombre',
     'grupo_codigo',
     'grupo',
+    'fila',
     'corte_codigo',
     'corte',
     'num',
@@ -231,7 +235,7 @@ export function resultCsvRows(result: TemplateResult, now = new Date()): string[
     'motivo_num',
     'es_total',
   ];
-  const used = columns.filter((c) => result.rows.some((r) => r[c] !== null));
+  const used = columns.filter((c) => result.rows.some((r) => r[c] !== null && r[c] !== undefined));
   const cell = (v: unknown) =>
     v === null || v === undefined ? '' : typeof v === 'string' ? csvText(v) : String(v);
   const breakdowns = result.dimensions.breakdowns ?? [];

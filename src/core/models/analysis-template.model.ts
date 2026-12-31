@@ -3,7 +3,7 @@
  * (`template-catalog.ts` and `template-run.ts`; README "Analysis templates (demo)").
  */
 
-export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean' | 'ratio';
+export type TemplateId = 'distribution' | 'proportion' | 'weighted_mean' | 'ratio' | 'combinations';
 export type InputName = 'variable' | 'conditions' | 'numerator' | 'denominator' | 'measure' | 'group' | 'breakdowns';
 export type CriterionId = 'lengua' | 'autoadscripcion' | 'habla_y_se_considera';
 export type Multiplier = 100 | 1000;
@@ -34,6 +34,8 @@ export interface InputOption {
   universe: string | null;
   /** The column it is read from (groups of a measure); absent in older servers. */
   origin?: string;
+  /** Only in a yes/no variable: the code of its «sí» and how to say it. */
+  yes?: { code: string; label: string };
 }
 
 /** Whole numbers, both ends included; `null` is no limit. */
@@ -80,6 +82,17 @@ export interface TemplateListing {
   missing: { input: 'variable' | 'conditions' | 'numerator'; options: MissingChoice[]; default: MissingChoice } | null;
   /** Only in a ratio: those with a name this edition can compute. */
   presets?: RatioPreset[];
+  /** Only in the combinations: the sets of conditions with a name this edition can compute. */
+  combinations?: CombinationPreset[];
+}
+
+export interface CombinationPreset {
+  id: string;
+  name: string;
+  definition: string;
+  conditions: ConditionInput[];
+  /** The population it is about; it takes no other. */
+  criterion: CriterionId | null;
 }
 
 export interface RatioPreset {
@@ -134,7 +147,7 @@ export interface TemplateRequest {
   group?: string | null;
   missing?: MissingChoice;
   lowPrecision?: LowPrecisionChoice;
-  /** A ratio: one with a name, or its two parts. */
+  /** A ratio or some combinations: with a name, or the conditions written here. */
   preset?: string;
   numerator?: ConditionInput[];
   denominator?: ConditionInput[];
@@ -167,6 +180,8 @@ export interface ResultRow {
   nombre: string;
   grupo_codigo: string | null;
   grupo: string | null;
+  /** Only in the combinations: `derivada` is a row that sums several, never part of the 100%. */
+  fila?: 'combinación' | 'derivada' | null;
   corte_codigo: string | null;
   corte: string | null;
   desagregaciones: Record<string, string | null>;
@@ -235,6 +250,7 @@ export interface TemplateResult {
       criterion: CriterionId | null;
       multiplier: Multiplier;
     } | null;
+    combination?: { preset: string | null; conditions: ConditionInput[]; criterion: CriterionId | null } | null;
   };
   dimensions: {
     breakdowns: BreakdownDimension[];
@@ -254,7 +270,7 @@ export interface TemplateResult {
     question: string;
     note: string;
     missing: string | null;
-    /** Only in a ratio: its population, and what a figure says (`{razon}`). */
+    /** The population, and what the figures say (in a ratio, any of them, with `{razon}` in its place). */
     subtitle?: string;
     reading?: string;
   };

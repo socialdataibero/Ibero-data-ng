@@ -618,6 +618,17 @@
   box-sizing: border-box;
 }
 
+.c-analysis-template__combined-name {
+  margin: 0.25rem 0 0.75rem 1.75rem;
+}
+
+.c-analysis-template__combined-name input {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+}
+
 .c-analysis-template__values {
   width: 100%;
   max-height: 16rem;

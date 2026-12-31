@@ -132,7 +132,7 @@ export function TemplateResultTable({
       ? result.dimensions.series
       : null;
   const people = result.source.unitPlural;
-  const distribution = result.template.id === 'distribution';
+  const distribution = ['distribution', 'combinations'].includes(result.template.id);
 
   // A count can be of low precision when its percentage is not, and carries the same asterisk.
   const present = new Set<Precision | null>(

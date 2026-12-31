@@ -10,9 +10,11 @@ import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
 import { conditionVariables } from '../../core/utils/template-conditions';
+import { combinedColumns } from '../../core/utils/template-combinations';
 import { sameVariables } from '../../core/utils/template-ratio';
 import { Choice } from './TemplateChoice';
 import { TemplateConditionBuilder } from './TemplateConditionBuilder';
+import { TemplateCombinationChoices } from './TemplateCombinationChoices';
 import { TemplateRatioChoices } from './TemplateRatioChoices';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
 import { TemplateBreakdownControls, TemplateBreakdownCharts } from './TemplateBreakdownResults';
@@ -87,6 +89,7 @@ export function AnalysisTemplate() {
   const groupInput = template?.inputs.find((i) => i.name === 'group');
   const mainColumns = new Set(page.mainColumns.map(page.originOf));
   const ratio = template?.id === 'ratio';
+  const combinations = template?.id === 'combinations';
   // The two parts use the same variables: a «No especificado» meets neither.
   const missingNoEffect = ratio && sameVariables(template, page.choices.ratio);
   const missingDisabled = template?.id === 'proportion' && base === 'total';
@@ -106,7 +109,11 @@ export function AnalysisTemplate() {
     template?.missing &&
     (template.id === 'proportion' || ratio
       ? conditionVariables(template).some((v) => v.hasMissingCodes && page.mainColumns.includes(v.column))
-      : template.inputs
+      : combinations
+        ? template.inputs
+            .find((input) => input.name === 'conditions')
+            ?.options.some((o) => o.hasMissingCodes && combinedColumns(template, page.choices.combination).includes(o.column))
+        : template.inputs
           .find((input) => input.name === 'variable')
           ?.options.find((o) => o.column === page.choices.variable)?.hasMissingCodes);
 
@@ -273,8 +280,17 @@ export function AnalysisTemplate() {
                   onChange={page.changeRatio}
                 />
               ) : null}
+              {combinations ? (
+                <TemplateCombinationChoices
+                  key={page.edition}
+                  template={template}
+                  criteria={page.criteria}
+                  combination={page.choices.combination}
+                  onChange={page.changeCombination}
+                />
+              ) : null}
               {template.inputs
-                .filter((input) => ['variable', 'conditions', 'measure'].includes(input.name))
+                .filter((input) => ['variable', 'measure', ...(combinations ? [] : ['conditions'])].includes(input.name))
                 .map((input) =>
                   input.name === 'conditions' ? (
                     <fieldset key={input.name} className="c-analysis-template__fieldset">
@@ -374,6 +390,8 @@ export function AnalysisTemplate() {
                     <small>
                       {ratio
                         ? 'No cuentan en ninguna de las dos partes de la razón.'
+                        : combinations
+                          ? 'Sólo cuenta quien respondió todas las preguntas.'
                         : 'El porcentaje se calcula con las respuestas válidas.'}
                     </small>
                   </Choice>
@@ -385,7 +403,7 @@ export function AnalysisTemplate() {
                   >
                     Incluir no especificados
                     <small>
-                      {template.id === 'distribution'
+                      {template.id === 'distribution' || combinations
                         ? 'Se muestran como categoría y cuentan en la base del porcentaje.'
                         : ratio
                           ? 'Cuentan en la parte de la razón que no usa esa variable.'
@@ -401,6 +419,8 @@ export function AnalysisTemplate() {
                           ? 'Las variables elegidas no tienen códigos de «no especificado».'
                           : ratio
                             ? 'Quien no contestó alguna pregunta porque no se le hizo queda fuera de las dos partes.'
+                            : combinations
+                              ? 'Quien no recibió alguna de las preguntas queda fuera.'
                             : 'Los registros donde la pregunta no aplica quedan fuera de la base de la pregunta.'}
                   </p>
                 </fieldset>
@@ -470,6 +490,9 @@ export function AnalysisTemplate() {
               <h3 className="c-analysis-template__result-title">{result.texts.title}</h3>
               {result.texts.subtitle ? (
                 <p className="c-analysis-template__note">{result.texts.subtitle}</p>
+              ) : null}
+              {combinations && result.texts.reading ? (
+                <p className="c-analysis-template__note">{result.texts.reading}</p>
               ) : null}
               <p className="c-analysis-template__note">
                 {baseInfo?.note ?? result.texts.note} Fuente: {result.source.title}.

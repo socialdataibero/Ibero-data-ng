@@ -5,6 +5,13 @@ import { errorMessage } from '../../core/api/http';
 import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 import { conditionColumn } from '../../core/utils/template-conditions';
 import {
+  EMPTY_COMBINATION,
+  combinationColumns,
+  combinationRequest,
+  defaultCombination,
+  type CombinationChoices,
+} from '../../core/utils/template-combinations';
+import {
   EMPTY_RATIO,
   choosePreset,
   ratioColumns,
@@ -31,6 +38,7 @@ export interface Choices {
   conditions: ConditionInput[];
   measure: string;
   ratio: RatioChoices;
+  combination: CombinationChoices;
   group: string;
   breakdowns: string[];
 }
@@ -40,6 +48,7 @@ const EMPTY_CHOICES: Choices = {
   conditions: [],
   measure: '',
   ratio: EMPTY_RATIO,
+  combination: EMPTY_COMBINATION,
   group: '',
   breakdowns: [],
 };
@@ -47,6 +56,7 @@ const EMPTY_CHOICES: Choices = {
 /** The variables the figure itself is made of. */
 function mainColumnsOf(template: TemplateListing | null, choices: Choices, criteria: Criterion[]): string[] {
   if (template?.id === 'ratio') return ratioColumns(template, choices.ratio, criteria);
+  if (template?.id === 'combinations') return combinationColumns(template, choices.combination, criteria);
   return [choices.variable, choices.measure, ...choices.conditions.map(conditionColumn)].filter(Boolean);
 }
 
@@ -60,6 +70,7 @@ function defaultChoices(template: TemplateListing, criteria: Criterion[]): Choic
     conditions: options('conditions')[0] ? [options('conditions')[0].column] : [],
     measure: options('measure')[0]?.column ?? '',
     ratio: template.presets?.[0] ? choosePreset(template, EMPTY_RATIO, template.presets[0].id) : EMPTY_RATIO,
+    combination: template.id === 'combinations' ? defaultCombination(template) : EMPTY_COMBINATION,
     group: groups.find((o) => o.role === 'geographic')?.column ?? '',
     breakdowns: [],
   };
@@ -108,6 +119,10 @@ function toRequest(
   if (template.id === 'ratio') {
     const ratio = ratioRequest(template, choices.ratio);
     return ratio && { ...request, ...ratio, missing };
+  }
+  if (template.id === 'combinations') {
+    const combination = combinationRequest(template, choices.combination);
+    return combination && { ...request, ...combination, missing };
   }
   if (!choices.measure) return null;
   return { ...request, measure: choices.measure };
@@ -303,6 +318,12 @@ export function useAnalysisTemplate() {
     [change],
   );
 
+  const changeCombination = useCallback(
+    (next: (combination: CombinationChoices) => CombinationChoices) =>
+      change((current) => ({ ...current, combination: next(current.combination) })),
+    [change],
+  );
+
   const toggleCondition = useCallback(
     (condition: ConditionInput) =>
       change((current) => ({ ...current, conditions: toggled(current.conditions, condition) })),
@@ -334,6 +355,7 @@ export function useAnalysisTemplate() {
     mainColumns: mainColumnsOf(template, choices, criteria),
     setChoice,
     changeRatio,
+    changeCombination,
     toggleCondition,
     toggleBreakdown,
     originOf,

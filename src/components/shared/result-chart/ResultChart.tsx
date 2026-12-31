@@ -11,6 +11,7 @@ import {
   basisText,
   formatValue,
   groupLabel,
+  isDerived,
   emptyText,
   isMissingLabel,
   percentDigits,
@@ -46,6 +47,8 @@ const BASE_LABEL: Record<SingleBase, string> = { own: 'Universo propio', total: 
 const BASE_COLOR: Record<SingleBase, string> = { own: '#2f6db3', total: '#c46a1b' };
 const BAR_COLOR = '#2f6db3';
 const GRAY = '#9a9a9a';
+/** Rows that sum others, set apart from them. */
+const DERIVED_COLOR = '#8fb1d9';
 /** Only the figures of low precision carry a mark in a chart. */
 const LOW_MARK = '*';
 const PALETTE = ['#2f6db3', '#c46a1b', '#3d8f4f', '#8a5cb8', '#b8434b', '#2a8c8c', '#a07b1f'];
@@ -125,8 +128,10 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
         : d.toLocaleString('es-MX');
 
     if (options.chart === 'barras_apiladas_100') {
-      const groupRows = result.rows.filter((r) => !r.es_total);
-      const totalRows = result.rows.filter((r) => r.es_total);
+      // A sum of other rows would take the bar past 100%.
+      const stacked = result.rows.filter((r) => !isDerived(r));
+      const groupRows = stacked.filter((r) => !r.es_total);
+      const totalRows = stacked.filter((r) => r.es_total);
       const points = pointsOf([...groupRows, ...totalRows], result, ['own'], digits);
       const groups = [...new Set(points.map((p) => p.group))];
       const series = [...new Set(points.map((p) => p.series ?? ''))];
@@ -205,8 +210,9 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       if (!grouped) points = points.map((p) => ({ ...p, group: shortSeries(p.series) || p.group }));
       if (options.sort === 'value') {
         const first = (g: string) => points.find((p) => p.group === g)?.value ?? -1;
-        // «No especificado» and «No aplica» are not part of the ranking: they go last.
-        const last = (g: string) => Number(isMissingLabel(g));
+        // «No especificado» and «No aplica» are not part of the ranking: they go last, before the sums.
+        const sums = new Set(points.filter((p) => isDerived(p.row)).map((p) => p.group));
+        const last = (g: string) => (sums.has(g) ? 2 : Number(isMissingLabel(g)));
         points = [...points].sort(
           (a, b) => last(a.group) - last(b.group) || first(b.group) - first(a.group),
         );
@@ -217,7 +223,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
       const fy = both ? 'group' : undefined;
       const fill = both
         ? 'base'
-        : (p: Point) => (isMissingLabel(p.group) || isMissingLabel(p.series) ? GRAY : BAR_COLOR);
+        : (p: Point) => (isMissingLabel(p.group) || isMissingLabel(p.series) ? GRAY : isDerived(p.row) ? DERIVED_COLOR : BAR_COLOR);
       const low = points.filter((p) => p.precision === 'baja' && p.value !== null);
       const withInterval = points.filter((p) => p.lo !== null);
       const empty = points.filter((p) => p.value === null);
@@ -347,7 +353,7 @@ export function ResultChart({ result, options }: { result: TemplateResult; optio
   // Without a group the bars are the totals; with one, the totals are only in the stacked chart.
   const hasLow = result.rows.some(
     (r) =>
-      (options.chart === 'barras_apiladas_100' || r.es_total !== grouped) &&
+      (options.chart === 'barras_apiladas_100' ? !isDerived(r) : r.es_total !== grouped) &&
       bases.some((b) => rowFigure(r, b).precision === 'baja' && rowValue(r, b) !== null),
   );
 
