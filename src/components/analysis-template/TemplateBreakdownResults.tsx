@@ -1,20 +1,23 @@
-import { useId } from 'react';
-import type { BreakdownDimension } from '../../core/models/analysis-template.model';
+import { useId, useMemo } from 'react';
+import type { BreakdownDimension, TemplateResult } from '../../core/models/analysis-template.model';
 import type {
   BreakdownSelection,
   BreakdownSelections,
   breakdownView,
 } from '../../core/utils/template-breakdowns';
-import { valueDomain } from '../../core/utils/template-result';
+import { comparedLayout, groupedByBreakdown } from '../../core/utils/template-charts';
 import { ResultChart, type ResultChartOptions } from '../shared/result-chart/ResultChart';
 
 export function TemplateBreakdownControls({
   dimensions,
   selections,
+  fixed,
   onSelect,
 }: {
   dimensions: BreakdownDimension[];
   selections: BreakdownSelections;
+  /** The one the chart compares inside, so it cannot be changed. */
+  fixed: string | null;
   onSelect: (column: string, selection: BreakdownSelection) => void;
 }) {
   const id = useId();
@@ -31,6 +34,7 @@ export function TemplateBreakdownControls({
         <select
           id={fieldId}
           value={value}
+          disabled={dimension.column === fixed}
           onChange={(event) => {
             const selected = event.target.value;
             onSelect(
@@ -55,20 +59,29 @@ export function TemplateBreakdownControls({
 }
 
 export function TemplateBreakdownCharts({
+  result,
+  selections,
   view,
   options,
 }: {
+  result: TemplateResult;
+  selections: BreakdownSelections;
   view: ReturnType<typeof breakdownView>;
   options: ResultChartOptions;
 }) {
-  if (!view.compared) return <ResultChart result={view.result} options={options} />;
-  const xDomain = valueDomain(view.result, options.base, options.showInterval);
+  const { compared } = view;
+  const layout = compared ? comparedLayout(result, options.chart, options.base) : 'inside';
+  const shown = useMemo(
+    () => (compared && layout === 'rows' ? groupedByBreakdown(result, selections, compared) : view.result),
+    [result, selections, view, compared, layout],
+  );
+  if (layout !== 'panels') return <ResultChart result={shown} options={options} />;
   return (
     <div className="c-analysis-template__multiples">
       {view.panels.map((panel) => (
         <section className="c-analysis-template__multiple" key={panel.key}>
           <h3 className="c-analysis-template__subtitle">{panel.label}</h3>
-          <ResultChart result={panel.result} options={{ ...options, xDomain }} />
+          <ResultChart result={panel.result} options={{ ...options, scale: view.result }} />
         </section>
       ))}
     </div>

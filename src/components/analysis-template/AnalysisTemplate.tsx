@@ -8,6 +8,7 @@ import { hasTemplateMetadata } from '../../core/utils/source-metadata';
 import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/models/analysis-template.model';
 import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
+import { isPackageChart, offeredCharts, shownChart } from '../../core/utils/template-charts';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
 import { conditionVariables } from '../../core/utils/template-conditions';
 import { combinedColumns } from '../../core/utils/template-combinations';
@@ -29,6 +30,9 @@ import { TemplatePublish } from './TemplatePublish';
 import { TemplateVariableQuality } from './TemplateVariableQuality';
 import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import './analysis-template.css';
+
+/** The charts whose rows have only one order, or no rows. */
+const WITHOUT_ORDER: ChartType[] = ['tabla', 'numero_destacado', 'barras_apiladas_100', 'piramide', 'combinaciones'];
 
 const ROLE_LABEL: Record<string, string> = {
   geographic: 'geográfica',
@@ -71,9 +75,11 @@ export function AnalysisTemplate() {
     template,
     result,
     base,
-    chart,
   } = page;
-  const breakdowns = useTemplateBreakdowns(result);
+  const chartBase = result?.bases ? base : 'own';
+  const chart = result ? shownChart(result, chartBase, page.chart) : page.chart;
+  const offered = result ? offeredCharts(result, chartBase) : { recommended: [], others: [] };
+  const breakdowns = useTemplateBreakdowns(result, chart, chartBase);
   const sharedReason = sharedBlockReason(catalog?.templates ?? []);
   const { canEdit } = useOrganizationRole(organizationId);
 
@@ -527,6 +533,7 @@ export function AnalysisTemplate() {
               <TemplateBreakdownControls
                 dimensions={result.dimensions.breakdowns ?? []}
                 selections={breakdowns.selections}
+                fixed={breakdowns.fixed}
                 onSelect={breakdowns.select}
               />
               {result.bases ? (
@@ -560,15 +567,21 @@ export function AnalysisTemplate() {
                   value={chart}
                   onChange={(e) => page.setChart(e.target.value as ChartType)}
                 >
-                  {result.charts.compatible.map((c) => (
-                    <option key={c} value={c}>
-                      {CHART_LABEL[c]}
-                      {c === result.charts.recommended ? ' (recomendada)' : ''}
-                    </option>
+                  {[
+                    { label: 'Recomendadas', charts: offered.recommended },
+                    { label: 'Otras gráficas', charts: offered.others },
+                  ].map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.charts.map((c) => (
+                        <option key={c} value={c}>
+                          {CHART_LABEL[c]}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
-              {chart !== 'tabla' && chart !== 'numero_destacado' && chart !== 'barras_apiladas_100' ? (
+              {!WITHOUT_ORDER.includes(chart) ? (
                 <>
                   <div className="c-analysis-template__control">
                     <label className="c-analysis-template__label" htmlFor="result-sort">
@@ -583,7 +596,7 @@ export function AnalysisTemplate() {
                       <option value="value">De mayor a menor</option>
                     </select>
                   </div>
-                  {result.dimensions.group && !againstTotal ? (
+                  {(result.dimensions.group || breakdowns.view.compared) && !againstTotal && chart !== 'mancuernas' && chart !== 'diferencia_margen' ? (
                     <Choice type="checkbox" checked={page.showReference} onChange={page.setShowReference}>
                       {result.value.reference ? `Referencia: ${result.value.reference.label.toLowerCase()}` : 'Referencia del total'}
                     </Choice>
@@ -592,7 +605,7 @@ export function AnalysisTemplate() {
               ) : null}
               {result.source.design === 'sample' ? (
                 <Choice type="checkbox" checked={page.showInterval} onChange={page.setShowInterval}>
-                  Intervalo de confianza
+                  {isPackageChart(chart) || chart === 'barras_apiladas_100' ? 'Intervalo de confianza en la tabla' : 'Intervalo de confianza'}
                 </Choice>
               ) : null}
             </div>
@@ -611,10 +624,12 @@ export function AnalysisTemplate() {
 
             {chart !== 'tabla' ? (
               <TemplateBreakdownCharts
+                result={result}
+                selections={breakdowns.selections}
                 view={breakdowns.view}
                 options={{
                   chart,
-                  base: result.bases ? base : 'own',
+                  base: chartBase,
                   showInterval: page.showInterval,
                   showReference: page.showReference,
                   sort: page.sort,

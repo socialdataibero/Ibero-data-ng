@@ -287,14 +287,16 @@ export function useAnalysisTemplate() {
       .preview(organizationId, datasetId, request, controller.signal)
       .then((answer) => {
         if (controller.signal.aborted) return;
-        const nextShape = `${answer.template.id}|${answer.inputs.group ?? ''}|${answer.inputs.conditions.length}`;
+        // What the charts depend on: with another group or other breakdowns it starts with the recommended one.
+        const { group, conditions, breakdowns } = answer.inputs;
+        const nextShape = [answer.template.id, group ?? '', conditions.length, ...breakdowns].join('|');
         const sameShape = shape.current === nextShape;
         setChart((current) =>
-          sameShape && answer.charts.compatible.includes(current) ? current : answer.charts.recommended,
+          sameShape && answer.charts.compatible.includes(current) ? current : answer.charts.recommended[0],
         );
         shape.current = nextShape;
         // The order starts as the bars ask for, and stays as chosen while they are of the same thing.
-        const bars = answer.inputs.group ?? answer.inputs.variable ?? '';
+        const bars = group ?? answer.inputs.variable ?? breakdowns[0] ?? '';
         if (ordered.current !== `${answer.template.id}|${bars}`) setSort(answer.charts.order);
         ordered.current = `${answer.template.id}|${bars}`;
         setResult(answer);

@@ -15,9 +15,12 @@ import {base, vacio, rotulosFila, TIPO} from "./comun.js";
 // datos: una fila por unidad. etiqueta(d), valor(d) en %, ee(d) en puntos.
 // `incierta(d)`: poco precisa. `referencia`: {valor, texto}. `dominioX`:
 // FIJO. `corto(etiqueta)`: nombre corto en pantallas angostas.
-export function puntosIntervalo(datos, {ancho, etiqueta, valor, ee, incierta = () => false, referencia = null, dominioX = [0, 100], formato = pct, formatoEje = pctMarca, rotuloX = null, corto = null, globo: g}) {
-  const filas = datos.filter((d) => valor(d) != null).map((d) => ({d, v: valor(d), lo: ee(d) == null ? null : Math.max(dominioX[0], valor(d) - Z * ee(d)), hi: ee(d) == null ? null : Math.min(dominioX[1], valor(d) + Z * ee(d))}))
-    .sort((a, b) => b.v - a.v);
+// `intervalo(d)`, en vez de `ee`: [desde, hasta] ya calculados. `orden(a, b)`
+// compara filas (por omisión, de mayor a menor).
+export function puntosIntervalo(datos, {ancho, etiqueta, valor, ee = () => null, intervalo = null, orden = null, incierta = () => false, referencia = null, dominioX = [0, 100], formato = pct, formatoEje = pctMarca, rotuloX = null, corto = null, globo: g}) {
+  const limites = intervalo ?? ((d) => (ee(d) == null ? [null, null] : [Math.max(dominioX[0], valor(d) - Z * ee(d)), Math.min(dominioX[1], valor(d) + Z * ee(d))]));
+  const filas = datos.filter((d) => valor(d) != null).map((d) => ({d, v: valor(d), lo: limites(d)[0], hi: limites(d)[1]}))
+    .sort(orden ? (a, b) => orden(a.d, b.d) : (a, b) => b.v - a.v);
   if (!filas.length) return vacio();
   const angosto = ancho < 560;
   const nombre = (f) => (angosto && corto ? corto(etiqueta(f.d)) : etiqueta(f.d));

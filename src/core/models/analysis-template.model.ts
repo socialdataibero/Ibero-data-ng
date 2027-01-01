@@ -327,7 +327,13 @@ export interface TemplateResult {
   dimensions: {
     breakdowns: BreakdownDimension[];
     group: { column: 'nombre' | 'grupo'; codeColumn: 'cve' | 'grupo_codigo'; label: string; role: VariableRole } | null;
-    series: { column: 'criterio' | 'corte'; codeColumn: 'criterio' | 'corte_codigo'; label: string } | null;
+    /** `conditions`: only in the combinations, one per digit of `corte_codigo` («101»). */
+    series: {
+      column: 'criterio' | 'corte';
+      codeColumn: 'criterio' | 'corte_codigo';
+      label: string;
+      conditions?: string[];
+    } | null;
   };
   value: {
     /** `gap`: a difference, in points of a proportion or in the unit of a mean (`of`). */
@@ -349,7 +355,17 @@ export interface TemplateResult {
     reading?: string;
   };
   warnings: { code: string; message: string; base?: 'own' | 'total' }[];
-  charts: { recommended: ChartType; compatible: ChartType[]; order: 'catalog' | 'value' };
+  charts: {
+    /** From one to three, the first to start with. */
+    recommended: ChartType[];
+    compatible: ChartType[];
+    /** Only the charts that cannot show every base of a proportion. */
+    views: Partial<Record<ChartType, Base[]>>;
+    /** The breakdown with two categories that some charts compare side by side. */
+    pair: { column: string; codes: string[] } | null;
+    /** How the rows start: as in the catalog or from the largest figure. */
+    order: 'catalog' | 'value';
+  };
   rows: ResultRow[];
 }
 
@@ -358,12 +374,22 @@ export type ChartType =
   | 'barras_apiladas_100'
   | 'lollipop'
   | 'numero_destacado'
+  | 'puntos_intervalo'
+  | 'mancuernas'
+  | 'diferencia_margen'
+  | 'piramide'
+  | 'combinaciones'
   | 'tabla';
 
 export const CHART_LABEL: Record<ChartType, string> = {
-  barras_horizontales: 'Barras horizontales',
+  barras_horizontales: 'Barras ordenadas',
   barras_apiladas_100: 'Barras apiladas al 100%',
-  lollipop: 'Puntos (lollipop)',
-  numero_destacado: 'Número destacado',
+  lollipop: 'Paletas',
+  numero_destacado: 'Cifra destacada',
+  puntos_intervalo: 'Puntos con intervalo',
+  mancuernas: 'Mancuernas',
+  diferencia_margen: 'Diferencia con su margen de error',
+  piramide: 'Pirámide de población',
+  combinaciones: 'Combinaciones de condiciones',
   tabla: 'Tabla',
 };

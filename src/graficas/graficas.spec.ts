@@ -64,3 +64,13 @@ describe('percentages are written as in the rest of the platform', () => {
     expect(withSpace).toEqual([]);
   });
 });
+
+// Also ours (README.md): without these options the charts would compute the interval themselves.
+it('the templates can give a chart the interval and the order of the server', () => {
+  for (const [file, options] of Object.entries({
+    'puntos-intervalo': ['intervalo = null', 'orden = null'],
+    'diferencia-margen': ['intervalo = null', 'lado = null', 'orden = null', 'formato ='],
+  }))
+    for (const option of options)
+      expect(sources[`./formas/${file}.js`], `${file}: ${option}`).toContain(option);
+});

@@ -40,7 +40,8 @@ export function combinaciones(datos, {ancho, condiciones, tiene, valor, orden = 
     return xs.length > 1 ? {k: clave(d), x1: d3.min(xs), x2: d3.max(xs)} : null;
   }).filter(Boolean);
   const altoFila = angosto ? 30 : 32;
-  const cabeza = angosto ? 104 : 92;
+  // Los nombres van inclinados 50 grados: el más largo decide el alto.
+  const cabeza = Math.max(angosto ? 104 : 92, Math.round(d3.max(condiciones, (c) => c.length) * 5.8 + 24));
   const plot = Plot.plot(base({
     ancho, alto: lista.length * altoFila + cabeza + 8, marginTop: cabeza, marginLeft: 0, marginRight: angosto ? 58 : 70, marginBottom: 8,
     x: {domain: [-matriz * porPx, maximo], axis: null},

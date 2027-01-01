@@ -16,7 +16,7 @@ import * as d3 from "d3";
 import {P} from "../paleta.js";
 import {pctMarca} from "../formato.js";
 import {globoEn, globoCon} from "../globo.js";
-import {base, vacio, leyendaItems, conLeyenda} from "./comun.js";
+import {base, vacio, leyendaItems, conLeyenda, margenRotulos} from "./comun.js";
 
 // Ancho, en píxeles, de la franja que captura el puntero sobre cada raya.
 const ZONA_RAYA = 12;
@@ -72,8 +72,8 @@ export function piramide(datos, {ancho, edad, lado, valor, izquierda, derecha, e
   const gRayas = rayas ? globoComparar ?? globoCon(g, nombreComparar) : null;
   const barrasVisibles = new Map(), rayasVisibles = new Map();
   const plot = Plot.plot(base({
-    ancho: w, alto: edades.length * 21 + 78, marginLeft: 64, marginRight: 12, marginTop: 34, marginBottom: 38,
-    x: {label: rotuloX, domain: [-max, max], tickFormat: (v) => formatoEje(Math.abs(v)), grid: true, ticks: w < 520 ? 5 : 9},
+    ancho: w, alto: edades.length * 21 + 78, marginLeft: Math.max(64, margenRotulos(edades, 150)), marginRight: 12, marginTop: 34, marginBottom: 38,
+    x: {label: rotuloX, labelArrow: "none", domain: [-max, max], tickFormat: (v) => formatoEje(Math.abs(v)), grid: true, ticks: w < 520 ? 5 : 9},
     y: {label: null, domain: [...edades].reverse(), padding: 0.14, tickSize: 0},
     marks: [
       Plot.barX(filas, {y: edad, x: (d) => signo(d) * valor(d), fill: color ? (d) => color(lado(d)) : P.serie, className: "piramide-barra", pointerEvents: "none", ...anotar(barrasVisibles)}),

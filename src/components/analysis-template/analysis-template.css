@@ -394,6 +394,8 @@
 
 .c-analysis-template__table-wrap {
   width: 100%;
+  /* Holds the hidden text for screen readers, which would widen the page. */
+  position: relative;
   overflow-x: auto;
 }
 

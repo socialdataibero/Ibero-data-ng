@@ -20,7 +20,7 @@ export function dumbbell(datos, {ancho, etiqueta, a, b, nombreA, nombreB, colorA
   const rf = rotulosFila(filas.map(etiqueta), ancho, {tope: 190});
   const plot = Plot.plot(base({
     ancho, alto: filas.length * (24 + rf.extra) + 58, marginLeft: rf.margen, marginRight: 24, marginTop: rotuloX ? 48 : 30,
-    x: {axis: "top", label: rotuloX, labelArrow: "none", tickFormat: formatoEje, grid: true, nice: true, ticks: ancho < 520 ? 4 : undefined, ...(dominioX ? {domain: dominioX} : {})},
+    x: {axis: "top", label: rotuloX, labelArrow: "none", tickFormat: formatoEje, grid: true, nice: true, ticks: ancho < 520 ? 3 : undefined, ...(dominioX ? {domain: dominioX} : {})},
     y: {label: null, domain: filas.map(etiqueta), tickSize: 0},
     marks: [
       rf.eje,

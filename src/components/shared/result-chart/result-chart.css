@@ -33,6 +33,21 @@
   color: var(--text-secondary, var(--color-secondary-7));
 }
 
+/* The dashed line of the chart, said outside it. */
+.c-result-chart__reference {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.c-result-chart__reference::before {
+  content: '';
+  width: 1.375rem;
+  border-top: 2px dashed currentColor;
+}
+
 .c-result-chart__numbers {
   display: flex;
   flex-wrap: wrap;
