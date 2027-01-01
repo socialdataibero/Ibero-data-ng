@@ -11,6 +11,7 @@ import {
   type GapChoices,
 } from '../../core/utils/template-gap';
 import { TemplateConditionBuilder } from './TemplateConditionBuilder';
+import { NotInEditionOptions } from './TemplateNotInEdition';
 
 const TAKEN = ' (ya se usa en este análisis)';
 
@@ -98,6 +99,7 @@ export function TemplateGapChoices({
                     {taken('figure', [o.column]) ? TAKEN : ''}
                   </option>
                 ))}
+                <NotInEditionOptions input={gapInput(template, 'measure')} />
               </select>
             </div>
           ) : (
@@ -177,6 +179,7 @@ export function TemplateGapChoices({
                       {taken('groups', [v.column]) ? TAKEN : ''}
                     </option>
                   ))}
+                  <NotInEditionOptions input={compared} />
                 </optgroup>
               </select>
               {categories.length > 1 ? (

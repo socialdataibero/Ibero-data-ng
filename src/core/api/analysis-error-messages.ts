@@ -62,7 +62,7 @@ const CODE_MESSAGES: Record<string, string> = {
   template_edition_unknown: 'La edición elegida no es de este archivo.',
   template_input_unavailable: 'Ninguna variable de este recurso sirve para esta plantilla.',
   template_input_required: 'Falta elegir una variable.',
-  template_input_unknown: 'Esa variable no está descrita en los metadatos del recurso.',
+  template_input_unknown: 'Esa variable no está en la edición elegida o no tiene uso en análisis.',
   template_too_many_cells:
     'Esta combinación produciría demasiadas celdas. Quita un cruce o elige un grupo con menos categorías.',
   template_too_many_breakdowns: 'Elige como máximo tres cruces.',

@@ -1,6 +1,7 @@
 import type { TemplateInput } from '../../core/models/analysis-template.model';
 import type { Choices } from './useAnalysisTemplate';
 import { Choice } from './TemplateChoice';
+import { NotInEditionChoices } from './TemplateNotInEdition';
 
 export function TemplateBreakdownChoices({
   input,
@@ -41,6 +42,7 @@ export function TemplateBreakdownChoices({
           </Choice>
         );
       })}
+      <NotInEditionChoices input={input} />
     </fieldset>
   );
 }

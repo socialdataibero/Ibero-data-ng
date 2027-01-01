@@ -66,6 +66,8 @@ export interface TemplateInput {
   multiple?: { min: number; max: number };
   maxCategories?: number;
   options: InputOption[];
+  /** Variables only other editions of the file have; absent in older servers. */
+  notInEdition?: Pick<InputOption, 'column' | 'label'>[];
   /** Only in the inputs that take conditions, and in the two groups of a gap. */
   variables?: ConditionVariable[];
 }

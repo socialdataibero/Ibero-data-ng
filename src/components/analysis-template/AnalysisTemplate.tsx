@@ -20,6 +20,7 @@ import { Choice } from './TemplateChoice';
 import { TemplateConditionBuilder } from './TemplateConditionBuilder';
 import { TemplateCombinationChoices } from './TemplateCombinationChoices';
 import { TemplateGapChoices } from './TemplateGapChoices';
+import { NotInEditionChoices, NotInEditionOptions } from './TemplateNotInEdition';
 import { TemplateGapTable } from './TemplateGapTable';
 import { TemplateRatioChoices } from './TemplateRatioChoices';
 import { TemplateBreakdownChoices } from './TemplateBreakdownChoices';
@@ -339,6 +340,7 @@ export function AnalysisTemplate() {
                           ) : null}
                         </Choice>
                       ))}
+                      <NotInEditionChoices input={input} />
                       <TemplateConditionBuilder
                         variables={input.variables ?? []}
                         conditions={page.choices.conditions}
@@ -364,6 +366,7 @@ export function AnalysisTemplate() {
                             {o.label} ({ROLE_LABEL[o.role] ?? o.role})
                           </option>
                         ))}
+                        <NotInEditionOptions input={input} />
                       </select>
                       <p className="c-analysis-template__help">{input.help}</p>
                     </div>
@@ -387,6 +390,7 @@ export function AnalysisTemplate() {
                         {mainColumns.has(page.originOf(o.column)) ? ' (ya es lo que se mide)' : ''}
                       </option>
                     ))}
+                    <NotInEditionOptions input={groupInput} />
                   </select>
                   <p className="c-analysis-template__help">{againstTotal ? 'Cada una de sus categorías se compara con el total que la contiene.' : groupInput.help}</p>
                 </div>

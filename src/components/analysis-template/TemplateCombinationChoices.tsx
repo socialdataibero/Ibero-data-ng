@@ -9,6 +9,7 @@ import {
 } from '../../core/utils/template-combinations';
 import { conditionColumn } from '../../core/utils/template-conditions';
 import { Choice } from './TemplateChoice';
+import { NotInEditionChoices } from './TemplateNotInEdition';
 
 /** What the combinations cross: a set with a name, or two to four yes/no variables inside a population. */
 export function TemplateCombinationChoices({
@@ -127,6 +128,7 @@ export function TemplateCombinationChoices({
                 </div>
               );
             })}
+            <NotInEditionChoices input={input} />
           </fieldset>
         </>
       )}
