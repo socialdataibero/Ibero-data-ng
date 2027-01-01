@@ -379,6 +379,7 @@ export type ChartType =
   | 'diferencia_margen'
   | 'piramide'
   | 'combinaciones'
+  | 'coropleta'
   | 'tabla';
 
 export const CHART_LABEL: Record<ChartType, string> = {
@@ -391,5 +392,6 @@ export const CHART_LABEL: Record<ChartType, string> = {
   diferencia_margen: 'Diferencia con su margen de error',
   piramide: 'Pirámide de población',
   combinaciones: 'Combinaciones de condiciones',
+  coropleta: 'Mapa por color',
   tabla: 'Tabla',
 };

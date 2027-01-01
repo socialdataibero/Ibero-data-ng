@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as formas from './formas/index.js';
 import { cambioRelativo, NIVEL, pct, pctMarca, pocoPrecisa, Z } from './formato.js';
+import { feature } from 'topojson-client';
 import { ENTIDADES, nombreEntidad } from './geografia.js';
 
 const sources = import.meta.glob<string>(['./*.js', './formas/*.js'], {
@@ -73,4 +74,28 @@ it('the templates can give a chart the interval and the order of the server', ()
   }))
     for (const option of options)
       expect(sources[`./formas/${file}.js`], `${file}: ${option}`).toContain(option);
+});
+
+it('the legend of the map leaves room for its margins, also on a phone', () => {
+  expect(sources['./formas/coropleta.js']).toContain('ancho - 60');
+});
+
+it('each edition with borders has the 32 states, by the code the results use', () => {
+  const files = import.meta.glob<string>('./geometrias/*/entidades.topojson', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  });
+  // The same years as `MAP_YEARS` in the server.
+  expect(Object.keys(files).map((f) => f.split('/')[2])).toEqual(['2010', '2020']);
+  for (const [file, text] of Object.entries(files)) {
+    const topology = JSON.parse(text);
+    const [layer] = Object.values(topology.objects);
+    const { features } = feature(topology, layer) as {
+      features: { properties: { cve_ent: string } }[];
+    };
+    expect(features.map((f) => f.properties.cve_ent).sort(), file).toEqual(
+      ENTIDADES.map((e: { cve: string }) => e.cve).sort(),
+    );
+  }
 });

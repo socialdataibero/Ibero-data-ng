@@ -42,6 +42,7 @@ const PACKAGE_CHARTS = [
   'diferencia_margen',
   'piramide',
   'combinaciones',
+  'coropleta',
 ] as const;
 /** The charts drawn by `src/graficas/`; the others are ours (`ResultChart`). */
 export type PackageChart = (typeof PACKAGE_CHARTS)[number];
@@ -482,7 +483,7 @@ export function combinationMarks(result: TemplateResult): {
 
 const NAMED = 5;
 /** «A; B; C; D; E y 4 más»: the names can have commas of their own. */
-const named = (items: string[]) =>
+export const named = (items: string[]) =>
   items.slice(0, NAMED).join('; ') +
   (items.length > NAMED ? ` y ${formatCount(items.length - NAMED)} más` : '');
 

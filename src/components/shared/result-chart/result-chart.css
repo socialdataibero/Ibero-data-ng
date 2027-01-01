@@ -7,7 +7,15 @@
 }
 
 .c-result-chart__panel {
+  min-width: 0;
   margin: 0;
+}
+
+/* One map per condition: side by side when they fit. */
+.c-result-chart__maps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 1.5rem;
 }
 
 .c-result-chart__caption {

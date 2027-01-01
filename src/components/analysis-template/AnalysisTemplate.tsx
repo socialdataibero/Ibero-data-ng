@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from 'sectei-library';
 import { PageHeader } from '../shared/page-header/PageHeader';
@@ -9,6 +10,7 @@ import { CHART_LABEL, type ChartType, type TemplateListing } from '../../core/mo
 import { translateApiError } from '../../core/api/error-messages';
 import { downloadCsv } from '../../core/utils/csv';
 import { isPackageChart, offeredCharts, shownChart } from '../../core/utils/template-charts';
+import { mapCombination, mapCombinations } from '../../core/utils/template-map';
 import { lowPrecisionSummary, resultCsvRows } from '../../core/utils/template-result';
 import { conditionVariables } from '../../core/utils/template-conditions';
 import { combinedColumns } from '../../core/utils/template-combinations';
@@ -32,7 +34,7 @@ import { useOrganizationRole } from '../../core/hooks/useOrganizationRole';
 import './analysis-template.css';
 
 /** The charts whose rows have only one order, or no rows. */
-const WITHOUT_ORDER: ChartType[] = ['tabla', 'numero_destacado', 'barras_apiladas_100', 'piramide', 'combinaciones'];
+const WITHOUT_ORDER: ChartType[] = ['tabla', 'numero_destacado', 'barras_apiladas_100', 'piramide', 'combinaciones', 'coropleta'];
 
 const ROLE_LABEL: Record<string, string> = {
   geographic: 'geográfica',
@@ -80,6 +82,8 @@ export function AnalysisTemplate() {
   const chart = result ? shownChart(result, chartBase, page.chart) : page.chart;
   const offered = result ? offeredCharts(result, chartBase) : { recommended: [], others: [] };
   const breakdowns = useTemplateBreakdowns(result, chart, chartBase);
+  const [combination, setCombination] = useState('');
+  const mapped = result && chart === 'coropleta' ? mapCombinations(result) : [];
   const sharedReason = sharedBlockReason(catalog?.templates ?? []);
   const { canEdit } = useOrganizationRole(organizationId);
 
@@ -581,6 +585,24 @@ export function AnalysisTemplate() {
                   ))}
                 </select>
               </div>
+              {mapped.length > 0 ? (
+                <div className="c-analysis-template__control">
+                  <label className="c-analysis-template__label" htmlFor="result-combination">
+                    Combinación del mapa
+                  </label>
+                  <select
+                    id="result-combination"
+                    value={mapCombination(result, combination)}
+                    onChange={(e) => setCombination(e.target.value)}
+                  >
+                    {mapped.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
               {!WITHOUT_ORDER.includes(chart) ? (
                 <>
                   <div className="c-analysis-template__control">
@@ -633,6 +655,7 @@ export function AnalysisTemplate() {
                   showInterval: page.showInterval,
                   showReference: page.showReference,
                   sort: page.sort,
+                  combination: mapCombination(result, combination),
                 }}
               />
             ) : null}

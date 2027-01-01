@@ -46,6 +46,8 @@ export interface ResultChartOptions {
   showInterval: boolean;
   showReference: boolean;
   sort: 'catalog' | 'value';
+  /** Only in a map of combinations: the one it paints (`corte_codigo`). */
+  combination?: string;
   /** In one of several panels, the rows of all of them, which share their scale. */
   scale?: TemplateResult;
 }

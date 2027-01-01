@@ -9,6 +9,7 @@ Los módulos que dibujan las gráficas de las plantillas de análisis. Llegaron 
 | `formato.js` | Cómo se escriben las cifras y el nivel de los intervalos (90%) |
 | `globo.js` | El globo al pasar el cursor o tocar una marca |
 | `geografia.js` | Entidades, regiones y la proyección de los mapas |
+| `geometrias/` | Los límites de las entidades de 2010 y 2020, del Marco Geoestadístico del INEGI, sin cambios. Cada edición usa los suyos; al agregar un año, también va en `MAP_YEARS` del servidor (`template-charts.ts`) |
 | `estilos/` | Las hojas de estilo; las carga `Grafica` |
 | `ejemplos/` | Datos inventados para la página de prueba. Sólo los de las gráficas ya revisadas en la plataforma |
 
@@ -30,7 +31,7 @@ return <Grafica dibujar={dibujar} />;
 - Importa cada gráfica **de su archivo y con `import()`**, no de `formas/index.js`: así el navegador sólo descarga la que se muestra.
 - `dibujar` va en un `useCallback`. Sin él, la gráfica se vuelve a dibujar en cada render.
 
-Las plantillas de análisis usan cinco (`puntosIntervalo`, `dumbbell`, `diferenciaMargen`, `piramide` y `combinaciones`) desde `components/shared/result-chart/PackageCharts.tsx`. Las barras, las paletas, las barras apiladas, la cifra destacada y la tabla son de la plataforma (`ResultChart.tsx`), con los colores de `paleta.js`.
+Las plantillas de análisis usan seis (`puntosIntervalo`, `dumbbell`, `diferenciaMargen`, `piramide`, `combinaciones` y `coropleta`) desde `components/shared/result-chart/PackageCharts.tsx`. Las barras, las paletas, las barras apiladas, la cifra destacada y la tabla son de la plataforma (`ResultChart.tsx`), con los colores de `paleta.js`.
 
 Para verlas: `npm run dev` y http://localhost:4200/dev/graficas. Esa página no existe en producción. Para agregar una gráfica se copia su ejemplo a `ejemplos/` y se agrega a la lista de `components/chart-gallery/ChartGallery.tsx`.
 
@@ -43,5 +44,6 @@ Si llega una versión nueva del paquete, hay que volver a aplicarlo (`graficas.s
 - **El intervalo ya calculado y otro orden**, en `puntos-intervalo` y `diferencia-margen` (opciones `intervalo` y `orden`; la segunda también `lado` y `formato`). Las plantillas le pasan a la gráfica el intervalo del servidor, para que diga lo mismo que la tabla. Sin esas opciones se usan como las originales.
 - **El signo menos del eje** de `diferencia-margen` es «-», como en sus cifras y en la tabla.
 - **Espacio para nombres largos**: el margen izquierdo de `piramide` y el alto de `combinaciones` dependen del nombre más largo.
+- **El ancho de la leyenda** de `coropleta` deja lugar a sus márgenes: en teléfono sobresalía 15 píxeles.
 
 La letra y los ajustes de las tablas no cambian los originales: están en `components/shared/grafica/grafica.css`.

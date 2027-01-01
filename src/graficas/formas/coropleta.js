@@ -26,5 +26,5 @@ export function coropleta(geo, valores, {ancho, valor, escala, clave = (f) => IS
     atenuar: resaltar ? (f) => { const d = valores.get(clave(f)); return d != null && !resaltar(d); } : null,
     contorno: destacar ? (f) => clave(f) === destacar : null,
   });
-  return conLeyenda(leyendaContinua(escala, {titulo: tituloLeyenda, formato: formatoLeyenda, marcas: marcasLeyenda, ancho: Math.min(300, ancho - 30), rotuloSinDato}), mapa);
+  return conLeyenda(leyendaContinua(escala, {titulo: tituloLeyenda, formato: formatoLeyenda, marcas: marcasLeyenda, ancho: Math.min(300, ancho - 60), rotuloSinDato}), mapa);
 }

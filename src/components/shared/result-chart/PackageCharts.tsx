@@ -14,10 +14,19 @@ import {
   type PackageChart,
   type PairMark,
 } from '../../../core/utils/template-charts';
+import {
+  mapBase,
+  mapDomain,
+  mapNotes,
+  stateMaps,
+  withoutRow,
+  type StateMark,
+} from '../../../core/utils/template-map';
 import { rowFigure, type SingleBase } from '../../../core/utils/template-result';
-import { P, sexos, significado } from '../../../graficas/paleta.js';
+import { P, rampaCambio, rampaTema, sexos, significado } from '../../../graficas/paleta.js';
 import { Grafica, type Dibujar } from '../grafica/Grafica';
 import { chartTooltip } from './chart-tooltip';
+import { stateBorders, type StateBorder } from './state-borders';
 import type { ResultChartOptions } from './ResultChart';
 
 interface Panel {
@@ -145,19 +154,30 @@ const dumbbells: PanelsOf = (result, { base, sort }, scale) => {
   });
 };
 
+/** What the color of a difference says. */
+function gapMeaning({ rows, inputs }: TemplateResult) {
+  const gap = rows[0]?.brecha;
+  const against = inputs.gap?.mode === 'reference';
+  return significado({
+    baja: against ? 'por debajo del total' : `más alto en «${gap?.b.nombre ?? ''}»`,
+    sube: against ? 'por encima del total' : `más alto en «${gap?.a.nombre ?? ''}»`,
+    gris: 'cabe en el margen de error',
+  });
+}
+
+/** What the axis of a difference measures. */
+const differenceLabel = ({ value }: TemplateResult) =>
+  value.of === 'proportion'
+    ? 'Diferencia, en puntos porcentuales'
+    : `Diferencia${value.unit ? `, en ${value.unit}` : ''}`;
+
 const differences: PanelsOf = (result, { sort }, scale) => {
   const limit = differenceLimit(scale);
   const [{ rows }] = chartPanels(result);
   const marks = pointMarks(rows, result, 'own');
   const within = new Map(marks.map((m, i) => [m, rows[i].brecha?.cabe_en_margen === true]));
   const side = (m: Mark) => (within.get(m) || !m.value ? 'igual' : m.value < 0 ? 'baja' : 'sube');
-  const gap = rows[0]?.brecha;
-  const against = result.inputs.gap?.mode === 'reference';
-  const meaning = significado({
-    baja: against ? 'por debajo del total' : `más alto en «${gap?.b.nombre ?? ''}»`,
-    sube: against ? 'por encima del total' : `más alto en «${gap?.a.nombre ?? ''}»`,
-    gris: 'cabe en el margen de error',
-  });
+  const meaning = gapMeaning(result);
   const number = figureFormat(result, 'own');
   return [
     {
@@ -175,10 +195,7 @@ const differences: PanelsOf = (result, { sort }, scale) => {
           formato: number,
           sig: meaning,
           limite: limit,
-          rotuloX:
-            result.value.of === 'proportion'
-              ? 'Diferencia, en puntos porcentuales'
-              : `Diferencia${result.value.unit ? `, en ${result.value.unit}` : ''}`,
+          rotuloX: differenceLabel(result),
           globo: chartTooltip(
             (m: Mark) => m,
             (m) => meaning.color(side(m)),
@@ -261,24 +278,83 @@ const combinations: PanelsOf = (result, _, scale) => {
   ];
 };
 
+/** The INEGI asks to be cited wherever its borders are used. */
+const bordersSource = (year: number) => `Mapa: INEGI, Marco Geoestadístico ${year}.`;
+
+const signed = (value: number) =>
+  value.toLocaleString('es-MX', { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+
+const maps: PanelsOf = (result, { base, combination }, scale) => {
+  const own = mapBase(base);
+  const gap = result.value.kind === 'gap';
+  const domain = mapDomain(scale, own, combination);
+  const year = result.edition.year!;
+  return stateMaps(result, own, combination).map((map, i, all) => {
+    const figures = new Map(map.marks.map((m) => [m.code, m]));
+    return {
+      title: map.title,
+      notes: [...mapNotes(map), ...(i === all.length - 1 ? [bordersSource(year)] : [])],
+      draw: async (ancho) => {
+        const [{ coropleta }, { leyendaItems }, borders] = await Promise.all([
+          import('../../../graficas/formas/coropleta.js'),
+          import('../../../graficas/formas/comun.js'),
+          stateBorders(year),
+        ]);
+        const ramp = gap ? rampaCambio(domain[1]) : rampaTema(domain);
+        // The scale gets the whole figure: a difference within the margin of error has no side.
+        const color = (m: StateMark | null) => (m?.within ? P.gris : ramp(m ? m.value : null));
+        const node: HTMLElement = coropleta(borders, figures, {
+          ancho,
+          valor: (m: StateMark) => m,
+          escala: Object.assign(color, { dominio: ramp.dominio, interpolar: ramp.interpolar }),
+          clave: (f: StateBorder) => f.properties.cve_ent,
+          tituloLeyenda: gap ? differenceLabel(result) : axisLabel(result),
+          formatoLeyenda: gap ? signed : axisFormat(result),
+          globo: chartTooltip(
+            (d: StateMark | { cve: string }) => ('cve' in d ? withoutRow(d.cve) : d),
+            (d) => color('cve' in d ? null : d),
+          ),
+        });
+        const legend = node.querySelector('.leyenda-continua')!;
+        const complete = borders.features.every(
+          (f) => (figures.get(f.properties.cve_ent)?.value ?? null) !== null,
+        );
+        // A legend only has what the map has.
+        if (complete) legend.querySelector('.leyenda-sin-dato')?.remove();
+        if (gap) {
+          const [down, up, within] = gapMeaning(result).leyenda('cuadro');
+          const some = map.marks.some((m) => m.within);
+          legend.after(leyendaItems([down, up, ...(some ? [within] : [])]));
+        }
+        return node;
+      },
+    };
+  });
+};
+
 const PANELS: Record<PackageChart, PanelsOf> = {
   puntos_intervalo: points,
   mancuernas: dumbbells,
   diferencia_margen: differences,
   piramide: pyramid,
   combinaciones: combinations,
+  coropleta: maps,
 };
 
 /** The charts of `src/graficas/` with the rows of a result, and below, what they do not show. */
 export function PackageCharts({ result, options }: { result: TemplateResult; options: Options }) {
-  const { chart, showInterval, showReference, sort, scale } = options;
+  const { chart, showInterval, showReference, sort, scale, combination } = options;
   const base: Base = options.base;
   const panels = useMemo(
     () =>
-      PANELS[chart](result, { chart, base, showInterval, showReference, sort }, scale ?? result),
-    [result, scale, chart, base, showInterval, showReference, sort],
+      PANELS[chart](
+        result,
+        { chart, base, showInterval, showReference, sort, combination },
+        scale ?? result,
+      ),
+    [result, scale, chart, base, showInterval, showReference, sort, combination],
   );
-  return panels.map((panel, i) => (
+  const figures = panels.map((panel, i) => (
     <figure key={panel.title ?? i} className="c-result-chart__panel">
       {panel.title ? (
         <figcaption className="c-result-chart__caption">{panel.title}</figcaption>
@@ -291,4 +367,9 @@ export function PackageCharts({ result, options }: { result: TemplateResult; opt
       ))}
     </figure>
   ));
+  return chart === 'coropleta' && panels.length > 1 ? (
+    <div className="c-result-chart__maps">{figures}</div>
+  ) : (
+    figures
+  );
 }
