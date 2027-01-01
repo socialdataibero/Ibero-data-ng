@@ -1,0 +1,58 @@
+:root {
+  --monospace: ui-monospace, Consolas, Menlo, monospace;
+  --radio: 8px;
+  --sans-serif: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+.figura-vacia, .figura-error { font: 0.95rem var(--sans-serif); color: var(--tinta-2); background: var(--fondo-2); border-radius: var(--radio); padding: 1.6rem 1.2rem; margin: 0; max-width: none; }
+.forma { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; max-width: 100%; }
+.leyenda-items { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font: 0.84rem var(--sans-serif); color: var(--tinta-2); }
+.leyenda-bivariada-caja { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.4rem; margin-bottom: 0.4rem; }
+.leyenda-bivariada-caja .leyenda-items { flex-direction: column; gap: 0.3rem; }
+.leyenda-bivariada { overflow: visible; }
+.leyenda-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.leyenda-item svg { flex: none; }
+.leyenda-continua { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.2rem 1.2rem; font: 0.84rem var(--sans-serif); color: var(--tinta-2); }
+.leyenda-sin-dato { padding-bottom: 0.2rem; }
+.marca-viva { cursor: default; outline: none; }
+.marca-viva:not(g, svg):hover, .marca-viva:not(g, svg):focus-visible { stroke: var(--tinta); stroke-width: 1.6px; }
+g.marca-viva:hover > rect:first-child, g.marca-viva:focus-visible > rect:first-child { stroke: var(--tinta); stroke-width: 1.6px; }
+svg.marca-viva:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; border-radius: 4px; }
+.fraccion > .marca-viva, .waffle-uno, .unidad-grupo { transition: opacity 0.15s ease; }
+.fraccion:has(> .marca-viva:is(:hover, :focus-visible)) > .marca-viva:not(:hover, :focus-visible),
+.waffle:has(.waffle-uno:is(:hover, :focus-visible)) .waffle-uno:not(:hover, :focus-visible) { opacity: 0.45; }
+.sankey-cinta:hover, .sankey-cinta:focus-visible { fill-opacity: 0.75; }
+.piramide-zona { cursor: default; }
+rect.piramide-resaltada { stroke: var(--tinta); stroke-width: 1.6px; }
+line.piramide-resaltada { stroke-width: 4px; }
+.waffle { display: flex; flex-wrap: wrap; gap: 1.4rem 2rem; }
+.waffle-grupo { display: flex; flex-direction: column; gap: 0.35rem; }
+.waffle-nombre { font-weight: 600; color: var(--tinta); }
+.waffle-cifra { font: 700 0.95rem var(--sans-serif); color: var(--tinta); }
+.fraccion { display: flex; flex-wrap: wrap; align-items: flex-start; max-width: 100%; }
+.fraccion-panel { flex: none; max-width: 100%; }
+.leyenda-figuras { align-items: center; }
+.unidad-grupo.marca-viva:is(:hover, :focus-visible) > .unidad-zona { stroke: none; }
+svg:has(.unidad-grupo:is(:hover, :focus-visible)) .unidad-grupo:not(:hover, :focus-visible) { opacity: 0.4; }
+.escalon:has(> .unidad-grupo:is(:hover, :focus-visible)) > .unidad-grupo { opacity: 1 !important; }
+.tabla-marco .num { text-align: right; }
+.globo-tarjeta {
+  position: absolute; z-index: 40; pointer-events: none; max-width: 17.5rem; min-width: 9rem; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 0.12rem; padding: 0.6rem 0.75rem 0.65rem;
+  background: var(--fondo); color: var(--tinta); border: 1px solid var(--borde-fuerte); border-radius: var(--radio);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.16); font: 0.82rem/1.35 var(--sans-serif);
+}
+.globo-tarjeta[hidden] { display: none; }
+.globo-fijo { z-index: 39; border-color: var(--tinta-2); box-shadow: 0 8px 26px rgb(0 0 0 / 0.2); }
+.gt-grupo { display: flex; align-items: center; gap: 0.35rem; color: var(--tinta-2); font-weight: 600; }
+.gt-muestra { flex: none; width: 0.62rem; height: 0.62rem; border-radius: 50%; }
+.gt-cifra { font: 700 1.5rem/1.15 var(--sans-serif); color: var(--tinta); margin-top: 0.1rem; }
+.gt-personas { color: var(--tinta-2); margin-top: 0.15rem; }
+.gt-margen { margin-left: 0.4rem; font: 500 0.85rem var(--sans-serif); color: var(--tinta-2); white-space: nowrap; }
+.gt-aviso { margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px dashed var(--borde-fuerte); color: var(--tinta-2); font-size: 0.76rem; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .fraccion > .marca-viva, .waffle-uno, .unidad-grupo { transition: none; }
+}
+

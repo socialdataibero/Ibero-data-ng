@@ -1,0 +1,3 @@
+src/graficas/**/*.js
+src/graficas/**/*.d.ts
+src/graficas/estilos/

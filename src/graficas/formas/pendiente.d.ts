@@ -1,0 +1,2 @@
+// Tipos mínimos para usar este módulo desde TypeScript en modo estricto: todo es `any`.
+export declare function pendiente(...args: any[]): any;

@@ -1,0 +1,36 @@
+/* Estilos de las gráficas de embudo, árbol de la pregunta, Euler, burbujas y conjuntos. Las gráficas se dibujan completas sin
+   esta hoja: aquí van el acomodo de leyendas y tablas, el realce al pasar
+   el puntero, el foco de teclado y la entrada animada. */
+
+.gE-nota { font: 0.82rem/1.35 var(--sans-serif); color: var(--tinta-2); }
+.gE-leyenda-titulo { font: 600 0.84rem var(--sans-serif); color: var(--tinta-2); }
+.gE-tamanos { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; font: 0.84rem var(--sans-serif); color: var(--tinta-2); }
+.leyenda-item.gE-tamanos { flex-direction: row; align-items: flex-end; gap: 0.5rem; }
+.gE-tamanos svg { overflow: visible; }
+.gE-grosor { gap: 0.6rem; font: 0.84rem var(--sans-serif); color: var(--tinta-2); }
+.gE-sankey { max-width: 100%; }
+.gE-sankey.gE-angosto { padding: 0 16px; }
+.gE-sankey svg.sankey { overflow: visible; }
+.gE-euler-cuerpo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 2rem; max-width: 100%; }
+.gE-euler-cifras { display: grid; grid-template-columns: auto auto; gap: 0.35rem 1rem; margin: 0; font: 0.88rem/1.35 var(--sans-serif); }
+.gE-euler-cifras > div { display: contents; }
+.gE-euler-cifras dt { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--tinta); }
+.gE-euler-cifras dd { margin: 0; color: var(--tinta-2); }
+@media (max-width: 560px) { .gE-euler-cifras { grid-template-columns: 1fr; gap: 0.1rem; } .gE-euler-cifras dd { margin-bottom: 0.35rem; } }
+.gE-arcos .gE-arco.marca-viva:hover, .gE-arcos .gE-arco.marca-viva:focus-visible { stroke: var(--tinta); stroke-width: var(--w); stroke-opacity: 1; }
+.gE-red .gE-enlace:hover { stroke: var(--tinta); stroke-opacity: 1; }
+.gE-conjuntos:has(.gE-liston:hover) .gE-liston:not(:hover) { opacity: 0.45; }
+.gE-conjuntos .gE-liston { transition: opacity 0.15s ease; }
+.gE-densidad .gE-zona.marca-viva:hover, .gE-densidad .gE-zona.marca-viva:focus-visible,
+.gE-euler .gE-zona-euler.marca-viva:hover, .gE-euler .gE-zona-euler.marca-viva:focus-visible { stroke: var(--tinta); stroke-width: 2px; }
+g.gE-dorling.marca-viva:hover > circle, g.gE-dorling.marca-viva:focus-visible > circle { stroke: var(--tinta); stroke-width: 2px; }
+g.gE-paso.marca-viva:hover > rect:last-child, g.gE-paso.marca-viva:focus-visible > rect:last-child { stroke: var(--tinta); stroke-width: 2px; }
+@keyframes gE-aparecer { from { opacity: 0; } to { opacity: 1; } }
+.seccion-cuerpo.en-vista:not(.animada) :is(.gE-celda, .gE-celda-od, .gE-liston, .gE-nodo, .gE-burbuja, .gE-caja, .gE-paso, .gE-entra, svg.gE-euler) {
+  animation: gE-aparecer 0.4s ease both; animation-delay: calc(0.1s + var(--i, 0) * 18ms);
+}
+.seccion-cuerpo.en-vista:not(.animada) .gE-arco { animation: gE-aparecer 0.45s ease both; animation-delay: calc(0.15s + var(--i, 0) * 22ms); }
+@media (prefers-reduced-motion: reduce) {
+  .seccion-cuerpo.en-vista:not(.animada) :is(.gE-celda, .gE-celda-od, .gE-liston, .gE-nodo, .gE-burbuja, .gE-caja, .gE-paso, .gE-entra, svg.gE-euler, .gE-arco) { animation: none; }
+  .gE-conjuntos .gE-liston { transition: none; }
+}

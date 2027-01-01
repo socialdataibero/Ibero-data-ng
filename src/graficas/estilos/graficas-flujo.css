@@ -1,0 +1,28 @@
+/* Estilos de las gráficas de flujo, enjambres y áreas superpuestas. Las gráficas se dibujan completas sin
+   esta hoja: aquí van el acomodo de leyendas y tablas, el realce al pasar
+   el puntero, el foco de teclado y la entrada animada. */
+
+.forma-leyendas { display: flex; flex-wrap: wrap; gap: 0.35rem 1.8rem; align-items: center; max-width: 100%; }
+.forma-leyendas .leyenda-item svg { overflow: visible; }
+.flechas .ff-flecha:hover, .flechas .ff-flecha:focus-visible { filter: saturate(1.25) brightness(0.92); }
+.enjambre .marca-viva:hover, .enjambre .marca-viva:focus-visible { fill-opacity: 1; }
+.picos .marca-viva:hover, .picos .marca-viva:focus-visible { fill-opacity: 0.95; }
+.picos .marca-viva, .flechas .marca-viva, .aluvial .marca-viva, .apiladas-flujo .marca-viva, .enjambre .marca-viva { transition: fill-opacity 0.15s ease; }
+ol.picos-lista { margin: 0.2rem 0 0; padding-left: 1.4rem; font: 0.86rem/1.45 var(--sans-serif); color: var(--tinta-2); }
+ol.picos-lista li { max-width: none; }
+ol.picos-lista strong { color: var(--tinta); font-weight: 600; margin-right: 0.3rem; }
+@keyframes ff-aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ff-crecer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ff-inflar { from { transform: scale(0.25); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ff-trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.seccion-cuerpo.en-vista:not(.animada) .ff-aparece { animation: ff-aparecer 0.45s ease both; animation-delay: calc(0.2s + var(--i, 0) * 30ms); }
+.seccion-cuerpo.en-vista:not(.animada) .ff-pico { transform-box: fill-box; transform-origin: 50% 100%; animation: ff-crecer 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.15s + var(--i, 0) * 7ms); }
+.seccion-cuerpo.en-vista:not(.animada) .ff-burbuja { transform-box: fill-box; transform-origin: 50% 50%; animation: ff-inflar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.1s + var(--i, 0) * 10ms); }
+.seccion-cuerpo.en-vista:not(.animada) .ff-traza { stroke-dasharray: 1; animation: ff-trazar 0.9s ease-out both; animation-delay: 0.15s; }
+@media (prefers-reduced-motion: reduce) {
+  .seccion-cuerpo.en-vista:not(.animada) .ff-aparece,
+  .seccion-cuerpo.en-vista:not(.animada) .ff-pico,
+  .seccion-cuerpo.en-vista:not(.animada) .ff-burbuja,
+  .seccion-cuerpo.en-vista:not(.animada) .ff-traza { animation: none; stroke-dasharray: none; }
+  .picos .marca-viva, .flechas .marca-viva, .aluvial .marca-viva, .apiladas-flujo .marca-viva, .enjambre .marca-viva { transition: none; }
+}

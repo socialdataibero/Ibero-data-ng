@@ -1,0 +1,40 @@
+/* What the charts of src/graficas/ need to fit in the platform. Their own sheets are not edited. */
+
+/* The platform's font, which also follows «Cambio de fuente». On <body>, where that option sets it. */
+body {
+  --sans-serif: var(--font-family, sans-serif);
+}
+
+.c-grafica {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tables: what their sheet only sets inside #observablehq-main, the page they were designed in… */
+.c-grafica table {
+  margin: 0;
+  font: 0.86rem/1.3 var(--sans-serif);
+  color: var(--tinta);
+}
+
+.c-grafica .tc-tabla {
+  table-layout: fixed;
+}
+
+@media (max-width: 560px) {
+  .c-grafica table {
+    font-size: 0.8rem;
+  }
+}
+
+/* …and without the lines, the header background and the striped rows of the platform's tables. */
+.c-grafica table th,
+.c-grafica table td {
+  border-top: 0;
+  border-inline: 0;
+  background: none;
+}
+
+.c-grafica table tbody > tr {
+  background: none;
+}

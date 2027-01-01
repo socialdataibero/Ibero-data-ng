@@ -1,0 +1,25 @@
+// Tipos mínimos para usar este módulo desde TypeScript en modo estricto: todo es `any`.
+export declare function decimales(...args: any[]): any;
+export declare function pct(...args: any[]): any;
+export declare function puntos(...args: any[]): any;
+export declare function cambioRelativo(...args: any[]): any;
+export declare function deCada(...args: any[]): any;
+export declare function personas(...args: any[]): any;
+export declare function deA(...args: any[]): any;
+export declare function formatear(...args: any[]): any;
+export declare function pocoPrecisa(...args: any[]): any;
+export declare const SIN_DATO: any;
+export declare const entero: any;
+export declare const numero: any;
+export declare const pctEje: any;
+export declare const pctMarca: any;
+export declare const deCada100: any;
+export declare const pesos: any;
+export declare const horas: any;
+export declare const razon: any;
+export declare const anio: any;
+export declare const FORMATOS: any;
+export declare const Z: any;
+export declare const NIVEL: any;
+export declare const margen: any;
+export declare const aSlug: any;

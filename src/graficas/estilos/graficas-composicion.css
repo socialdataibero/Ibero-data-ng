@@ -1,0 +1,27 @@
+/* Estilos de las gráficas de mosaicos partidos y de fracciones, ternario, riel y unidades en espejo. Las gráficas se dibujan completas sin
+   esta hoja: aquí van el acomodo de leyendas y tablas, el realce al pasar
+   el puntero, el foco de teclado y la entrada animada. */
+
+.mt-clave .leyenda-item { align-items: center; }
+.mt-clave-texto { line-height: 1.35; }
+.riel-leyenda .leyenda-item { flex-wrap: wrap; row-gap: 0.25rem; }
+.riel-leyenda .leyenda-item svg { overflow: visible; }
+.tr-nota { margin: 0; font: 0.8rem/1.4 var(--sans-serif); color: var(--tinta-2); max-width: 46rem; }
+.riel-fila { outline: none; }
+.riel-fila:focus-visible > .riel-marco { stroke: var(--tinta); stroke-width: 2px; }
+.riel .marca-viva:hover, .riel .marca-viva:focus-visible { stroke: var(--tinta); stroke-width: 2px; }
+.mt-celda { outline: none; }
+.mt-celda:focus-visible .mt-marco { stroke: var(--tinta); stroke-width: 3px; }
+.mosaico-triangulos path.marca-viva:hover { stroke: var(--tinta); stroke-width: 2px; }
+.mf-celda:hover > .mf-fondo, .mf-celda:focus-visible > .mf-fondo { stroke: var(--tinta); stroke-width: 1.6px; }
+.ternario .tr-punto:focus-visible, .ternario .tr-punto:hover { stroke: var(--tinta); stroke-width: 2px; }
+.ue-pila.marca-viva:hover, .ue-pila.marca-viva:focus-visible { stroke: none; }
+.ue-pila:hover > .ue-zona, .ue-pila:focus-visible > .ue-zona { stroke: var(--tinta); stroke-width: 1.6px; }
+@keyframes fc-aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fc-trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.seccion-cuerpo.en-vista:not(.animada) .fc-aparece { animation: fc-aparecer 0.4s ease both; animation-delay: calc(0.1s + var(--i, 0) * 35ms); }
+.seccion-cuerpo.en-vista:not(.animada) .fc-traza { stroke-dasharray: 1; animation: fc-trazar 0.7s ease-out both; animation-delay: 0.25s; }
+@media (prefers-reduced-motion: reduce) {
+  .seccion-cuerpo.en-vista:not(.animada) .fc-aparece,
+  .seccion-cuerpo.en-vista:not(.animada) .fc-traza { animation: none; stroke-dasharray: none; }
+}

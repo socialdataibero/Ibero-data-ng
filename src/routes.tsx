@@ -127,6 +127,12 @@ const HarmonizerCodebooks = lazy(() =>
     default: m.HarmonizerCodebooks,
   })),
 );
+/** The charts of `src/graficas/` with made-up data. Only in development: the build leaves it out. */
+const ChartGallery = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/chart-gallery/ChartGallery').then((m) => ({ default: m.ChartGallery })),
+    )
+  : null;
 
 function lazyRoute(path: string, page: ReactNode, skeleton: ReactNode) {
   return (
@@ -165,6 +171,7 @@ export function AppRoutes() {
         <Route path="/datos/vista-datos" element={<LegacyRedirect to="/data/view" />} />
 
         <Route path="/login" element={<Login />} />
+        {ChartGallery ? <Route path="/dev/graficas" element={<ChartGallery />} /> : null}
 
         <Route element={<RequireAuth />}>
           {/* Outside the shell: with a temporary password the API refuses what the menu loads. */}

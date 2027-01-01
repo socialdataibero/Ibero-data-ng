@@ -1,0 +1,21 @@
+.chart-gallery {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.chart-gallery__width {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 2rem;
+}
+
+.chart-gallery__section {
+  margin-bottom: 2.5rem;
+}
+
+.chart-gallery__section h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
