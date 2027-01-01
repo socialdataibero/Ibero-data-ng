@@ -214,9 +214,10 @@ it('a state without a figure is named, whether it was omitted or has no records'
   );
   all[4] = row('05', 'E5', { precision: 'baja' });
   all[5] = row('06', 'E6', { proporcion: 0.2, precision: 'baja' });
+  all[6] = row('07', 'E7');
   const [map] = stateMaps(result({ rows: all }), 'own');
   const [missing, low] = mapNotes(map);
-  expect(missing).toMatch(/^Sin dato: E5 \(omitida\); Zacatecas \(sin registros\)\.$/);
+  expect(missing).toMatch(/^Sin dato: E5 \(omitida\); E7; Zacatecas \(sin registros\)\.$/);
   expect(low).toMatch(/^Con precisión baja .+: E6\.$/);
   expect(withoutRow('32')).toMatchObject({ name: 'Zacatecas', text: 'Sin dato', value: null });
 });

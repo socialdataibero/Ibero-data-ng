@@ -102,7 +102,9 @@ export function mapDomain(
 export function mapNotes({ marks, apart }: StateMap): string[] {
   const shown = new Set(marks.map((m) => m.code));
   const missing = [
-    ...marks.filter((m) => m.value === null).map((m) => `${m.name} (${m.empty.toLowerCase()})`),
+    ...marks
+      .filter((m) => m.value === null)
+      .map((m) => (m.empty === 'Sin dato' ? m.name : `${m.name} (${m.empty.toLowerCase()})`)),
     ...[...STATES]
       .filter(([code]) => !shown.has(code))
       .map(([, name]) => `${name} (sin registros)`),
